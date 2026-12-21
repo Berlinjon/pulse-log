@@ -1,0 +1,354 @@
+import SwiftUI
+import CoreDomain
+
+public struct DashboardView: View {
+    @Bindable public var store: AppStore
+    public var onSwitchToNutrition: () -> Void
+    public var onSwitchToWorkout: () -> Void
+
+    @State private var showOnboarding = false
+    @State private var showWeightSheet = false
+    @State private var showSleepSheet = false
+
+    public init(
+        store: AppStore,
+        onSwitchToNutrition: @escaping () -> Void,
+        onSwitchToWorkout: @escaping () -> Void
+    ) {
+        self.store = store
+        self.onSwitchToNutrition = onSwitchToNutrition
+        self.onSwitchToWorkout = onSwitchToWorkout
+    }
+
+    public var body: some View {
+        ScrollView {
+            VStack(spacing: 14) {
+                if !store.userProfile.onboardingDismissed {
+                    onboardingBanner
+                }
+
+                calorieCard
+                quickWaterCard
+                workoutCard
+                vitalsRow
+
+                if !store.todayExternalActivities.isEmpty {
+                    externalActivitiesBanner
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+        }
+        .background(AppTheme.pageBackground)
+        .sheet(isPresented: $showOnboarding) {
+            OnboardingTargetsSheet(store: store)
+        }
+        .sheet(isPresented: $showWeightSheet) {
+            QuickWeightSheet(store: store)
+        }
+        .sheet(isPresented: $showSleepSheet) {
+            QuickSleepSheet(store: store)
+        }
+    }
+
+    private var onboardingBanner: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("30 秒定制你的专属目标", systemImage: "sparkles")
+                    .font(.headline)
+                    .foregroundStyle(AppTheme.coralAccent)
+                Spacer()
+                Button {
+                    try? store.dismissOnboarding()
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+            }
+            Text("填写身高体重与目标方向，自动计算每日推荐热量，并可按需关联 Apple Health 同步体重与睡眠。")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
+            Button {
+                showOnboarding = true
+            } label: {
+                Text("立即设置")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background(AppTheme.coralAccent)
+                    .foregroundStyle(.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+            .buttonStyle(.plain)
+        }
+        .pulseCard()
+    }
+
+    private var calorieCard: some View {
+        Button(action: onSwitchToNutrition) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Text("今日热量")
+                        .font(.headline)
+                    Spacer()
+                    Text("固定目标 · 点击记餐")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                HStack(spacing: 20) {
+                    ZStack {
+                        let ratio = Double(store.todaySummary.totalKcal) / Double(max(1, store.todaySummary.targetKcal))
+                        RingProgressView(progress: ratio, lineWidth: 12, color: AppTheme.coralAccent)
+                            .frame(width: 96, height: 96)
+                        VStack(spacing: 2) {
+                            Text("\(max(0, store.todaySummary.remainingKcal))")
+                                .font(.title3.bold().monospacedDigit())
+                            Text(store.todaySummary.remainingKcal >= 0 ? "还可摄入" : "已超出")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+
+                    VStack(spacing: 8) {
+                        HStack {
+                            Text("已摄入 \(store.todaySummary.totalKcal) / \(store.todaySummary.targetKcal) kcal")
+                                .font(.subheadline.weight(.medium).monospacedDigit())
+                            Spacer()
+                        }
+                        MacroProgressBar(
+                            label: "蛋白质",
+                            current: store.todaySummary.totalProteinG,
+                            target: store.userProfile.proteinTargetG,
+                            color: AppTheme.coralAccent
+                        )
+                        MacroProgressBar(
+                            label: "碳水",
+                            current: store.todaySummary.totalCarbsG,
+                            target: store.userProfile.carbsTargetG,
+                            color: AppTheme.nutritionAmber
+                        )
+                        MacroProgressBar(
+                            label: "脂肪",
+                            current: store.todaySummary.totalFatG,
+                            target: store.userProfile.fatTargetG,
+                            color: AppTheme.nutritionGreen
+                        )
+                    }
+                }
+            }
+            .pulseCard()
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var quickWaterCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline) {
+                Label("今日饮水", systemImage: "drop.fill")
+                    .font(.headline)
+                    .foregroundStyle(AppTheme.waterBlue)
+                Spacer()
+                Text("\(store.todayWaterMl) / \(store.userProfile.dailyWaterMlTarget) ml")
+                    .font(.subheadline.bold().monospacedDigit())
+            }
+
+            GeometryReader { geo in
+                let ratio = min(1.0, Double(store.todayWaterMl) / Double(max(1, store.userProfile.dailyWaterMlTarget)))
+                ZStack(alignment: .leading) {
+                    Capsule().fill(AppTheme.waterBlue.opacity(0.16))
+                    Capsule()
+                        .fill(AppTheme.waterBlue)
+                        .frame(width: geo.size.width * ratio)
+                        .animation(.easeOut(duration: 0.25), value: ratio)
+                }
+            }
+            .frame(height: 8)
+
+            HStack(spacing: 10) {
+                ForEach([200, 250, 500], id: \.self) { ml in
+                    Button {
+                        try? store.addQuickWater(ml)
+                    } label: {
+                        Text("+\(ml)ml")
+                            .font(.subheadline.weight(.semibold).monospacedDigit())
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(AppTheme.waterBlue.opacity(0.14))
+                            .foregroundStyle(AppTheme.waterBlue)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                Button {
+                    try? store.undoLatestWater()
+                } label: {
+                    Image(systemName: "arrow.uturn.backward")
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 10)
+                        .background(AppTheme.subtleFill)
+                        .foregroundStyle(.secondary)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .disabled(store.todayWaterMl == 0)
+            }
+        }
+        .pulseCard()
+    }
+
+    private var workoutCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("今日训练", systemImage: "dumbbell.fill")
+                    .font(.headline)
+                    .foregroundStyle(AppTheme.coralAccent)
+                Spacer()
+                Button("全部计划", action: onSwitchToWorkout)
+                    .font(.caption)
+            }
+
+            if let active = store.activeSession {
+                Button {
+                    store.isShowingActiveWorkout = true
+                } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("正在进行：\(active.title)")
+                                .font(.subheadline.weight(.semibold))
+                            Text("点击返回记录组数与计时")
+                                .font(.caption)
+                                .foregroundStyle(.white.opacity(0.85))
+                        }
+                        Spacer()
+                        Image(systemName: "play.circle.fill")
+                            .font(.title2)
+                    }
+                    .padding(12)
+                    .background(AppTheme.coralAccent)
+                    .foregroundStyle(.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            } else if let first = store.templates.first {
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(first.0.name)
+                            .font(.subheadline.weight(.semibold))
+                        Text("\(first.1.count) 个动作 · 含 16 肌群高亮指导")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button("开始训练") {
+                        try? store.startWorkout(from: first.0, items: first.1)
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(AppTheme.coralAccent)
+                    .foregroundStyle(.white)
+                    .clipShape(Capsule())
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .pulseCard()
+    }
+
+    private var vitalsRow: some View {
+        HStack(spacing: 12) {
+            Button {
+                showWeightSheet = true
+            } label: {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("最新体重", systemImage: "scalemass.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    if let weight = store.latestWeightKg {
+                        Text(String(format: "%.1f kg", weight))
+                            .font(.title3.bold().monospacedDigit())
+                        if let prev = store.previousWeightKg {
+                            let diff = weight - prev
+                            Text(String(format: "%+.1f kg 较上次", diff))
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        } else {
+                            Text("点击补录")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                    } else {
+                        Text("未记录")
+                            .font(.title3.bold())
+                        Text("点击手动录入")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .pulseCard()
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                showSleepSheet = true
+            } label: {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("昨晚睡眠", systemImage: "moon.zzz.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(AppTheme.sleepIndigo)
+                    if let sleep = store.latestSleepLog {
+                        let hrs = sleep.totalMinutes / 60
+                        let mins = sleep.totalMinutes % 60
+                        Text("\(hrs)h \(mins)m")
+                            .font(.title3.bold().monospacedDigit())
+                        Text(sleep.source == "healthkit" ? "来自 Apple Health" : "手动记录")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text("未记录")
+                            .font(.title3.bold())
+                        Text("点击手动录入")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .pulseCard()
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var externalActivitiesBanner: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label("Apple Health 外部运动参考", systemImage: "figure.run")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+            ForEach(store.todayExternalActivities) { act in
+                HStack {
+                    Text(act.activityType)
+                        .font(.subheadline.weight(.medium))
+                    Spacer()
+                    Text("\(act.durationSec / 60) 分钟")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    if let kcal = act.activeKcal {
+                        Text("· \(kcal) kcal")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            Text("仅作展示参考，不计入力量容量，也不追加饮食热量额度。")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+        .pulseCard()
+    }
+}

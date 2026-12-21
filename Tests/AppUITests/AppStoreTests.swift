@@ -85,4 +85,38 @@ struct AppStoreTests {
             }
         }
     }
+
+    @Test("Onboarding TDEE save, quick calorie log, copy previous day meal, and Dashboard/Nutrition view creation")
+    func testOnboardingAndNutritionFlows() throws {
+        let db = try AppDatabase.makeInMemory()
+        let store = try AppStore(database: db, healthDataSource: NoOpHealthDataSource())
+        try store.bootstrapCatalogIfNeeded()
+
+        try store.saveOnboardingTargets(
+            sex: .male,
+            birthYear: 1996,
+            heightCm: 178,
+            currentWeightKg: 76,
+            activity: .moderate,
+            goal: .cut
+        )
+        #expect(store.userProfile.onboardingDismissed == true)
+        #expect(store.userProfile.dailyKcalTarget > 1800)
+        #expect(store.latestWeightKg == 76.0)
+
+        let yesterday = AppStore.previousDateKey(before: store.selectedDateKey)
+        try store.addQuickCalorieMeal(name: "全麦吐司+牛奶", mealType: .breakfast, kcal: 380, proteinG: 18, carbsG: 50, fatG: 10, dateKey: yesterday)
+        let copiedCount = try store.copyPreviousDayMeal(mealType: .breakfast)
+        #expect(copiedCount == 1)
+        #expect(store.todaySummary.totalKcal == 380)
+
+        try store.addQuickWater(300)
+        let waterId = try #require(store.selectedDayWaterLogs.last?.id)
+        try store.deleteWaterLog(id: waterId)
+        #expect(store.todayWaterMl == 0)
+
+        // Ensure SwiftUI views compile and instantiate cleanly
+        _ = DashboardView(store: store, onSwitchToNutrition: {}, onSwitchToWorkout: {})
+        _ = NutritionView(store: store)
+    }
 }

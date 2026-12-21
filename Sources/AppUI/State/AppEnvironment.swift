@@ -178,6 +178,12 @@ public final class AppStore {
         try reloadAll()
     }
 
+    public func deleteWaterLog(id: String) throws {
+        try waterRepo.softDeleteWater(id: id, at: DateKey.nowUnixMs())
+        Haptics.light()
+        try reloadAll()
+    }
+
     // MARK: - Profile & Onboarding Actions
 
     public func saveOnboardingTargets(

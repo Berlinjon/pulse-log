@@ -78,6 +78,19 @@ public struct WaterRepository: Sendable {
         }
     }
 
+    public func softDeleteWater(id: String, at timestampMs: Int64) throws {
+        try db.write { conn in
+            try conn.execute(
+                """
+                UPDATE water_logs
+                SET deleted_at = ?, updated_at = ?, sync_status = 'pending'
+                WHERE id = ?;
+                """,
+                arguments: [.int64(timestampMs), .int64(timestampMs), .text(id)]
+            )
+        }
+    }
+
     public func fetchWaterLogs(dateKey: String) throws -> [WaterLog] {
         try db.read { conn in
             try conn.query(
