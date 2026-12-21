@@ -267,13 +267,15 @@ public final class SQLiteConnection {
             let msg = String(cString: sqlite3_errmsg(destDB))
             throw SQLiteError.backupFailed(code: sqlite3_errcode(destDB), message: msg)
         }
-        defer { _ = sqlite3_backup_finish(backupHandle) }
-
         let rc = sqlite3_backup_step(backupHandle, -1)
-        if rc != SQLITE_DONE {
+        let finishRc = sqlite3_backup_finish(backupHandle)
+        if rc != SQLITE_DONE || finishRc != SQLITE_OK {
             let msg = String(cString: sqlite3_errmsg(destDB))
-            throw SQLiteError.backupFailed(code: rc, message: msg)
+            throw SQLiteError.backupFailed(code: rc != SQLITE_DONE ? rc : finishRc, message: msg)
         }
+        // Convert exported backup to standalone DELETE journal mode so the single .sqlite file is portable
+        // and can be inspected read-only without requiring -wal/-shm sidecars.
+        try destConn.executeScript("PRAGMA journal_mode = DELETE;")
     }
 
     private func prepare(_ sql: String, db: OpaquePointer) throws -> OpaquePointer {
