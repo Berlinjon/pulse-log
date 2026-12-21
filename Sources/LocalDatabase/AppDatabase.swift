@@ -72,7 +72,7 @@ public final class AppDatabase: @unchecked Sendable {
 
     public func observeChanges() -> AsyncStream<Void> {
         let token = UUID()
-        return AsyncStream { continuation in
+        return AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
             observerLock.lock()
             changeContinuations[token] = continuation
             observerLock.unlock()

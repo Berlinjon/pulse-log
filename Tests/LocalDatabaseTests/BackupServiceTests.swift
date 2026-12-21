@@ -130,4 +130,56 @@ struct BackupServiceTests {
         #expect(archive.waterLogs.count == 1)
         #expect(archive.waterLogs[0].amountMl == 250)
     }
+
+    @Test("Validate and restore reject directories, missing domain tables, and preserve WAL source data & existing exports")
+    func testBackupSafetyEdgeCases() throws {
+        let tmpDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("pulselog-backup-safety-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: tmpDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tmpDir) }
+
+        let service = BackupService()
+
+        // 1. Directory must throw BackupError.invalidSQLiteFile (never NSFileHandle crash)
+        #expect(throws: BackupError.invalidSQLiteFile) {
+            try service.validateSQLiteBackup(at: tmpDir)
+        }
+
+        // 2. DB with schema_migrations('v1_initial') but missing domain tables must fail validation
+        let partialURL = tmpDir.appendingPathComponent("partial-schema.sqlite")
+        let partialConn = try SQLiteConnection(path: partialURL.path)
+        try partialConn.executeScript("""
+            CREATE TABLE schema_migrations (identifier TEXT PRIMARY KEY, applied_at INTEGER NOT NULL);
+            INSERT INTO schema_migrations VALUES ('v1_initial', 1000);
+        """)
+        partialConn.close()
+        #expect(throws: BackupError.self) {
+            try service.validateSQLiteBackup(at: partialURL)
+        }
+
+        // 3. Failed exportSQLiteBackup must NOT delete an existing valid backup at destinationURL
+        let livePath = tmpDir.appendingPathComponent("live.sqlite").path
+        let destURL = tmpDir.appendingPathComponent("existing-backup.sqlite")
+        let db = try AppDatabase.open(atPath: livePath)
+        _ = try WaterRepository(db: db).addWater(dateKey: "2026-12-21", amountMl: 400, loggedAt: 1_000)
+        try service.exportSQLiteBackup(from: db, to: destURL)
+        let originalBytes = try Data(contentsOf: destURL)
+
+        db.close() // closed DB forces export failure
+        #expect(throws: Error.self) {
+            try service.exportSQLiteBackup(from: db, to: destURL)
+        }
+        #expect(try Data(contentsOf: destURL) == originalBytes)
+
+        // 4. Restoring a WAL-mode source SQLite file preserves committed WAL frames
+        let walSourcePath = tmpDir.appendingPathComponent("wal-source.sqlite").path
+        let walSourceDB = try AppDatabase.open(atPath: walSourcePath)
+        _ = try WaterRepository(db: walSourceDB).addWater(dateKey: "2026-12-21", amountMl: 888, loggedAt: 5_000)
+        // Leave WAL active (do NOT run DELETE checkpoint); restore directly from walSourcePath
+        let targetPath = tmpDir.appendingPathComponent("restored-from-wal.sqlite").path
+        let restored = try service.restoreSQLiteBackup(from: URL(fileURLWithPath: walSourcePath), replacing: targetPath)
+        walSourceDB.close()
+        defer { restored.close() }
+        #expect(try WaterRepository(db: restored).dailyWaterTotalMl(dateKey: "2026-12-21") == 888)
+    }
 }

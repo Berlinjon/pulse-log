@@ -127,7 +127,7 @@ public struct ExerciseRepository: Sendable {
         muscle: MuscleGroup?,
         equipment: String?,
         difficulty: String?,
-        limit: Int = 100
+        limit: Int? = 100
     ) throws -> [Exercise] {
         let trimmed = query?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
 
@@ -156,7 +156,7 @@ public struct ExerciseRepository: Sendable {
             }
 
             sql += " WHERE " + conditions.joined(separator: " AND ")
-            sql += " ORDER BY e.is_custom DESC, e.name_zh ASC;"
+            sql += " ORDER BY e.is_custom DESC, e.name_zh ASC, e.slug ASC;"
 
             return try conn.query(sql, arguments: args).map { try Exercise.from(row: $0) }
         }
@@ -173,21 +173,26 @@ public struct ExerciseRepository: Sendable {
                 ex.equipment.contains { $0.lowercased() == target }
             }
         }
-        if filtered.count > limit {
-            return Array(filtered.prefix(limit))
+        if let limit {
+            let safeLimit = max(0, limit)
+            if filtered.count > safeLimit {
+                return Array(filtered.prefix(safeLimit))
+            }
         }
         return filtered
     }
 
     public func observeAll() -> AsyncStream<[Exercise]> {
         let db = self.db
-        return AsyncStream { continuation in
-            let initial = (try? ExerciseRepository(db: db).search(query: nil, muscle: nil, equipment: nil, difficulty: nil, limit: 1000)) ?? []
+        return AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
+            // Subscribe BEFORE reading initial snapshot so concurrent writes are never lost
+            let changes = db.observeChanges()
+            let initial = (try? ExerciseRepository(db: db).search(query: nil, muscle: nil, equipment: nil, difficulty: nil, limit: nil)) ?? []
             continuation.yield(initial)
 
             let task = Task {
-                for await _ in db.observeChanges() {
-                    let updated = (try? ExerciseRepository(db: db).search(query: nil, muscle: nil, equipment: nil, difficulty: nil, limit: 1000)) ?? []
+                for await _ in changes {
+                    let updated = (try? ExerciseRepository(db: db).search(query: nil, muscle: nil, equipment: nil, difficulty: nil, limit: nil)) ?? []
                     continuation.yield(updated)
                 }
                 continuation.finish()

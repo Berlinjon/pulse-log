@@ -155,4 +155,29 @@ struct AppDatabaseMigrationTests {
         }
         #expect(hit2 == ["goblet-squat"])
     }
+
+    @Test("queryScalarInt and queryScalarString throw SQLiteError instead of returning nil on SQLite errors")
+    func testQueryScalarThrowsOnCorruptOrConstraintStepError() throws {
+        let db = try AppDatabase.makeInMemory()
+        // Trigger a runtime step error (NOT prepare error) via SQLite RAISE(ABORT, ...)
+        try db.write { conn in
+            try conn.executeScript("""
+            CREATE TABLE fail_trigger (id INT);
+            CREATE TRIGGER fail_before_insert BEFORE INSERT ON fail_trigger BEGIN
+                SELECT RAISE(ABORT, 'forced step failure');
+            END;
+            """)
+        }
+
+        #expect(throws: SQLiteError.self) {
+            _ = try db.read { conn in
+                try conn.queryScalarInt("INSERT INTO fail_trigger VALUES (1) RETURNING id;")
+            }
+        }
+        #expect(throws: SQLiteError.self) {
+            _ = try db.read { conn in
+                try conn.queryScalarString("INSERT INTO fail_trigger VALUES (1) RETURNING CAST(id AS TEXT);")
+            }
+        }
+    }
 }

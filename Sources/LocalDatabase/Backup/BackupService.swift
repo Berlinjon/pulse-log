@@ -5,7 +5,9 @@ public enum BackupError: Error, Equatable, Sendable {
     case invalidSQLiteFile
     case integrityCheckFailed
     case incompatibleSchemaVersion(found: String?, expected: String)
+    case missingRequiredTables([String])
     case inMemoryDatabaseUnsupported
+    case sidecarCleanupFailed(String)
 }
 
 public struct PulseLogJSONArchive: Codable, Sendable, Equatable {
@@ -27,35 +29,51 @@ public struct PulseLogJSONArchive: Codable, Sendable, Equatable {
 
 public struct BackupService: Sendable {
     private static let sqliteMagicHeader = Data("SQLite format 3\0".utf8)
+    private static let requiredDomainTables: Set<String> = [
+        "schema_migrations",
+        "catalog_meta",
+        "user_profile",
+        "exercises",
+        "exercises_fts",
+        "workout_templates",
+        "workout_template_items",
+        "workout_sessions",
+        "workout_sets",
+        "food_items",
+        "meal_entries",
+        "water_logs",
+        "body_metrics",
+        "sleep_logs",
+        "external_activities",
+    ]
 
     public init() {}
 
-    /// WAL-safe online SQLite backup using SQLite's native backup API.
+    /// WAL-safe atomic SQLite backup: writes to a temporary sibling file first and replaces `destinationURL`
+    /// only after backup succeeds, so an existing backup is never lost on error.
     public func exportSQLiteBackup(from db: AppDatabase, to destinationURL: URL) throws {
         let fm = FileManager.default
         let dir = destinationURL.deletingLastPathComponent()
         if !fm.fileExists(atPath: dir.path) {
             try fm.createDirectory(at: dir, withIntermediateDirectories: true)
         }
+
+        let tempURL = dir.appendingPathComponent(".pulselog-export-\(UUID().uuidString).sqlite")
+        defer { try? fm.removeItem(at: tempURL) }
+
+        try db.backup(to: tempURL.path)
+
         if fm.fileExists(atPath: destinationURL.path) {
-            try fm.removeItem(at: destinationURL)
+            _ = try fm.replaceItemAt(destinationURL, withItemAt: tempURL)
+        } else {
+            try fm.moveItem(at: tempURL, to: destinationURL)
         }
-        try db.backup(to: destinationURL.path)
     }
 
-    /// Validates SQLite file magic header, `PRAGMA integrity_check`, and `schema_migrations` compatibility.
+    /// Validates SQLite regular file + magic header, `PRAGMA integrity_check`, `schema_migrations` version,
+    /// and presence of all required domain tables.
     public func validateSQLiteBackup(at sourceURL: URL) throws {
-        let fm = FileManager.default
-        guard fm.fileExists(atPath: sourceURL.path) else {
-            throw BackupError.invalidSQLiteFile
-        }
-
-        let handle = try FileHandle(forReadingFrom: sourceURL)
-        let header = handle.readData(ofLength: 16)
-        try? handle.close()
-        guard header == Self.sqliteMagicHeader else {
-            throw BackupError.invalidSQLiteFile
-        }
+        try verifyRegularSQLiteHeader(at: sourceURL)
 
         let conn: SQLiteConnection
         do {
@@ -75,10 +93,17 @@ public struct BackupService: Sendable {
             throw BackupError.integrityCheckFailed
         }
 
-        let hasMigrationsTable = (try? conn.queryScalarInt(
-            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'schema_migrations';"
-        )) ?? 0
-        guard hasMigrationsTable == 1 else {
+        let existingTables: Set<String>
+        do {
+            existingTables = Set(
+                try conn.query("SELECT name FROM sqlite_master WHERE type = 'table';")
+                    .compactMap { $0.string("name") }
+            )
+        } catch {
+            throw BackupError.integrityCheckFailed
+        }
+
+        guard existingTables.contains("schema_migrations") else {
             throw BackupError.incompatibleSchemaVersion(found: nil, expected: AppDatabase.currentSchemaVersion)
         }
 
@@ -97,42 +122,38 @@ public struct BackupService: Sendable {
         guard applied.contains(AppDatabase.currentSchemaVersion) else {
             throw BackupError.incompatibleSchemaVersion(found: applied.last, expected: AppDatabase.currentSchemaVersion)
         }
+
+        let missing = Self.requiredDomainTables.subtracting(existingTables)
+        if !missing.isEmpty {
+            throw BackupError.missingRequiredTables(missing.sorted())
+        }
     }
 
-    /// Validates `sourceURL`, stages a clean copy, atomically swaps the live database file,
-    /// clears stale `-wal` / `-shm` sidecars, and reopens a fresh `AppDatabase`.
+    /// Convenience overload that safely closes the live `AppDatabase` handle before replacing its backing file.
+    public func restoreSQLiteBackup(from sourceURL: URL, replacing liveDB: AppDatabase) throws -> AppDatabase {
+        guard let dbPath = liveDB.databasePath else {
+            throw BackupError.inMemoryDatabaseUnsupported
+        }
+        // Snapshot & validate before closing the live DB so invalid backups never disrupt an active session
+        let stagedURL = try createValidatedStandaloneStage(from: sourceURL, in: URL(fileURLWithPath: dbPath).deletingLastPathComponent())
+        defer { try? FileManager.default.removeItem(at: stagedURL) }
+
+        liveDB.close()
+        return try swapAndOpen(stagedURL: stagedURL, targetPath: dbPath)
+    }
+
+    /// Snapshots `sourceURL` (preserving any WAL frames if source is WAL-mode) into a standalone staged file,
+    /// validates integrity + schema + tables on the staged file, swaps atomically with rollback protection,
+    /// strictly cleans `-wal`/`-shm` sidecars, and reopens a fresh `AppDatabase`.
     public func restoreSQLiteBackup(from sourceURL: URL, replacing dbPath: String) throws -> AppDatabase {
         guard !dbPath.isEmpty && dbPath != ":memory:" else {
             throw BackupError.inMemoryDatabaseUnsupported
         }
-        try validateSQLiteBackup(at: sourceURL)
+        let parentDir = URL(fileURLWithPath: dbPath).deletingLastPathComponent()
+        let stagedURL = try createValidatedStandaloneStage(from: sourceURL, in: parentDir)
+        defer { try? FileManager.default.removeItem(at: stagedURL) }
 
-        let fm = FileManager.default
-        let targetURL = URL(fileURLWithPath: dbPath)
-        let parentDir = targetURL.deletingLastPathComponent()
-        if !fm.fileExists(atPath: parentDir.path) {
-            try fm.createDirectory(at: parentDir, withIntermediateDirectories: true)
-        }
-
-        let stagedURL = parentDir.appendingPathComponent(".pulselog-restore-\(UUID().uuidString).sqlite")
-        try fm.copyItem(at: sourceURL, to: stagedURL)
-        defer { try? fm.removeItem(at: stagedURL) }
-
-        if fm.fileExists(atPath: targetURL.path) {
-            _ = try fm.replaceItemAt(targetURL, withItemAt: stagedURL)
-        } else {
-            try fm.moveItem(at: stagedURL, to: targetURL)
-        }
-
-        // Remove stale WAL/SHM sidecar files from the previous DB instance
-        for suffix in ["-wal", "-shm"] {
-            let sidecarPath = dbPath + suffix
-            if fm.fileExists(atPath: sidecarPath) {
-                try? fm.removeItem(atPath: sidecarPath)
-            }
-        }
-
-        return try AppDatabase.open(atPath: dbPath)
+        return try swapAndOpen(stagedURL: stagedURL, targetPath: dbPath)
     }
 
     /// Exports all user data tables as a human-readable versioned JSON archive (excluding static MoveKit catalog rows).
@@ -211,5 +232,99 @@ public struct BackupService: Sendable {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         return try encoder.encode(archive)
+    }
+
+    // MARK: - Private Restore Helpers
+
+    private func verifyRegularSQLiteHeader(at url: URL) throws {
+        guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey]),
+              values.isRegularFile == true else {
+            throw BackupError.invalidSQLiteFile
+        }
+        let header: Data
+        do {
+            let handle = try FileHandle(forReadingFrom: url)
+            defer { try? handle.close() }
+            header = try handle.read(upToCount: 16) ?? Data()
+        } catch {
+            throw BackupError.invalidSQLiteFile
+        }
+        guard header == Self.sqliteMagicHeader else {
+            throw BackupError.invalidSQLiteFile
+        }
+    }
+
+    private func createValidatedStandaloneStage(from sourceURL: URL, in parentDir: URL) throws -> URL {
+        try verifyRegularSQLiteHeader(at: sourceURL)
+
+        let fm = FileManager.default
+        if !fm.fileExists(atPath: parentDir.path) {
+            try fm.createDirectory(at: parentDir, withIntermediateDirectories: true)
+        }
+        let stagedURL = parentDir.appendingPathComponent(".pulselog-restore-\(UUID().uuidString).sqlite")
+
+        // Use SQLite online backup API so WAL-mode sources include all committed WAL frames atomically
+        let sourceConn: SQLiteConnection
+        do {
+            sourceConn = try SQLiteConnection(path: sourceURL.path, readOnly: true)
+        } catch {
+            throw BackupError.invalidSQLiteFile
+        }
+        do {
+            try sourceConn.backup(to: stagedURL.path)
+            sourceConn.close()
+        } catch {
+            sourceConn.close()
+            try? fm.removeItem(at: stagedURL)
+            throw BackupError.integrityCheckFailed
+        }
+
+        do {
+            try validateSQLiteBackup(at: stagedURL)
+        } catch {
+            try? fm.removeItem(at: stagedURL)
+            throw error
+        }
+        return stagedURL
+    }
+
+    private func swapAndOpen(stagedURL: URL, targetPath: String) throws -> AppDatabase {
+        let fm = FileManager.default
+        let targetURL = URL(fileURLWithPath: targetPath)
+        let rollbackURL = targetURL.deletingLastPathComponent()
+            .appendingPathComponent(".pulselog-rollback-\(UUID().uuidString).sqlite")
+
+        let hadOriginal = fm.fileExists(atPath: targetPath)
+        if hadOriginal {
+            try fm.moveItem(at: targetURL, to: rollbackURL)
+        }
+
+        do {
+            // Strictly remove stale WAL/SHM sidecars; throw if removal fails so old WAL frames cannot corrupt restored DB
+            for suffix in ["-wal", "-shm"] {
+                let sidecarPath = targetPath + suffix
+                if fm.fileExists(atPath: sidecarPath) {
+                    do {
+                        try fm.removeItem(atPath: sidecarPath)
+                    } catch {
+                        throw BackupError.sidecarCleanupFailed(sidecarPath)
+                    }
+                }
+            }
+
+            try fm.moveItem(at: stagedURL, to: targetURL)
+            let reopened = try AppDatabase.open(atPath: targetPath)
+            if hadOriginal {
+                try? fm.removeItem(at: rollbackURL)
+            }
+            return reopened
+        } catch {
+            // Roll back to previous live DB on any failure during swap or reopen
+            if hadOriginal {
+                try? fm.removeItem(at: targetURL)
+                try? fm.moveItem(at: rollbackURL, to: targetURL)
+            }
+            throw error
+        }
     }
 }

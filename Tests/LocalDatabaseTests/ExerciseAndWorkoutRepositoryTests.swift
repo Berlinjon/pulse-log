@@ -204,4 +204,42 @@ struct ExerciseAndWorkoutRepositoryTests {
         let sessions = try workoutRepo.fetchSessions(fromMs: 0, toMs: 100_000)
         #expect(sessions.first?.totalVolumeKg == 600.0)
     }
+
+    @Test("saveTemplate rejects mismatched item templateId and respects caller syncStatus")
+    func testSaveTemplateValidatesItemOwnershipAndRespectsSyncStatus() throws {
+        let db = try AppDatabase.makeInMemory()
+        let exRepo = ExerciseRepository(db: db)
+        let workoutRepo = WorkoutRepository(db: db)
+        try exRepo.upsertCatalogExercises(sampleExercises())
+
+        let tpl = WorkoutTemplate(id: "tpl-a", name: "模板A", isStarter: true, createdAt: 1_000, updatedAt: 1_000, syncStatus: .synced)
+        let badItem = WorkoutTemplateItem(id: "i-bad", templateId: "tpl-other", exerciseId: "ex-db-bench", orderIndex: 0, createdAt: 1_000, updatedAt: 1_000, syncStatus: .synced)
+
+        #expect(throws: SQLiteError.self) {
+            try workoutRepo.saveTemplate(tpl, items: [badItem])
+        }
+
+        let goodItem = WorkoutTemplateItem(id: "i-good", templateId: "tpl-a", exerciseId: "ex-db-bench", orderIndex: 0, createdAt: 1_000, updatedAt: 1_000, syncStatus: .synced)
+        try workoutRepo.saveTemplate(tpl, items: [goodItem])
+
+        let fetched = try workoutRepo.fetchTemplates()
+        #expect(fetched.count == 1)
+        #expect(fetched[0].0.syncStatus == .synced)
+        #expect(fetched[0].1[0].syncStatus == .synced)
+    }
+
+    @Test("observeAll subscribes before initial snapshot so concurrent writes are never missed")
+    func testObserveAllReceivesSubsequentWrites() async throws {
+        let db = try AppDatabase.makeInMemory()
+        let repo = ExerciseRepository(db: db)
+        let stream = repo.observeAll()
+        var iterator = stream.makeAsyncIterator()
+
+        let first = await iterator.next()
+        #expect(first?.isEmpty == true)
+
+        try repo.upsertCatalogExercises(Array(sampleExercises().prefix(1)))
+        let second = await iterator.next()
+        #expect(second?.count == 1)
+    }
 }

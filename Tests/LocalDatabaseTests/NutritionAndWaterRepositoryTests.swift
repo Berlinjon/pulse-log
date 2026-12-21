@@ -123,4 +123,26 @@ struct NutritionAndWaterRepositoryTests {
         #expect(try waterRepo.dailyWaterTotalMl(dateKey: "2026-12-21") == 250)
         #expect(try waterRepo.fetchWaterLogs(dateKey: "2026-12-21").count == 1)
     }
+
+    @Test("saveCustomFood rejects overwriting an official seeded food ID so re-seeding cannot clobber it")
+    func testSaveCustomFoodRejectsSeededFoodIDCollision() throws {
+        let db = try AppDatabase.makeInMemory()
+        let repo = NutritionRepository(db: db)
+
+        try repo.upsertSeedFoods([
+            FoodItem(
+                id: "seed-food-rice", name: "白米饭", category: "主食",
+                kcalPer100g: 116, proteinG: 2.6, carbsG: 25.9, fatG: 0.3,
+                isFavorite: false, isCustom: false, createdAt: 1_000, updatedAt: 1_000, syncStatus: .synced
+            )
+        ])
+
+        #expect(throws: SQLiteError.self) {
+            _ = try repo.saveCustomFood(FoodItem(
+                id: "seed-food-rice", name: "改写米饭", category: "主食",
+                kcalPer100g: 200, proteinG: 5, carbsG: 40, fatG: 1,
+                isFavorite: false, isCustom: true, createdAt: 2_000, updatedAt: 2_000
+            ))
+        }
+    }
 }

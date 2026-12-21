@@ -48,14 +48,26 @@ struct MoveKitCatalogLoaderTests {
             """) ?? -1
         }
         #expect(leakCount == 0)
+
+        // Bundled Release resource JSON itself must not contain any watermarked previews.movekit.com URLs
+        let resourceURL = try #require(MoveKitCatalogLoader.bundledExercisesResourceURL())
+        let rawText = try String(contentsOf: resourceURL, encoding: .utf8)
+        #expect(!rawText.contains("previews.movekit.com"))
     }
 
-    @Test("Tracking type inference covers weighted, bodyweight, duration, and cardio modes")
-    func testTrackingTypeInferenceCoversAllFourModes() {
+    @Test("Tracking type inference covers weighted, bodyweight, duration, and cardio modes including real MoveKit exercises")
+    func testTrackingTypeInferenceCoversAllFourModes() throws {
         #expect(MoveKitCatalogLoader.inferTrackingType(equipment: ["Barbell", "Bench"], movementPatterns: ["Push"]) == .weightedReps)
         #expect(MoveKitCatalogLoader.inferTrackingType(equipment: ["Bodyweight"], movementPatterns: ["Push"]) == .bodyweightReps)
         #expect(MoveKitCatalogLoader.inferTrackingType(equipment: ["Bodyweight"], movementPatterns: ["Stretch"]) == .duration)
         #expect(MoveKitCatalogLoader.inferTrackingType(equipment: ["Bicycle"], movementPatterns: ["Cardio"]) == .cardio)
+
+        // Real bundled MoveKit catalog spot checks
+        let exercises = Dictionary(uniqueKeysWithValues: try MoveKitCatalogLoader().loadBundledExercises().map { ($0.slug, $0) })
+        #expect(exercises["front-plank"]?.trackingType == .duration)
+        #expect(exercises["wall-sit"]?.trackingType == .duration)
+        #expect(exercises["band-assisted-pull-up"]?.trackingType == .bodyweightReps)
+        #expect(exercises["barbell-bench-press"]?.trackingType == .weightedReps)
     }
 
     @Test("Idempotent catalog reseed preserves user custom exercises")
@@ -115,12 +127,23 @@ struct MoveKitCatalogLoaderTests {
         let names = Set(templates.map { $0.0.name })
         #expect(names == ["全身入门", "上下肢分化", "推拉腿"])
 
-        for (_, items) in templates {
+        for (template, items) in templates {
+            #expect(template.syncStatus == .synced)
             #expect(items.count >= 4)
             for item in items {
                 let ex = try exRepo.fetchById(item.exerciseId)
                 #expect(ex != nil)
             }
         }
+
+        // User edits a starter template; re-seeding must not overwrite user's customized template
+        var edited = try #require(templates.first { $0.0.id == "starter-full-body" })
+        edited.0.name = "我的全身计划"
+        edited.0.syncStatus = .pending
+        try workoutRepo.saveTemplate(edited.0, items: edited.1)
+
+        try seeder.seedStarterTemplatesIfNeeded(into: db, force: true)
+        let afterReseed = try workoutRepo.fetchTemplates()
+        #expect(afterReseed.first { $0.0.id == "starter-full-body" }?.0.name == "我的全身计划")
     }
 }

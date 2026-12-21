@@ -225,11 +225,19 @@ public final class SQLiteConnection {
         let stmt = try prepare(sql, db: db)
         defer { sqlite3_finalize(stmt) }
         try bind(arguments, to: stmt, db: db, sql: sql)
-        if sqlite3_step(stmt) == SQLITE_ROW {
+        let rc = sqlite3_step(stmt)
+        if rc == SQLITE_ROW {
             if sqlite3_column_type(stmt, 0) == SQLITE_NULL { return nil }
             return Int(sqlite3_column_int64(stmt, 0))
+        } else if rc == SQLITE_DONE {
+            return nil
+        } else {
+            let msg = String(cString: sqlite3_errmsg(db))
+            if rc == SQLITE_CONSTRAINT || (rc & 0xFF) == SQLITE_CONSTRAINT {
+                throw SQLiteError.constraintViolation(message: msg)
+            }
+            throw SQLiteError.stepFailed(code: rc, message: msg, sql: sql)
         }
-        return nil
     }
 
     public func queryScalarString(_ sql: String, arguments: [SQLiteValue] = []) throws -> String? {
@@ -237,11 +245,19 @@ public final class SQLiteConnection {
         let stmt = try prepare(sql, db: db)
         defer { sqlite3_finalize(stmt) }
         try bind(arguments, to: stmt, db: db, sql: sql)
-        if sqlite3_step(stmt) == SQLITE_ROW {
+        let rc = sqlite3_step(stmt)
+        if rc == SQLITE_ROW {
             guard let ptr = sqlite3_column_text(stmt, 0) else { return nil }
             return String(cString: ptr)
+        } else if rc == SQLITE_DONE {
+            return nil
+        } else {
+            let msg = String(cString: sqlite3_errmsg(db))
+            if rc == SQLITE_CONSTRAINT || (rc & 0xFF) == SQLITE_CONSTRAINT {
+                throw SQLiteError.constraintViolation(message: msg)
+            }
+            throw SQLiteError.stepFailed(code: rc, message: msg, sql: sql)
         }
-        return nil
     }
 
     public func transaction<T>(_ body: (SQLiteConnection) throws -> T) throws -> T {

@@ -9,19 +9,26 @@ public struct WorkoutRepository: Sendable {
     }
 
     public func saveTemplate(_ template: WorkoutTemplate, items: [WorkoutTemplateItem]) throws {
+        guard items.allSatisfy({ $0.templateId == template.id }) else {
+            throw SQLiteError.constraintViolation(
+                message: "All WorkoutTemplateItem.templateId values must match template.id ('\(template.id)')."
+            )
+        }
+
         try db.write { conn in
+            let templateSync = template.syncStatus.rawValue
             try conn.execute(
                 """
                 INSERT INTO workout_templates (
                     id, name, notes, is_starter, created_at, updated_at, deleted_at, sync_status
-                ) VALUES (?, ?, ?, ?, ?, ?, NULL, 'pending')
+                ) VALUES (?, ?, ?, ?, ?, ?, NULL, ?)
                 ON CONFLICT(id) DO UPDATE SET
                     name = excluded.name,
                     notes = excluded.notes,
                     is_starter = excluded.is_starter,
                     updated_at = excluded.updated_at,
                     deleted_at = NULL,
-                    sync_status = 'pending';
+                    sync_status = excluded.sync_status;
                 """,
                 arguments: [
                     .text(template.id),
@@ -30,6 +37,7 @@ public struct WorkoutRepository: Sendable {
                     .bool(template.isStarter),
                     .int64(template.createdAt),
                     .int64(template.updatedAt),
+                    .text(templateSync),
                 ]
             )
 
@@ -37,19 +45,33 @@ public struct WorkoutRepository: Sendable {
             try conn.execute(
                 """
                 UPDATE workout_template_items
-                SET deleted_at = ?, updated_at = ?, sync_status = 'pending'
+                SET deleted_at = ?, updated_at = ?, sync_status = ?
                 WHERE template_id = ? AND deleted_at IS NULL;
                 """,
-                arguments: [.int64(template.updatedAt), .int64(template.updatedAt), .text(template.id)]
+                arguments: [
+                    .int64(template.updatedAt),
+                    .int64(template.updatedAt),
+                    .text(templateSync),
+                    .text(template.id),
+                ]
             )
 
             for item in items {
+                if let existing = try conn.queryOne(
+                    "SELECT template_id FROM workout_template_items WHERE id = ? LIMIT 1;",
+                    arguments: [.text(item.id)]
+                ), existing.string("template_id") != template.id {
+                    throw SQLiteError.constraintViolation(
+                        message: "WorkoutTemplateItem '\(item.id)' belongs to another template."
+                    )
+                }
+
                 try conn.execute(
                     """
                     INSERT INTO workout_template_items (
                         id, template_id, exercise_id, order_index, default_sets, default_reps, default_rest_sec,
                         created_at, updated_at, deleted_at, sync_status
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 'pending')
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)
                     ON CONFLICT(id) DO UPDATE SET
                         exercise_id = excluded.exercise_id,
                         order_index = excluded.order_index,
@@ -58,7 +80,7 @@ public struct WorkoutRepository: Sendable {
                         default_rest_sec = excluded.default_rest_sec,
                         updated_at = excluded.updated_at,
                         deleted_at = NULL,
-                        sync_status = 'pending';
+                        sync_status = excluded.sync_status;
                     """,
                     arguments: [
                         .text(item.id),
@@ -70,6 +92,7 @@ public struct WorkoutRepository: Sendable {
                         .optionalInt(item.defaultRestSec),
                         .int64(item.createdAt),
                         .int64(item.updatedAt),
+                        .text(item.syncStatus.rawValue),
                     ]
                 )
             }

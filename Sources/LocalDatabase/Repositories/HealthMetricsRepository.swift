@@ -203,8 +203,11 @@ public struct HealthMetricsRepository: Sendable {
         }
     }
 
-    /// Returns one weight point per date (latest sample of that date) with a 7-point rolling moving average.
+    /// Returns one weight point per date in `[fromDateKey, toDateKey]` (latest sample of that date)
+    /// with a true 7-calendar-day trailing moving average (querying 6 days of prior lookback).
     public func fetchWeightTrend(fromDateKey: String, toDateKey: String) throws -> [WeightTrendPoint] {
+        let lookbackStartKey = Self.shiftDateKey(fromDateKey, byDays: -6) ?? fromDateKey
+
         let rows: [BodyMetric] = try db.read { conn in
             try conn.query(
                 """
@@ -215,12 +218,12 @@ public struct HealthMetricsRepository: Sendable {
                   AND date_key <= ?
                 ORDER BY date_key ASC, created_at ASC;
                 """,
-                arguments: [.text(fromDateKey), .text(toDateKey)]
+                arguments: [.text(lookbackStartKey), .text(toDateKey)]
             ).map { try BodyMetric.from(row: $0) }
         }
 
         // Collapse multiple entries on the same day to the latest entry for trend display
-        var latestByDay: [(String, BodyMetric)] = []
+        var latestByDay: [(dateKey: String, metric: BodyMetric)] = []
         var indexByDay: [String: Int] = [:]
         for metric in rows {
             if let existingIdx = indexByDay[metric.dateKey] {
@@ -232,12 +235,20 @@ public struct HealthMetricsRepository: Sendable {
         }
 
         var points: [WeightTrendPoint] = []
-        points.reserveCapacity(latestByDay.count)
         for i in 0..<latestByDay.count {
-            let start = max(0, i - 6)
-            let window = latestByDay[start...i]
-            let avg = window.reduce(0.0) { $0 + $1.1.value } / Double(window.count)
-            let item = latestByDay[i].1
+            let currentKey = latestByDay[i].dateKey
+            guard currentKey >= fromDateKey && currentKey <= toDateKey else { continue }
+
+            let windowStartKey = Self.shiftDateKey(currentKey, byDays: -6) ?? currentKey
+            var sum = 0.0
+            var count = 0
+            for j in stride(from: i, through: 0, by: -1) {
+                if latestByDay[j].dateKey < windowStartKey { break }
+                sum += latestByDay[j].metric.value
+                count += 1
+            }
+            let avg = count > 0 ? (sum / Double(count)) : latestByDay[i].metric.value
+            let item = latestByDay[i].metric
             points.append(WeightTrendPoint(
                 dateKey: item.dateKey,
                 weightKg: item.value,
@@ -246,6 +257,27 @@ public struct HealthMetricsRepository: Sendable {
             ))
         }
         return points
+    }
+
+    private static func shiftDateKey(_ dateKey: String, byDays delta: Int) -> String? {
+        let parts = dateKey.split(separator: "-")
+        guard parts.count == 3,
+              let year = Int(parts[0]),
+              let month = Int(parts[1]),
+              let day = Int(parts[2]) else {
+            return nil
+        }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
+        var comps = DateComponents()
+        comps.year = year
+        comps.month = month
+        comps.day = day
+        guard let date = calendar.date(from: comps),
+              let shifted = calendar.date(byAdding: .day, value: delta, to: date) else {
+            return nil
+        }
+        return DateKey.from(shifted, timeZone: calendar.timeZone)
     }
 
     public func fetchSleepLogs(fromDateKey: String, toDateKey: String) throws -> [SleepLog] {

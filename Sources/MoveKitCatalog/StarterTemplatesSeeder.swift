@@ -10,16 +10,19 @@ public struct StarterTemplatesSeeder: Sendable {
 
     public func seedStarterTemplatesIfNeeded(
         into db: AppDatabase,
-        nowMs: Int64 = DateKey.nowUnixMs()
+        nowMs: Int64 = DateKey.nowUnixMs(),
+        force: Bool = false
     ) throws {
-        let existing: String? = try db.read { conn in
-            try conn.queryScalarString(
-                "SELECT value FROM catalog_meta WHERE key = ? LIMIT 1;",
-                arguments: [.text(Self.metaKey)]
-            )
-        }
-        if existing == Self.seedVersion {
-            return
+        if !force {
+            let existing: String? = try db.read { conn in
+                try conn.queryScalarString(
+                    "SELECT value FROM catalog_meta WHERE key = ? LIMIT 1;",
+                    arguments: [.text(Self.metaKey)]
+                )
+            }
+            if existing == Self.seedVersion {
+                return
+            }
         }
 
         let exRepo = ExerciseRepository(db: db)
@@ -65,6 +68,15 @@ public struct StarterTemplatesSeeder: Sendable {
         ]
 
         for def in definitions {
+            // Never overwrite or un-delete a starter template that already exists (user may have edited/deleted it)
+            let alreadyExists = try db.read { conn in
+                (try conn.queryScalarInt(
+                    "SELECT COUNT(*) FROM workout_templates WHERE id = ?;",
+                    arguments: [.text(def.id)]
+                ) ?? 0) > 0
+            }
+            if alreadyExists { continue }
+
             let template = WorkoutTemplate(
                 id: def.id,
                 name: def.name,

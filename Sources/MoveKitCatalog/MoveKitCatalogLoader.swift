@@ -17,6 +17,10 @@ public struct MoveKitCatalogLoader: Sendable {
         self.bundle = bundle ?? .module
     }
 
+    public static func bundledExercisesResourceURL(bundle: Bundle? = nil) -> URL? {
+        (bundle ?? .module).url(forResource: "exercises", withExtension: "json")
+    }
+
     public func loadBundledExercises(nowMs: Int64 = DateKey.nowUnixMs()) throws -> [Exercise] {
         guard let exURL = bundle.url(forResource: "exercises", withExtension: "json") else {
             throw MoveKitCatalogError.missingResource("exercises.json")
@@ -51,6 +55,8 @@ public struct MoveKitCatalogLoader: Sendable {
             let primary = raw.primaryMuscles.compactMap { MuscleGroup(canonicalOrSlug: $0) }
             let secondary = raw.secondaryMuscles.compactMap { MuscleGroup(canonicalOrSlug: $0) }
             let tracking = Self.inferTrackingType(
+                slug: raw.slug,
+                name: raw.name,
                 equipment: raw.equipment,
                 movementPatterns: raw.movementPattern
             )
@@ -112,11 +118,14 @@ public struct MoveKitCatalogLoader: Sendable {
     }
 
     public static func inferTrackingType(
+        slug: String = "",
+        name: String = "",
         equipment: [String],
         movementPatterns: [String]
     ) -> ExerciseTrackingType {
         let lowerPatterns = Set(movementPatterns.map { $0.lowercased() })
         let lowerEquip = Set(equipment.map { $0.lowercased() })
+        let lowerIdentity = (slug + " " + name).lowercased()
 
         if lowerPatterns.contains("cardio") || lowerEquip.contains("bicycle") || lowerEquip.contains("battle ropes") {
             return .cardio
@@ -125,17 +134,26 @@ public struct MoveKitCatalogLoader: Sendable {
             return .duration
         }
 
+        // Static/isometric holds (planks, wall sits, hangs, hollow/L-sit/support holds)
+        let isometricKeywords = [
+            "plank", "wall-sit", "wall sit", "dead-hang", "dead hang",
+            "towel-hang", "towel hang", "hollow-body-hold", "hollow body hold",
+            "l-sit", "support-hold", "support hold", "isometric", "static-hold", "static hold",
+        ]
+        if isometricKeywords.contains(where: { lowerIdentity.contains($0) }) {
+            return .duration
+        }
+
         let weightedImplements: Set<String> = [
             "barbell", "dumbbell", "kettlebell", "cable machine", "machine",
-            "weight plate", "landmine", "medicine ball", "sled", "backpack",
+            "weight plate", "landmine", "medicine ball", "sled", "backpack", "wrist roller",
         ]
         if !lowerEquip.isDisjoint(with: weightedImplements) {
             return .weightedReps
         }
-        if lowerEquip.contains("bodyweight") || lowerEquip.isEmpty {
-            return .bodyweightReps
-        }
-        return .weightedReps
+
+        // Non-weighted & bodyweight accessories (band, suspension straps, pull-up bar, dip bars, slider, stability ball, etc.)
+        return .bodyweightReps
     }
 }
 

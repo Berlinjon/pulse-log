@@ -106,4 +106,48 @@ struct HealthMetricsAndProfileRepositoryTests {
         #expect(trend.count == 7)
         #expect(abs(trend.last!.movingAverage7dKg - 75.4) < 0.001)
     }
+
+    @Test("Weight trend uses true 7-calendar-day window with prior lookback across gaps")
+    func testWeightTrendSevenCalendarDayWindowWithLookback() throws {
+        let db = try AppDatabase.makeInMemory()
+        let healthRepo = HealthMetricsRepository(db: db)
+
+        // Entry 20 days earlier must NOT be averaged into 2026-12-21's 7-day average,
+        // while 2026-12-16 (5 days earlier, outside query start 2026-12-18) MUST be included via lookback.
+        let samples: [(String, Double)] = [
+            ("2026-12-01", 90.0), // 20 days ago: outside 7-day window
+            ("2026-12-16", 74.0), // inside lookback for 12-18..12-21
+            ("2026-12-18", 76.0),
+            ("2026-12-21", 75.0),
+        ]
+        for (idx, (day, val)) in samples.enumerated() {
+            _ = try healthRepo.logManualBodyMetric(BodyMetric(
+                id: "gap-\(idx)", dateKey: day, metricType: .weightKg, value: val,
+                unit: "kg", source: "manual", externalId: nil,
+                createdAt: Int64(idx + 1) * 1_000, updatedAt: Int64(idx + 1) * 1_000
+            ))
+        }
+
+        let trend = try healthRepo.fetchWeightTrend(fromDateKey: "2026-12-18", toDateKey: "2026-12-21")
+        #expect(trend.map(\.dateKey) == ["2026-12-18", "2026-12-21"])
+        // For 12-18: window [12-12..12-18] contains 12-16 (74.0) & 12-18 (76.0) -> avg 75.0 (NOT 80.0 with 12-01!)
+        #expect(abs(trend[0].movingAverage7dKg - 75.0) < 0.001)
+        // For 12-21: window [12-15..12-21] contains 12-16 (74), 12-18 (76), 12-21 (75) -> avg 75.0
+        #expect(abs(trend[1].movingAverage7dKg - 75.0) < 0.001)
+    }
+
+    @Test("fetchOrCreateDefault is atomic and never overwrites a customized profile")
+    func testFetchOrCreateDefaultPreservesCustomizedProfile() throws {
+        let db = try AppDatabase.makeInMemory()
+        let repo = UserProfileRepository(db: db)
+
+        var custom = UserProfile.defaultProfile(nowMs: 1_000)
+        custom.dailyKcalTarget = 2450
+        custom.onboardingDismissed = true
+        try repo.update(custom)
+
+        let fetched = try repo.fetchOrCreateDefault()
+        #expect(fetched.dailyKcalTarget == 2450)
+        #expect(fetched.onboardingDismissed == true)
+    }
 }

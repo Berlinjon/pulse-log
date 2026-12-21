@@ -55,6 +55,15 @@ public struct NutritionRepository: Sendable {
         saved.isCustom = true
         saved.syncStatus = .pending
         try db.write { conn in
+            if let existing = try conn.queryOne(
+                "SELECT is_custom FROM food_items WHERE id = ? LIMIT 1;",
+                arguments: [.text(saved.id)]
+            ), !existing.bool("is_custom") {
+                throw SQLiteError.constraintViolation(
+                    message: "Cannot overwrite official seeded food item '\(saved.id)'; create a new custom UUID instead."
+                )
+            }
+
             try conn.execute(
                 """
                 INSERT INTO food_items (
@@ -72,6 +81,7 @@ public struct NutritionRepository: Sendable {
                     default_serving_label = excluded.default_serving_label,
                     default_serving_g = excluded.default_serving_g,
                     is_favorite = excluded.is_favorite,
+                    is_custom = 1,
                     updated_at = excluded.updated_at,
                     deleted_at = NULL,
                     sync_status = 'pending';
