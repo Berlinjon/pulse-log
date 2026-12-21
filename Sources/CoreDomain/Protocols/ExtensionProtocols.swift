@@ -1,0 +1,32 @@
+import Foundation
+
+public enum ExerciseMediaAsset: Equatable, Sendable {
+    case vectorAnatomyOnly
+    case localVideo(url: URL, posterURL: URL?)
+    case debugRemotePreview(url: URL, posterURL: URL?)
+}
+
+public protocol ExerciseMediaProvider: Sendable {
+    func media(for exercise: Exercise) -> ExerciseMediaAsset
+}
+
+public protocol SyncEngineProtocol: Sendable {
+    func pushPendingChanges() async throws -> Int
+    func pullRemoteChanges(sinceMs: Int64) async throws -> Int
+}
+
+public protocol HealthDataSourceProtocol: Sendable {
+    func requestAuthorization() async throws -> Bool
+    func syncRecentBodyMetricsAndSleep(days: Int) async throws
+    func writeWorkoutSession(_ session: WorkoutSession) async throws -> String?
+    func writeWaterLog(_ log: WaterLog) async throws -> String?
+    func writeBodyMetric(_ metric: BodyMetric) async throws -> String?
+}
+
+public protocol EntitlementProvider: Sendable {
+    func isProUnlocked() async -> Bool
+}
+
+public protocol FoodLookupProvider: Sendable {
+    func lookup(query: String) async throws -> [FoodItem]
+}
