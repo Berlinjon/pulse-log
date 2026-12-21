@@ -177,4 +177,74 @@ struct AppStoreTests {
         _ = SettingsView(store: store)
         _ = RootTabView(store: store)
     }
+
+    @Test("Review regression: failed restore keeps active workout, successful restore rebinds health source, 7d range preserves latest weight, and duration template skips reps")
+    func testPhase2ReviewRegressions() throws {
+        let tmpDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("pulselog-p2-reg-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: tmpDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tmpDir) }
+
+        final class SpyHealthSource: HealthDataSourceProtocol, HealthDataSourceDatabaseRebindable, @unchecked Sendable {
+            var reboundPaths: [String?] = []
+            func rebind(database: AppDatabase) { reboundPaths.append(database.databasePath) }
+            func requestAuthorization() async throws -> Bool { false }
+            func syncRecentBodyMetricsAndSleep(days: Int) async throws {}
+            func writeWorkoutSession(_ session: WorkoutSession) async throws -> String? { nil }
+            func writeWaterLog(_ log: WaterLog) async throws -> String? { nil }
+            func writeBodyMetric(_ metric: BodyMetric) async throws -> String? { nil }
+        }
+
+        let livePath = tmpDir.appendingPathComponent("live.sqlite").path
+        let backupURL = tmpDir.appendingPathComponent("valid-backup.sqlite")
+        let corruptURL = tmpDir.appendingPathComponent("corrupt.sqlite")
+        try "not-sqlite".data(using: .utf8)!.write(to: corruptURL)
+
+        let spy = SpyHealthSource()
+        let db = try AppDatabase.open(atPath: livePath)
+        let store = try AppStore(database: db, healthDataSource: spy)
+        try store.bootstrapCatalogIfNeeded()
+
+        // 1. Weight logged 15 days ago stays visible on Dashboard even when trendsRangeDays == 7
+        let oldDate = DateKey.from(Date().addingTimeInterval(-15 * 86400))
+        try store.logManualWeight(73.5, dateKey: oldDate)
+        store.trendsRangeDays = 7
+        try store.reloadTrends()
+        #expect(store.latestWeightKg == 73.5)
+
+        // 2. Sleep logs deduplicate per dateKey (preferring healthkit over manual) for Trends bar chart
+        let todayKey = DateKey.from(Date())
+        try store.logManualSleep(totalMinutes: 400, dateKey: todayKey)
+        try store.healthRepo.upsertSleepLog(SleepLog(
+            id: "hk-sl", dateKey: todayKey, startAt: 1000, endAt: 2000,
+            totalMinutes: 470, source: "healthkit", externalId: "sleep-\(todayKey)",
+            createdAt: 2000, updatedAt: 2000
+        ))
+        try store.reloadTrends()
+        #expect(store.sleepTrendLogs.filter { $0.dateKey == todayKey }.count == 1)
+        #expect(store.sleepTrendLogs.first { $0.dateKey == todayKey }?.totalMinutes == 470)
+
+        // 3. Template containing a duration exercise (.duration) does NOT seed defaultReps = 10
+        let plank = try #require(try store.exerciseRepo.fetchBySlug("front-plank"))
+        #expect(plank.trackingType == .duration)
+        let durTpl = WorkoutTemplate(id: "tpl-plank", name: "核心平板", createdAt: 1000, updatedAt: 1000)
+        let durItem = WorkoutTemplateItem(id: "ti-plank", templateId: "tpl-plank", exerciseId: plank.id, orderIndex: 0, defaultSets: 2, defaultReps: 10, createdAt: 1000, updatedAt: 1000)
+        try store.workoutRepo.saveTemplate(durTpl, items: [durItem])
+        try store.startWorkout(from: durTpl, items: [durItem])
+        let plankSet = try #require(store.activeExerciseGroups.first?.sets.first)
+        #expect(plankSet.reps == nil)
+        #expect(plankSet.durationSec == 60)
+
+        // 4. Failed backup restore must NOT wipe the active workout session
+        #expect(throws: Error.self) {
+            try store.restoreBackup(from: corruptURL)
+        }
+        #expect(store.activeSession != nil)
+
+        // 5. Valid backup restore MUST rebind healthDataSource to reopened DB
+        try store.exportSQLiteBackup(to: backupURL)
+        try store.restoreBackup(from: backupURL)
+        #expect(spy.reboundPaths.count == 1)
+        #expect(spy.reboundPaths.first == livePath)
+    }
 }

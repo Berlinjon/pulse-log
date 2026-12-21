@@ -15,12 +15,23 @@ public protocol SyncEngineProtocol: Sendable {
     func pullRemoteChanges(sinceMs: Int64) async throws -> Int
 }
 
+public enum HealthSampleKind: String, Sendable, Equatable {
+    case workout
+    case water
+    case weight
+}
+
 public protocol HealthDataSourceProtocol: Sendable {
     func requestAuthorization() async throws -> Bool
     func syncRecentBodyMetricsAndSleep(days: Int) async throws
     func writeWorkoutSession(_ session: WorkoutSession) async throws -> String?
     func writeWaterLog(_ log: WaterLog) async throws -> String?
     func writeBodyMetric(_ metric: BodyMetric) async throws -> String?
+    func deleteHealthSample(kind: HealthSampleKind, externalId: String) async
+}
+
+public extension HealthDataSourceProtocol {
+    func deleteHealthSample(kind: HealthSampleKind, externalId: String) async {}
 }
 
 public protocol EntitlementProvider: Sendable {

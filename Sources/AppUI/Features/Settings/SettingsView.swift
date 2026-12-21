@@ -14,7 +14,8 @@ public struct SettingsView: View {
 
     @State private var showOnboardingSheet = false
     @State private var showSQLiteImporter = false
-    @State private var showExportAlert = false
+    @State private var pendingRestoreURL: URL?
+    @State private var showRestoreConfirmAlert = false
     @State private var statusBanner: String?
 
     @State private var exportDocument: BinaryBackupDocument?
@@ -112,11 +113,10 @@ public struct SettingsView: View {
             }
             .navigationTitle("设置与数据")
             .onAppear {
-                kcalTarget = store.userProfile.dailyKcalTarget
-                waterTarget = store.userProfile.dailyWaterMlTarget
-                sleepMinutesTarget = store.userProfile.dailySleepMinTarget
-                restSeconds = store.userProfile.defaultRestSec
-                targetWeightText = store.userProfile.targetWeightKg.map { String(format: "%.1f", $0) } ?? ""
+                syncFieldsFromProfile()
+            }
+            .onChange(of: store.userProfile) { _, _ in
+                syncFieldsFromProfile()
             }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -149,17 +149,53 @@ public struct SettingsView: View {
                     guard let url = urls.first else { return }
                     let accessed = url.startAccessingSecurityScopedResource()
                     defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+                    let stagedURL = FileManager.default.temporaryDirectory
+                        .appendingPathComponent("pulselog-restore-\(UUID().uuidString).sqlite")
                     do {
-                        try store.restoreBackup(from: url)
-                        statusBanner = "已安全校验并恢复 SQLite 备份"
+                        if let previous = pendingRestoreURL {
+                            try? FileManager.default.removeItem(at: previous)
+                        }
+                        try FileManager.default.copyItem(at: url, to: stagedURL)
+                        pendingRestoreURL = stagedURL
+                        showRestoreConfirmAlert = true
                     } catch {
-                        statusBanner = "备份文件校验失败，现有数据未被修改：\(error)"
+                        statusBanner = "读取备份文件失败：\(error.localizedDescription)"
                     }
                 case let .failure(error):
                     statusBanner = "读取文件失败：\(error.localizedDescription)"
                 }
             }
+            .alert("确认恢复 SQLite 备份？", isPresented: $showRestoreConfirmAlert) {
+                Button("确认替换恢复", role: .destructive) {
+                    guard let stagedURL = pendingRestoreURL else { return }
+                    pendingRestoreURL = nil
+                    defer { try? FileManager.default.removeItem(at: stagedURL) }
+                    do {
+                        try store.restoreBackup(from: stagedURL)
+                        syncFieldsFromProfile()
+                        statusBanner = "已安全校验并恢复 SQLite 备份"
+                    } catch {
+                        statusBanner = "备份文件校验失败，现有数据未被修改：\(error)"
+                    }
+                }
+                Button("取消", role: .cancel) {
+                    if let stagedURL = pendingRestoreURL {
+                        try? FileManager.default.removeItem(at: stagedURL)
+                        pendingRestoreURL = nil
+                    }
+                }
+            } message: {
+                Text("将对备份文件执行完整性校验并原子替换当前全部本地数据，此操作不可撤销。")
+            }
         }
+    }
+
+    private func syncFieldsFromProfile() {
+        kcalTarget = store.userProfile.dailyKcalTarget
+        waterTarget = store.userProfile.dailyWaterMlTarget
+        sleepMinutesTarget = store.userProfile.dailySleepMinTarget
+        restSeconds = store.userProfile.defaultRestSec
+        targetWeightText = store.userProfile.targetWeightKg.map { String(format: "%.1f", $0) } ?? ""
     }
 
     private func prepareSQLiteExport() {

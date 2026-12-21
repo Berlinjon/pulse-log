@@ -36,6 +36,15 @@ public struct HealthMetricsRepository: Sendable {
         return saved
     }
 
+    public func updateBodyMetricExternalId(id: String, externalId: String) throws {
+        try db.write { conn in
+            try conn.execute(
+                "UPDATE body_metrics SET external_id = ? WHERE id = ?;",
+                arguments: [.text(externalId), .text(id)]
+            )
+        }
+    }
+
     public func upsertExternalBodyMetric(_ metric: BodyMetric) throws {
         guard let externalId = metric.externalId, !externalId.isEmpty else {
             throw SQLiteError.invalidRow(column: "external_id")

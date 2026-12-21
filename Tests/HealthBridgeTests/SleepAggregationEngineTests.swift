@@ -157,4 +157,60 @@ struct SleepAggregationEngineTests {
         #expect(logs[0].coreMinutes == 180)
         #expect(logs[0].deepMinutes == 240)
     }
+
+    @Test("Apple Watch awake overrides lower-tier iPhone asleepUnspecified during overlapping night")
+    func testWatchAwakeOverridesLowerTierIPhoneAsleepUnspecified() {
+        // iPhone reports continuous 23:00-06:00 (420m unspecified)
+        // Apple Watch confirms 02:00-02:30 (30m awake) while sleeping 23:00-02:00 and 02:30-06:00
+        let samples = [
+            RawSleepSample(
+                start: date(2026, 12, 20, 23, 0),
+                end: date(2026, 12, 21, 6, 0),
+                stage: .asleepUnspecified,
+                sourceTier: .iphone,
+                bundleIdentifier: "com.apple.health"
+            ),
+            RawSleepSample(
+                start: date(2026, 12, 20, 23, 0),
+                end: date(2026, 12, 21, 2, 0),
+                stage: .asleepCore,
+                sourceTier: .appleWatch,
+                bundleIdentifier: "com.apple.health.watch"
+            ),
+            RawSleepSample(
+                start: date(2026, 12, 21, 2, 0),
+                end: date(2026, 12, 21, 2, 30),
+                stage: .awake,
+                sourceTier: .appleWatch,
+                bundleIdentifier: "com.apple.health.watch"
+            ),
+            RawSleepSample(
+                start: date(2026, 12, 21, 2, 30),
+                end: date(2026, 12, 21, 6, 0),
+                stage: .asleepDeep,
+                sourceTier: .appleWatch,
+                bundleIdentifier: "com.apple.health.watch"
+            ),
+        ]
+
+        let logs = SleepAggregationEngine.aggregate(
+            samples: samples,
+            excludingBundleId: "com.pulselog.app",
+            timeZone: utc,
+            nowMs: 10_000
+        )
+
+        #expect(logs.count == 1)
+        #expect(logs[0].totalMinutes == 390) // 420 - 30m Watch-confirmed awake gap
+        #expect(logs[0].coreMinutes == 180)
+        #expect(logs[0].deepMinutes == 210)
+    }
+
+    @Test("classifySourceTier ranks Apple Watch > 3rd-party iOS companion > iPhone")
+    func testClassifySourceTierPrioritizesThirdPartyWearableOverIPhone() {
+        #expect(SleepAggregationEngine.classifySourceTier(productType: "Watch7,5", bundleIdentifier: "com.apple.health.123") == .appleWatch)
+        #expect(SleepAggregationEngine.classifySourceTier(productType: "iPhone16,2", bundleIdentifier: "com.ouraring.oura") == .thirdPartyWearable)
+        #expect(SleepAggregationEngine.classifySourceTier(productType: "iPhone16,2", bundleIdentifier: "com.garmin.connect.mobile") == .thirdPartyWearable)
+        #expect(SleepAggregationEngine.classifySourceTier(productType: "iPhone16,2", bundleIdentifier: "com.apple.health.999") == .iphone)
+    }
 }

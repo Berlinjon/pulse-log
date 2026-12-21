@@ -38,7 +38,8 @@ public struct AddFoodSheet: View {
     }
 
     private var searchResults: [FoodItem] {
-        (try? store.nutritionRepo.searchFoods(query: query, favoritesOnly: favoritesOnly, limit: 60)) ?? []
+        _ = store.catalogRevision
+        return (try? store.nutritionRepo.searchFoods(query: query, favoritesOnly: favoritesOnly, limit: 60)) ?? []
     }
 
     public var body: some View {

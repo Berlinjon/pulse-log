@@ -38,9 +38,6 @@ public struct WorkoutTabView: View {
         .sheet(isPresented: $showTemplateEditor) {
             TemplateEditorSheet(store: store)
         }
-        .sheet(item: $store.lastCompletedSummary) { summary in
-            WorkoutSummarySheet(summary: summary, muscleMap: store.muscleMap)
-        }
     }
 
     private var plansView: some View {

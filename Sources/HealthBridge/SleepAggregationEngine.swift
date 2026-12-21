@@ -55,11 +55,31 @@ public struct RawSleepSample: Sendable, Equatable {
 }
 
 public enum SleepAggregationEngine {
+    /// Classifies HealthKit source priority: Apple Watch > Third-Party Wearable/App > Apple iPhone > Other.
+    public static func classifySourceTier(productType: String?, bundleIdentifier: String) -> SleepSourceTier {
+        let product = (productType ?? "").lowercased()
+        let bundle = bundleIdentifier.lowercased()
+
+        // 1. Apple Watch (native WatchOS Health/Sleep sensors)
+        if bundle.hasPrefix("com.apple.") && (product.hasPrefix("watch") || bundle.contains("watch")) {
+            return .appleWatch
+        }
+        // 2. Third-party wearables & sleep apps (even when synced through an iPhone companion app)
+        if !bundle.hasPrefix("com.apple.") && !bundle.isEmpty {
+            return .thirdPartyWearable
+        }
+        // 3. Apple iPhone / built-in Health sources (`com.apple.health` or `com.apple.health.<UUID>`)
+        if product.hasPrefix("iphone") || bundle.hasPrefix("com.apple.health") {
+            return .iphone
+        }
+        return .other
+    }
+
     /// Aggregates raw HealthKit sleep category samples into one deduplicated `SleepLog` per wake-up night:
-    /// - Filters out samples authored by `excludingBundleId` (echo prevention), `awake` samples, and invalid `end <= start` intervals.
+    /// - Filters out samples authored by `excludingBundleId` (echo prevention) and invalid `end <= start` intervals.
+    /// - Keeps `.awake` samples in the sweep-line so higher-tier confirmed `.awake` (e.g. Apple Watch)
+    ///   carves out overlapping lower-tier `.asleepUnspecified` (e.g. iPhone) without inflating total sleep.
     /// - Assigns each sample to its wake-up `dateKey` using the `18:00 (D-1) ..< 18:00 (D)` window.
-    /// - Resolves overlapping intervals across devices by preferring highest `SleepSourceTier` (Apple Watch > Third-Party > iPhone > Other),
-    ///   then preferring specific sleep stages over `asleepUnspecified`, guaranteeing zero double-counting.
     public static func aggregate(
         samples: [RawSleepSample],
         excludingBundleId: String? = Bundle.main.bundleIdentifier,
@@ -67,7 +87,7 @@ public enum SleepAggregationEngine {
         nowMs: Int64 = DateKey.nowUnixMs()
     ) -> [SleepLog] {
         let filtered = samples.filter { sample in
-            guard sample.stage.isAsleep, sample.end > sample.start else { return false }
+            guard sample.end > sample.start else { return false }
             if let ownId = excludingBundleId, !ownId.isEmpty, sample.bundleIdentifier == ownId {
                 return false
             }
@@ -127,6 +147,8 @@ public enum SleepAggregationEngine {
                 let sEnd = sample.end.timeIntervalSince1970
                 if sStart <= midpoint && midpoint < sEnd {
                     if let current = winner {
+                        // Higher source tier always wins (Watch .awake beats iPhone .asleepUnspecified).
+                        // Within the same tier, asleep stages take precedence over .awake.
                         if sample.sourceTier > current.sourceTier ||
                             (sample.sourceTier == current.sourceTier && sample.stage.specificityRank > current.stage.specificityRank) {
                             winner = sample
@@ -137,7 +159,7 @@ public enum SleepAggregationEngine {
                 }
             }
 
-            guard let chosen = winner else { continue }
+            guard let chosen = winner, chosen.stage.isAsleep else { continue }
             totalSec += duration
             if earliestStart == nil || segStart < earliestStart! { earliestStart = segStart }
             if latestEnd == nil || segEnd > latestEnd! { latestEnd = segEnd }

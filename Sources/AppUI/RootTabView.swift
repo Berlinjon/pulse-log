@@ -10,6 +10,7 @@ public struct RootTabView: View {
         case trends = 3
     }
 
+    @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab: Tab = .dashboard
     @State private var showSettings = false
 
@@ -66,6 +67,14 @@ public struct RootTabView: View {
         .tint(AppTheme.coralAccent)
         .sheet(isPresented: $showSettings) {
             SettingsView(store: store)
+        }
+        .sheet(item: $store.lastCompletedSummary) { summary in
+            WorkoutSummarySheet(summary: summary, muscleMap: store.muscleMap)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                store.refreshRestTimerFromClock()
+            }
         }
         #if os(iOS)
         .fullScreenCover(isPresented: $store.isShowingActiveWorkout) {

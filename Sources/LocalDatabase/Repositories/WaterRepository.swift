@@ -78,8 +78,13 @@ public struct WaterRepository: Sendable {
         }
     }
 
-    public func softDeleteWater(id: String, at timestampMs: Int64) throws {
+    @discardableResult
+    public func softDeleteWater(id: String, at timestampMs: Int64) throws -> WaterLog? {
         try db.write { conn in
+            let existing = try conn.queryOne(
+                "SELECT * FROM water_logs WHERE id = ? LIMIT 1;",
+                arguments: [.text(id)]
+            ).map { try WaterLog.from(row: $0) }
             try conn.execute(
                 """
                 UPDATE water_logs
@@ -87,6 +92,16 @@ public struct WaterRepository: Sendable {
                 WHERE id = ?;
                 """,
                 arguments: [.int64(timestampMs), .int64(timestampMs), .text(id)]
+            )
+            return existing
+        }
+    }
+
+    public func updateExternalId(id: String, externalId: String) throws {
+        try db.write { conn in
+            try conn.execute(
+                "UPDATE water_logs SET external_id = ? WHERE id = ?;",
+                arguments: [.text(externalId), .text(id)]
             )
         }
     }

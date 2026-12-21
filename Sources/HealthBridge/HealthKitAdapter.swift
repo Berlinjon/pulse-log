@@ -2,6 +2,11 @@ import Foundation
 import CoreDomain
 import LocalDatabase
 
+/// Implemented by health adapters backed by `AppDatabase` so backup restores can rebind cleanly.
+public protocol HealthDataSourceDatabaseRebindable: AnyObject {
+    func rebind(database: AppDatabase)
+}
+
 /// Safe fallback used in unit tests, macOS builds, or devices where Apple Health is unavailable.
 public struct NoOpHealthDataSource: HealthDataSourceProtocol, Sendable {
     public init() {}
@@ -11,14 +16,16 @@ public struct NoOpHealthDataSource: HealthDataSourceProtocol, Sendable {
     public func writeWorkoutSession(_ session: WorkoutSession) async throws -> String? { nil }
     public func writeWaterLog(_ log: WaterLog) async throws -> String? { nil }
     public func writeBodyMetric(_ metric: BodyMetric) async throws -> String? { nil }
+    public func deleteHealthSample(kind: HealthSampleKind, externalId: String) async {}
 }
 
 #if canImport(HealthKit) && os(iOS)
 import HealthKit
 
-public final class HealthKitAdapter: HealthDataSourceProtocol, @unchecked Sendable {
+public final class HealthKitAdapter: HealthDataSourceProtocol, HealthDataSourceDatabaseRebindable, @unchecked Sendable {
     private let store: HKHealthStore
-    private let healthRepo: HealthMetricsRepository
+    private let repoLock = NSLock()
+    private var _healthRepo: HealthMetricsRepository
     private let ownBundleId: String
 
     public static var isHealthDataAvailable: Bool {
@@ -31,8 +38,20 @@ public final class HealthKitAdapter: HealthDataSourceProtocol, @unchecked Sendab
         ownBundleId: String = Bundle.main.bundleIdentifier ?? "com.pulselog.app"
     ) {
         self.store = store
-        self.healthRepo = HealthMetricsRepository(db: database)
+        self._healthRepo = HealthMetricsRepository(db: database)
         self.ownBundleId = ownBundleId
+    }
+
+    public func rebind(database: AppDatabase) {
+        repoLock.lock()
+        _healthRepo = HealthMetricsRepository(db: database)
+        repoLock.unlock()
+    }
+
+    private var healthRepo: HealthMetricsRepository {
+        repoLock.lock()
+        defer { repoLock.unlock() }
+        return _healthRepo
     }
 
     public func requestAuthorization() async throws -> Bool {
@@ -149,9 +168,18 @@ public final class HealthKitAdapter: HealthDataSourceProtocol, @unchecked Sendab
         return sample.uuid.uuidString
     }
 
-    public func deleteSample(uuidString: String, sampleType: HKSampleType) async {
+    public func deleteHealthSample(kind: HealthSampleKind, externalId: String) async {
         guard HKHealthStore.isHealthDataAvailable(),
-              let uuid = UUID(uuidString: uuidString),
+              let uuid = UUID(uuidString: externalId) else {
+            return
+        }
+        let sampleType: HKSampleType?
+        switch kind {
+        case .workout: sampleType = HKObjectType.workoutType()
+        case .water: sampleType = HKQuantityType.quantityType(forIdentifier: .dietaryWater)
+        case .weight: sampleType = HKQuantityType.quantityType(forIdentifier: .bodyMass)
+        }
+        guard let sampleType,
               store.authorizationStatus(for: sampleType) == .sharingAuthorized else {
             return
         }
@@ -174,9 +202,9 @@ public final class HealthKitAdapter: HealthDataSourceProtocol, @unchecked Sendab
         guard let quantityType = HKQuantityType.quantityType(forIdentifier: identifier) else { return }
         let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate, options: .strictStartDate)
         let samples: [HKQuantitySample] = (try? await fetchSamples(type: quantityType, predicate: predicate)) ?? []
+        let repo = healthRepo
 
         for sample in samples {
-            // Echo/loop prevention: ignore samples authored by our own app
             if sample.sourceRevision.source.bundleIdentifier == ownBundleId { continue }
             let val = sample.quantity.doubleValue(for: unit) * multiplier
             let tsMs = Int64((sample.startDate.timeIntervalSince1970 * 1000.0).rounded())
@@ -193,20 +221,26 @@ public final class HealthKitAdapter: HealthDataSourceProtocol, @unchecked Sendab
                 deletedAt: nil,
                 syncStatus: .pending
             )
-            try? healthRepo.upsertExternalBodyMetric(metric)
+            try repo.upsertExternalBodyMetric(metric)
         }
     }
 
     private func syncSleepSamples(startDate: Date, endDate: Date, nowMs: Int64) async throws {
         guard let sleepType = HKCategoryType.categoryType(forIdentifier: .sleepAnalysis) else { return }
-        // Extend start by 18 hours so cross-midnight sleep on the boundary night is complete
-        let queryStart = startDate.addingTimeInterval(-18 * 3600)
+        // Anchor to startOfDay(for: startDate) minus 18h so the boundary night's full 18:00..18:00 window is captured
+        let startDayMidnight = Calendar.current.startOfDay(for: startDate)
+        let queryStart = startDayMidnight.addingTimeInterval(-18 * 3600)
+        let minDateKey = DateKey.from(startDate)
+
         let predicate = HKQuery.predicateForSamples(withStart: queryStart, end: endDate, options: .strictStartDate)
         let samples: [HKCategorySample] = (try? await fetchSamples(type: sleepType, predicate: predicate)) ?? []
 
         let rawSamples: [RawSleepSample] = samples.compactMap { sample in
             guard let stage = Self.mapSleepStage(sample.value) else { return nil }
-            let tier = Self.classifySourceTier(sample.sourceRevision)
+            let tier = SleepAggregationEngine.classifySourceTier(
+                productType: sample.sourceRevision.productType,
+                bundleIdentifier: sample.sourceRevision.source.bundleIdentifier
+            )
             return RawSleepSample(
                 start: sample.startDate,
                 end: sample.endDate,
@@ -222,14 +256,16 @@ public final class HealthKitAdapter: HealthDataSourceProtocol, @unchecked Sendab
             timeZone: .current,
             nowMs: nowMs
         )
-        for log in aggregated {
-            try? healthRepo.upsertSleepLog(log)
+        let repo = healthRepo
+        for log in aggregated where log.dateKey >= minDateKey {
+            try repo.upsertSleepLog(log)
         }
     }
 
     private func syncExternalWorkouts(startDate: Date, endDate: Date, nowMs: Int64) async throws {
         let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate, options: .strictStartDate)
         let workouts: [HKWorkout] = (try? await fetchSamples(type: HKObjectType.workoutType(), predicate: predicate)) ?? []
+        let repo = healthRepo
 
         for workout in workouts {
             if workout.sourceRevision.source.bundleIdentifier == ownBundleId { continue }
@@ -253,7 +289,7 @@ public final class HealthKitAdapter: HealthDataSourceProtocol, @unchecked Sendab
                 deletedAt: nil,
                 syncStatus: .pending
             )
-            try? healthRepo.upsertExternalActivity(activity)
+            try repo.upsertExternalActivity(activity)
         }
     }
 
@@ -287,21 +323,6 @@ public final class HealthKitAdapter: HealthDataSourceProtocol, @unchecked Sendab
         case .inBed: return nil
         @unknown default: return .asleepUnspecified
         }
-    }
-
-    private static func classifySourceTier(_ revision: HKSourceRevision) -> SleepSourceTier {
-        let product = (revision.productType ?? "").lowercased()
-        let bundle = revision.source.bundleIdentifier.lowercased()
-        if product.hasPrefix("watch") || bundle.contains("watch") {
-            return .appleWatch
-        }
-        if product.hasPrefix("iphone") || bundle == "com.apple.health" {
-            return .iphone
-        }
-        if !bundle.hasPrefix("com.apple.") {
-            return .thirdPartyWearable
-        }
-        return .other
     }
 
     private static func workoutActivityName(_ type: HKWorkoutActivityType) -> String {

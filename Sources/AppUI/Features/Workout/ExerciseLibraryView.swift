@@ -28,7 +28,8 @@ public struct ExerciseLibraryView: View {
     }
 
     private var results: [Exercise] {
-        (try? store.exerciseRepo.search(
+        _ = store.catalogRevision
+        return (try? store.exerciseRepo.search(
             query: query,
             muscle: selectedMuscle,
             equipment: selectedEquipment,

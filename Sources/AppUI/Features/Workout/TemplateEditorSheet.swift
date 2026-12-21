@@ -15,7 +15,8 @@ public struct TemplateEditorSheet: View {
     }
 
     private var candidates: [Exercise] {
-        (try? store.exerciseRepo.search(query: searchQuery, muscle: nil, equipment: nil, difficulty: nil, limit: 40)) ?? []
+        _ = store.catalogRevision
+        return (try? store.exerciseRepo.search(query: searchQuery, muscle: nil, equipment: nil, difficulty: nil, limit: 40)) ?? []
     }
 
     public var body: some View {
@@ -100,7 +101,7 @@ public struct TemplateEditorSheet: View {
                                 exerciseId: ex.id,
                                 orderIndex: idx,
                                 defaultSets: 3,
-                                defaultReps: 10,
+                                defaultReps: ex.trackingType == .duration ? nil : 10,
                                 defaultRestSec: store.userProfile.defaultRestSec,
                                 createdAt: nowMs,
                                 updatedAt: nowMs,

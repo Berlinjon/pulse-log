@@ -49,6 +49,7 @@ public final class AppStore {
     public private(set) var userProfile: UserProfile
     public private(set) var exerciseCount: Int = 0
     public private(set) var foodCount: Int = 0
+    public private(set) var catalogRevision: Int = 0
     public private(set) var muscleMap: MuscleMapGeometry?
     public private(set) var templates: [(WorkoutTemplate, [WorkoutTemplateItem])] = []
 
@@ -76,9 +77,10 @@ public final class AppStore {
     public var isShowingActiveWorkout: Bool = false
     public var lastCompletedSummary: CompletedWorkoutSummary?
 
-    // Rest Timer State
+    // Rest Timer State (wall-clock backed so backgrounding never drifts)
     public private(set) var restTimerRemainingSec: Int = 0
     public private(set) var restTimerTotalSec: Int = 0
+    public private(set) var restTimerEndDate: Date?
     @ObservationIgnored private var restTimerTask: Task<Void, Never>?
 
     // HealthKit status message
@@ -134,6 +136,7 @@ public final class AppStore {
         selectedDayMeals = try nutritionRepo.fetchMealEntries(dateKey: selectedDateKey)
         selectedDayWaterLogs = try waterRepo.fetchWaterLogs(dateKey: selectedDateKey)
 
+        catalogRevision &+= 1
         try reloadTrends()
     }
 
@@ -144,12 +147,22 @@ public final class AppStore {
         let startDate = cal.date(byAdding: .day, value: -max(6, trendsRangeDays - 1), to: now) ?? now
         let startKey = DateKey.from(startDate)
 
+        // Chart data scoped to trendsRangeDays
         weightTrendPoints = try healthRepo.fetchWeightTrend(fromDateKey: startKey, toDateKey: todayKey)
-        latestWeightKg = weightTrendPoints.last?.weightKg
-        previousWeightKg = weightTrendPoints.count >= 2 ? weightTrendPoints[weightTrendPoints.count - 2].weightKg : nil
+        let rawSleepTrend = try healthRepo.fetchSleepLogs(fromDateKey: startKey, toDateKey: todayKey)
+        sleepTrendLogs = Self.deduplicateSleepLogsByDateKey(rawSleepTrend)
 
-        sleepTrendLogs = try healthRepo.fetchSleepLogs(fromDateKey: startKey, toDateKey: todayKey)
-        latestSleepLog = sleepTrendLogs.last
+        // Dashboard latest vitals decoupled from trendsRangeDays (365-day lookback)
+        let vitalsStartDate = cal.date(byAdding: .day, value: -365, to: now) ?? now
+        let vitalsStartKey = DateKey.from(vitalsStartDate)
+        let allRecentWeights = try healthRepo.fetchWeightTrend(fromDateKey: vitalsStartKey, toDateKey: todayKey)
+        latestWeightKg = allRecentWeights.last?.weightKg
+        previousWeightKg = allRecentWeights.count >= 2 ? allRecentWeights[allRecentWeights.count - 2].weightKg : nil
+
+        let allRecentSleep = Self.deduplicateSleepLogsByDateKey(
+            try healthRepo.fetchSleepLogs(fromDateKey: vitalsStartKey, toDateKey: todayKey)
+        )
+        latestSleepLog = allRecentSleep.last
 
         let sevenDaysAgoMs = Int64((now.addingTimeInterval(-7 * 86400).timeIntervalSince1970 * 1000.0).rounded())
         let completedLast7d = try workoutRepo.fetchCompletedSets(sinceMs: sevenDaysAgoMs)
@@ -160,6 +173,22 @@ public final class AppStore {
         recentSessions = try workoutRepo.fetchSessions(fromMs: rangeStartMs, toMs: nowMs)
     }
 
+    private static func deduplicateSleepLogsByDateKey(_ logs: [SleepLog]) -> [SleepLog] {
+        var bestByDay: [String: SleepLog] = [:]
+        for log in logs {
+            if let existing = bestByDay[log.dateKey] {
+                let newIsHK = (log.source == "healthkit")
+                let oldIsHK = (existing.source == "healthkit")
+                if (newIsHK && !oldIsHK) || (newIsHK == oldIsHK && log.updatedAt >= existing.updatedAt) {
+                    bestByDay[log.dateKey] = log
+                }
+            } else {
+                bestByDay[log.dateKey] = log
+            }
+        }
+        return bestByDay.keys.sorted().compactMap { bestByDay[$0] }
+    }
+
     // MARK: - Water Actions (1-Tap)
 
     public func addQuickWater(_ amountMl: Int, dateKey: String? = nil) throws {
@@ -168,20 +197,34 @@ public final class AppStore {
         let log = try waterRepo.addWater(dateKey: targetDate, amountMl: amountMl, loggedAt: DateKey.nowUnixMs())
         Haptics.light()
         try reloadAll()
-        Task { _ = try? await healthDataSource.writeWaterLog(log) }
+        let repo = waterRepo
+        let source = healthDataSource
+        Task {
+            if let hkUuid = try? await source.writeWaterLog(log) {
+                try? repo.updateExternalId(id: log.id, externalId: hkUuid)
+            }
+        }
     }
 
     public func undoLatestWater(dateKey: String? = nil) throws {
         let targetDate = dateKey ?? DateKey.from(Date())
-        _ = try waterRepo.undoLatestWater(dateKey: targetDate, at: DateKey.nowUnixMs())
+        let undone = try waterRepo.undoLatestWater(dateKey: targetDate, at: DateKey.nowUnixMs())
         Haptics.light()
         try reloadAll()
+        if let extId = undone?.externalId, !extId.isEmpty {
+            let source = healthDataSource
+            Task { await source.deleteHealthSample(kind: .water, externalId: extId) }
+        }
     }
 
     public func deleteWaterLog(id: String) throws {
-        try waterRepo.softDeleteWater(id: id, at: DateKey.nowUnixMs())
+        let deleted = try waterRepo.softDeleteWater(id: id, at: DateKey.nowUnixMs())
         Haptics.light()
         try reloadAll()
+        if let extId = deleted?.externalId, !extId.isEmpty {
+            let source = healthDataSource
+            Task { await source.deleteHealthSample(kind: .water, externalId: extId) }
+        }
     }
 
     // MARK: - Profile & Onboarding Actions
@@ -192,7 +235,8 @@ public final class AppStore {
         heightCm: Double,
         currentWeightKg: Double,
         activity: ActivityLevel,
-        goal: GoalType
+        goal: GoalType,
+        logWeight: Bool = true
     ) throws {
         let currentYear = Calendar(identifier: .gregorian).component(.year, from: Date())
         let age = max(14, min(100, currentYear - birthYear))
@@ -219,7 +263,7 @@ public final class AppStore {
         updated.updatedAt = DateKey.nowUnixMs()
         try profileRepo.update(updated)
 
-        if currentWeightKg > 0 {
+        if logWeight && currentWeightKg > 0 {
             try logManualWeight(currentWeightKg)
         } else {
             try reloadAll()
@@ -258,7 +302,13 @@ public final class AppStore {
             updatedAt: nowMs
         ))
         try reloadAll()
-        Task { _ = try? await healthDataSource.writeBodyMetric(metric) }
+        let repo = healthRepo
+        let source = healthDataSource
+        Task {
+            if let hkUuid = try? await source.writeBodyMetric(metric) {
+                try? repo.updateBodyMetricExternalId(id: metric.id, externalId: hkUuid)
+            }
+        }
     }
 
     public func logManualSleep(totalMinutes: Int, dateKey: String = DateKey.from(Date())) throws {
@@ -371,6 +421,11 @@ public final class AppStore {
             var sets: [WorkoutSet] = []
             for setIdx in 0..<max(1, item.defaultSets) {
                 let prevRef = setIdx < previous.count ? previous[setIdx] : previous.last
+                let isRepBased = (exercise.trackingType == .weightedReps || exercise.trackingType == .bodyweightReps)
+                let defaultRepsValue = isRepBased ? (prevRef?.reps ?? item.defaultReps) : nil
+                let defaultDurationValue = (exercise.trackingType == .duration)
+                    ? (prevRef?.durationSec ?? 60)
+                    : prevRef?.durationSec
                 let set = WorkoutSet(
                     id: UUID().uuidString,
                     sessionId: session.id,
@@ -378,10 +433,10 @@ public final class AppStore {
                     orderIndex: groupIdx,
                     setNumber: setIdx + 1,
                     setType: .working,
-                    weightKg: prevRef?.weightKg,
-                    reps: prevRef?.reps ?? item.defaultReps,
-                    durationSec: prevRef?.durationSec,
-                    distanceM: prevRef?.distanceM,
+                    weightKg: isRepBased ? prevRef?.weightKg : nil,
+                    reps: defaultRepsValue,
+                    durationSec: defaultDurationValue,
+                    distanceM: exercise.trackingType == .cardio ? prevRef?.distanceM : nil,
                     isCompleted: false,
                     createdAt: nowMs,
                     updatedAt: nowMs
@@ -515,26 +570,36 @@ public final class AppStore {
         Haptics.success()
         try reloadAll()
 
-        Task { _ = try? await healthDataSource.writeWorkoutSession(completed) }
+        let repo = workoutRepo
+        let source = healthDataSource
+        Task {
+            if let hkUuid = try? await source.writeWorkoutSession(completed) {
+                try? repo.updateSessionExternalId(id: completed.id, externalId: hkUuid)
+            }
+        }
     }
 
-    // MARK: - Rest Timer
+    // MARK: - Rest Timer (Wall-Clock Backed)
 
     public func startRestTimer(seconds: Int) {
         let duration = max(5, seconds)
         restTimerTask?.cancel()
         restTimerTotalSec = duration
+        let endDate = Date().addingTimeInterval(TimeInterval(duration))
+        restTimerEndDate = endDate
         restTimerRemainingSec = duration
         scheduleRestCompletionNotification(afterSeconds: duration)
 
         restTimerTask = Task { [weak self] in
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(1))
+                try? await Task.sleep(for: .milliseconds(500))
                 guard !Task.isCancelled, let self else { break }
-                if self.restTimerRemainingSec > 1 {
-                    self.restTimerRemainingSec -= 1
+                let remaining = self.computeWallClockRemaining()
+                if remaining > 0 {
+                    self.restTimerRemainingSec = remaining
                 } else {
                     self.restTimerRemainingSec = 0
+                    self.restTimerEndDate = nil
                     Haptics.success()
                     break
                 }
@@ -542,8 +607,25 @@ public final class AppStore {
         }
     }
 
+    public func refreshRestTimerFromClock() {
+        guard restTimerEndDate != nil else { return }
+        let remaining = computeWallClockRemaining()
+        restTimerRemainingSec = remaining
+        if remaining == 0 {
+            restTimerTask?.cancel()
+            restTimerTask = nil
+            restTimerEndDate = nil
+        }
+    }
+
+    private func computeWallClockRemaining() -> Int {
+        guard let endDate = restTimerEndDate else { return 0 }
+        return max(0, Int(ceil(endDate.timeIntervalSinceNow)))
+    }
+
     public func adjustRestTimer(delta: Int) {
-        let next = max(0, restTimerRemainingSec + delta)
+        let current = restTimerEndDate != nil ? computeWallClockRemaining() : restTimerRemainingSec
+        let next = max(0, current + delta)
         if next == 0 {
             skipRestTimer()
         } else {
@@ -554,6 +636,7 @@ public final class AppStore {
     public func skipRestTimer() {
         restTimerTask?.cancel()
         restTimerTask = nil
+        restTimerEndDate = nil
         restTimerRemainingSec = 0
         restTimerTotalSec = 0
         cancelRestCompletionNotification()
@@ -588,12 +671,15 @@ public final class AppStore {
     }
 
     public func restoreBackup(from url: URL) throws {
+        // Validate & swap BEFORE touching in-memory active workout state so a corrupt file never wipes ongoing workout
+        let reopened = try backupService.restoreSQLiteBackup(from: url, replacing: database)
+
         skipRestTimer()
         activeSession = nil
         activeExerciseGroups = []
         isShowingActiveWorkout = false
+        lastCompletedSummary = nil
 
-        let reopened = try backupService.restoreSQLiteBackup(from: url, replacing: database)
         self.database = reopened
         self.exerciseRepo = ExerciseRepository(db: reopened)
         self.workoutRepo = WorkoutRepository(db: reopened)
@@ -601,6 +687,10 @@ public final class AppStore {
         self.waterRepo = WaterRepository(db: reopened)
         self.healthRepo = HealthMetricsRepository(db: reopened)
         self.profileRepo = UserProfileRepository(db: reopened)
+
+        if let rebindable = healthDataSource as? any HealthDataSourceDatabaseRebindable {
+            rebindable.rebind(database: reopened)
+        }
         try reloadAll()
     }
 
@@ -609,14 +699,17 @@ public final class AppStore {
     private func scheduleRestCompletionNotification(afterSeconds seconds: Int) {
         #if os(iOS) && canImport(UserNotifications)
         let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: ["pulselog.rest.timer"])
-        let content = UNMutableNotificationContent()
-        content.title = "组间休息结束"
-        content.body = "准备好开始下一组训练！"
-        content.sound = .default
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: TimeInterval(seconds), repeats: false)
-        let req = UNNotificationRequest(identifier: "pulselog.rest.timer", content: content, trigger: trigger)
-        center.add(req)
+        center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
+            guard granted else { return }
+            center.removePendingNotificationRequests(withIdentifiers: ["pulselog.rest.timer"])
+            let content = UNMutableNotificationContent()
+            content.title = "组间休息结束"
+            content.body = "准备好开始下一组训练！"
+            content.sound = .default
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: TimeInterval(seconds), repeats: false)
+            let req = UNNotificationRequest(identifier: "pulselog.rest.timer", content: content, trigger: trigger)
+            center.add(req)
+        }
         #endif
     }
 

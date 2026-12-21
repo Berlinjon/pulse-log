@@ -9,6 +9,7 @@ public struct OnboardingTargetsSheet: View {
     @State private var birthYear: Int = 1996
     @State private var heightCm: Double = 175
     @State private var weightKg: Double = 72
+    @State private var initialWeightKg: Double?
     @State private var activity: ActivityLevel = .moderate
     @State private var goal: GoalType = .maintain
     @State private var isConnectingHealth = false
@@ -109,19 +110,36 @@ public struct OnboardingTargetsSheet: View {
                 }
             }
             .navigationTitle("30 秒定制目标")
+            .onAppear {
+                let profile = store.userProfile
+                if let savedSex = profile.biologicalSex { sex = savedSex }
+                if let savedBirthYear = profile.birthYear { birthYear = savedBirthYear }
+                if let savedHeight = profile.heightCm { heightCm = savedHeight }
+                if let savedActivity = profile.activityLevel { activity = savedActivity }
+                if let savedGoal = profile.goalType { goal = savedGoal }
+                if let latestWeight = store.latestWeightKg {
+                    weightKg = latestWeight
+                    initialWeightKg = latestWeight
+                } else {
+                    initialWeightKg = nil
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("稍后") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存目标") {
+                        let shouldLogWeight = store.latestWeightKg == nil
+                            || abs(weightKg - (initialWeightKg ?? -1)) > 0.01
                         try? store.saveOnboardingTargets(
                             sex: sex,
                             birthYear: birthYear,
                             heightCm: heightCm,
                             currentWeightKg: weightKg,
                             activity: activity,
-                            goal: goal
+                            goal: goal,
+                            logWeight: shouldLogWeight
                         )
                         dismiss()
                     }

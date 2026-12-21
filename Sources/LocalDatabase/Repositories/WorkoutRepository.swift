@@ -256,6 +256,15 @@ public struct WorkoutRepository: Sendable {
         }
     }
 
+    public func updateSessionExternalId(id: String, externalId: String) throws {
+        try db.write { conn in
+            try conn.execute(
+                "UPDATE workout_sessions SET external_id = ? WHERE id = ?;",
+                arguments: [.text(externalId), .text(id)]
+            )
+        }
+    }
+
     /// Returns completed non-warmup sets from the most recent prior completed session for prefill reference.
     public func fetchLastPerformedSets(
         forExerciseId exerciseId: String,
