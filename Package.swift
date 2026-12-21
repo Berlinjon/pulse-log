@@ -12,6 +12,8 @@ let package = Package(
         .library(name: "CoreDomain", targets: ["CoreDomain"]),
         .library(name: "LocalDatabase", targets: ["LocalDatabase"]),
         .library(name: "MoveKitCatalog", targets: ["MoveKitCatalog"]),
+        .library(name: "HealthBridge", targets: ["HealthBridge"]),
+        .library(name: "AppUI", targets: ["AppUI"]),
     ],
     dependencies: [],
     targets: [
@@ -36,6 +38,22 @@ let package = Package(
                 .process("Resources"),
             ]
         ),
+        .target(
+            name: "HealthBridge",
+            dependencies: [
+                "CoreDomain",
+                "LocalDatabase",
+            ]
+        ),
+        .target(
+            name: "AppUI",
+            dependencies: [
+                "CoreDomain",
+                "LocalDatabase",
+                "MoveKitCatalog",
+                "HealthBridge",
+            ]
+        ),
         .testTarget(
             name: "CoreDomainTests",
             dependencies: ["CoreDomain"]
@@ -53,6 +71,24 @@ let package = Package(
                 "CoreDomain",
                 "LocalDatabase",
                 "MoveKitCatalog",
+            ]
+        ),
+        .testTarget(
+            name: "HealthBridgeTests",
+            dependencies: [
+                "CoreDomain",
+                "LocalDatabase",
+                "HealthBridge",
+            ]
+        ),
+        .testTarget(
+            name: "AppUITests",
+            dependencies: [
+                "CoreDomain",
+                "LocalDatabase",
+                "MoveKitCatalog",
+                "HealthBridge",
+                "AppUI",
             ]
         ),
     ]
