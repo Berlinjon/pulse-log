@@ -1,0 +1,88 @@
+import Foundation
+import SwiftUI
+import Testing
+@testable import CoreDomain
+@testable import LocalDatabase
+@testable import MoveKitCatalog
+@testable import HealthBridge
+@testable import AppUI
+
+@Suite("AppStore & MuscleMapView Tests")
+@MainActor
+struct AppStoreTests {
+    @Test("Bootstrap seeds 697 exercises, 3 templates, 167 foods, 16-muscle geometry, and default profile")
+    func testBootstrapSeedsCatalogTemplatesFoodsAndDefaultProfile() throws {
+        let db = try AppDatabase.makeInMemory()
+        let store = try AppStore(database: db, healthDataSource: NoOpHealthDataSource())
+        try store.bootstrapCatalogIfNeeded()
+
+        #expect(store.exerciseCount == 697)
+        #expect(store.templates.count == 3)
+        #expect(store.foodCount >= 160)
+        #expect(store.muscleMap?.coveredMuscles.count == 16)
+        #expect(store.userProfile.dailyKcalTarget == 2000)
+        #expect(store.userProfile.dailyWaterMlTarget == 2000)
+    }
+
+    @Test("One-tap water add and undo updates AppStore state immediately")
+    func testQuickWaterAddAndUndoUpdatesStateInOneCall() throws {
+        let db = try AppDatabase.makeInMemory()
+        let store = try AppStore(database: db, healthDataSource: NoOpHealthDataSource())
+        try store.bootstrapCatalogIfNeeded()
+
+        try store.addQuickWater(250)
+        try store.addQuickWater(500)
+        #expect(store.todayWaterMl == 750)
+
+        try store.undoLatestWater()
+        #expect(store.todayWaterMl == 250)
+    }
+
+    @Test("Restoring SQLite backup rebinds live database and refreshes all AppStore state")
+    func testRestoreBackupRebindsLiveDatabaseAndRefreshesState() throws {
+        let tmpDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("pulselog-appstore-restore-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: tmpDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tmpDir) }
+
+        let livePath = tmpDir.appendingPathComponent("live.sqlite").path
+        let backupURL = tmpDir.appendingPathComponent("backup.sqlite")
+
+        let db = try AppDatabase.open(atPath: livePath)
+        let store = try AppStore(database: db, healthDataSource: NoOpHealthDataSource())
+        try store.bootstrapCatalogIfNeeded()
+
+        try store.addQuickWater(400)
+        #expect(store.todayWaterMl == 400)
+
+        try store.exportSQLiteBackup(to: backupURL)
+
+        // Mutate state after backup
+        try store.addQuickWater(900)
+        #expect(store.todayWaterMl == 1300)
+
+        // Restore atomically via AppStore
+        try store.restoreBackup(from: backupURL)
+        #expect(store.todayWaterMl == 400)
+
+        // Subsequent writes succeed on the newly reopened DB
+        try store.addQuickWater(200)
+        #expect(store.todayWaterMl == 600)
+    }
+
+    @Test("MusclePathShape converts all 16 MoveKit muscles into non-empty SwiftUI Paths")
+    func testMusclePathBuilderConvertsAll16MusclesWithoutEmptyBounds() throws {
+        let geometry = try MuscleMapGeometry.loadBundled()
+        let rect = CGRect(x: 0, y: 0, width: 240, height: 520)
+
+        for muscle in MuscleGroup.allCases {
+            let paths = geometry.paths(for: muscle, side: .front) + geometry.paths(for: muscle, side: .back)
+            #expect(!paths.isEmpty)
+            for cmds in paths {
+                let shape = MusclePathShape(commands: cmds)
+                let built = shape.path(in: rect)
+                #expect(!built.boundingRect.isEmpty, "Empty path bounds for \(muscle.rawValue)")
+            }
+        }
+    }
+}

@@ -1,0 +1,656 @@
+import Foundation
+import Observation
+import CoreDomain
+import LocalDatabase
+import MoveKitCatalog
+import HealthBridge
+#if canImport(UserNotifications)
+import UserNotifications
+#endif
+
+public struct ActiveWorkoutExerciseGroup: Identifiable, Sendable, Equatable {
+    public let exercise: Exercise
+    public var sets: [WorkoutSet]
+    public var previousReferenceSets: [WorkoutSet]
+
+    public var id: String { exercise.id }
+}
+
+public struct CompletedWorkoutSummary: Identifiable, Sendable, Equatable {
+    public let session: WorkoutSession
+    public let durationSeconds: Int
+    public let workedPrimaryMuscles: Set<MuscleGroup>
+    public let workedSecondaryMuscles: Set<MuscleGroup>
+    public let completedSetCount: Int
+
+    public var id: String { session.id }
+}
+
+@MainActor
+@Observable
+public final class AppStore {
+    public static let moveKitAttributionNotice = "Exercise data by MoveKit (https://movekit.com), licensed under CC BY 4.0."
+    public static let muscleMapAttributionNotice = "Anatomical vector muscle map derived from movekit-dev/muscle-map (MIT License)."
+
+    // Core dependencies (rebound atomically on backup restore)
+    public private(set) var database: AppDatabase
+    public private(set) var exerciseRepo: ExerciseRepository
+    public private(set) var workoutRepo: WorkoutRepository
+    public private(set) var nutritionRepo: NutritionRepository
+    public private(set) var waterRepo: WaterRepository
+    public private(set) var healthRepo: HealthMetricsRepository
+    public private(set) var profileRepo: UserProfileRepository
+
+    public let healthDataSource: any HealthDataSourceProtocol
+    public let mediaProvider: any ExerciseMediaProvider
+    public let backupService = BackupService()
+
+    // Published App State
+    public private(set) var userProfile: UserProfile
+    public private(set) var exerciseCount: Int = 0
+    public private(set) var foodCount: Int = 0
+    public private(set) var muscleMap: MuscleMapGeometry?
+    public private(set) var templates: [(WorkoutTemplate, [WorkoutTemplateItem])] = []
+
+    // Selected nutrition date & daily snapshots
+    public var selectedDateKey: String = DateKey.from(Date())
+    public private(set) var todaySummary: DailyNutritionSummary
+    public private(set) var selectedDayMeals: [MealEntry] = []
+    public private(set) var selectedDayWaterLogs: [WaterLog] = []
+    public private(set) var todayWaterMl: Int = 0
+    public private(set) var todayExternalActivities: [ExternalActivity] = []
+    public private(set) var latestWeightKg: Double?
+    public private(set) var previousWeightKg: Double?
+    public private(set) var latestSleepLog: SleepLog?
+
+    // Trends state (7 / 30 / 90 days)
+    public var trendsRangeDays: Int = 30
+    public private(set) var sevenDayHeatmap: [MuscleGroup: MuscleHeatScore] = [:]
+    public private(set) var weightTrendPoints: [WeightTrendPoint] = []
+    public private(set) var sleepTrendLogs: [SleepLog] = []
+    public private(set) var recentSessions: [WorkoutSession] = []
+
+    // Active Workout Runner State
+    public private(set) var activeSession: WorkoutSession?
+    public private(set) var activeExerciseGroups: [ActiveWorkoutExerciseGroup] = []
+    public var isShowingActiveWorkout: Bool = false
+    public var lastCompletedSummary: CompletedWorkoutSummary?
+
+    // Rest Timer State
+    public private(set) var restTimerRemainingSec: Int = 0
+    public private(set) var restTimerTotalSec: Int = 0
+    @ObservationIgnored private var restTimerTask: Task<Void, Never>?
+
+    // HealthKit status message
+    public var healthSyncStatusText: String = "未连接（可随时手动记录）"
+    public var isHealthAuthorized: Bool = false
+
+    public init(
+        database: AppDatabase,
+        healthDataSource: any HealthDataSourceProtocol = NoOpHealthDataSource(),
+        mediaProvider: any ExerciseMediaProvider = VectorAnatomyMediaProvider()
+    ) throws {
+        self.database = database
+        self.exerciseRepo = ExerciseRepository(db: database)
+        self.workoutRepo = WorkoutRepository(db: database)
+        self.nutritionRepo = NutritionRepository(db: database)
+        self.waterRepo = WaterRepository(db: database)
+        self.healthRepo = HealthMetricsRepository(db: database)
+        let pRepo = UserProfileRepository(db: database)
+        self.profileRepo = pRepo
+        self.healthDataSource = healthDataSource
+        self.mediaProvider = mediaProvider
+
+        let profile = try pRepo.fetchOrCreateDefault()
+        self.userProfile = profile
+        self.todaySummary = NutritionCalculator.dailySummary(entries: [], waterLogs: [], profile: profile)
+    }
+
+    public func bootstrapCatalogIfNeeded() throws {
+        _ = try MoveKitCatalogLoader().seedIfNeeded(into: database)
+        try StarterTemplatesSeeder().seedStarterTemplatesIfNeeded(into: database)
+        _ = try FoodCatalogSeeder().seedIfNeeded(into: database)
+        self.muscleMap = try MuscleMapGeometry.loadBundled()
+        try reloadAll()
+    }
+
+    public func reloadAll() throws {
+        userProfile = try profileRepo.fetchOrCreateDefault()
+        exerciseCount = try exerciseRepo.countAll()
+        foodCount = try nutritionRepo.countFoods()
+        templates = try workoutRepo.fetchTemplates()
+
+        let todayKey = DateKey.from(Date())
+        let todayMeals = try nutritionRepo.fetchMealEntries(dateKey: todayKey)
+        let todayWaterLogs = try waterRepo.fetchWaterLogs(dateKey: todayKey)
+        todayWaterMl = todayWaterLogs.reduce(0) { $0 + $1.amountMl }
+        todaySummary = NutritionCalculator.dailySummary(
+            entries: todayMeals,
+            waterLogs: todayWaterLogs,
+            profile: userProfile
+        )
+        todayExternalActivities = try healthRepo.fetchExternalActivities(dateKey: todayKey)
+
+        selectedDayMeals = try nutritionRepo.fetchMealEntries(dateKey: selectedDateKey)
+        selectedDayWaterLogs = try waterRepo.fetchWaterLogs(dateKey: selectedDateKey)
+
+        try reloadTrends()
+    }
+
+    public func reloadTrends() throws {
+        let now = Date()
+        let todayKey = DateKey.from(now)
+        let cal = Calendar(identifier: .gregorian)
+        let startDate = cal.date(byAdding: .day, value: -max(6, trendsRangeDays - 1), to: now) ?? now
+        let startKey = DateKey.from(startDate)
+
+        weightTrendPoints = try healthRepo.fetchWeightTrend(fromDateKey: startKey, toDateKey: todayKey)
+        latestWeightKg = weightTrendPoints.last?.weightKg
+        previousWeightKg = weightTrendPoints.count >= 2 ? weightTrendPoints[weightTrendPoints.count - 2].weightKg : nil
+
+        sleepTrendLogs = try healthRepo.fetchSleepLogs(fromDateKey: startKey, toDateKey: todayKey)
+        latestSleepLog = sleepTrendLogs.last
+
+        let sevenDaysAgoMs = Int64((now.addingTimeInterval(-7 * 86400).timeIntervalSince1970 * 1000.0).rounded())
+        let completedLast7d = try workoutRepo.fetchCompletedSets(sinceMs: sevenDaysAgoMs)
+        sevenDayHeatmap = MuscleHeatmapCalculator.compute7DayScores(sets: completedLast7d)
+
+        let rangeStartMs = Int64((startDate.timeIntervalSince1970 * 1000.0).rounded())
+        let nowMs = DateKey.nowUnixMs()
+        recentSessions = try workoutRepo.fetchSessions(fromMs: rangeStartMs, toMs: nowMs)
+    }
+
+    // MARK: - Water Actions (1-Tap)
+
+    public func addQuickWater(_ amountMl: Int, dateKey: String? = nil) throws {
+        guard amountMl > 0 else { return }
+        let targetDate = dateKey ?? DateKey.from(Date())
+        let log = try waterRepo.addWater(dateKey: targetDate, amountMl: amountMl, loggedAt: DateKey.nowUnixMs())
+        Haptics.light()
+        try reloadAll()
+        Task { _ = try? await healthDataSource.writeWaterLog(log) }
+    }
+
+    public func undoLatestWater(dateKey: String? = nil) throws {
+        let targetDate = dateKey ?? DateKey.from(Date())
+        _ = try waterRepo.undoLatestWater(dateKey: targetDate, at: DateKey.nowUnixMs())
+        Haptics.light()
+        try reloadAll()
+    }
+
+    // MARK: - Profile & Onboarding Actions
+
+    public func saveOnboardingTargets(
+        sex: BiologicalSex,
+        birthYear: Int,
+        heightCm: Double,
+        currentWeightKg: Double,
+        activity: ActivityLevel,
+        goal: GoalType
+    ) throws {
+        let currentYear = Calendar(identifier: .gregorian).component(.year, from: Date())
+        let age = max(14, min(100, currentYear - birthYear))
+        let targets = NutritionCalculator.recommendedTargets(
+            sex: sex,
+            age: age,
+            heightCm: heightCm,
+            weightKg: currentWeightKg,
+            activity: activity,
+            goal: goal
+        )
+
+        var updated = userProfile
+        updated.biologicalSex = sex
+        updated.birthYear = birthYear
+        updated.heightCm = heightCm
+        updated.activityLevel = activity
+        updated.goalType = goal
+        updated.dailyKcalTarget = targets.dailyKcal
+        updated.proteinTargetG = targets.proteinG
+        updated.carbsTargetG = targets.carbsG
+        updated.fatTargetG = targets.fatG
+        updated.onboardingDismissed = true
+        updated.updatedAt = DateKey.nowUnixMs()
+        try profileRepo.update(updated)
+
+        if currentWeightKg > 0 {
+            try logManualWeight(currentWeightKg)
+        } else {
+            try reloadAll()
+        }
+    }
+
+    public func dismissOnboarding() throws {
+        var updated = userProfile
+        updated.onboardingDismissed = true
+        updated.updatedAt = DateKey.nowUnixMs()
+        try profileRepo.update(updated)
+        try reloadAll()
+    }
+
+    public func updateProfile(_ profile: UserProfile) throws {
+        var updated = profile
+        updated.updatedAt = DateKey.nowUnixMs()
+        try profileRepo.update(updated)
+        try reloadAll()
+    }
+
+    // MARK: - Manual Weight & Sleep Actions
+
+    public func logManualWeight(_ weightKg: Double, dateKey: String = DateKey.from(Date())) throws {
+        guard weightKg > 0 else { return }
+        let nowMs = DateKey.nowUnixMs()
+        let metric = try healthRepo.logManualBodyMetric(BodyMetric(
+            id: UUID().uuidString,
+            dateKey: dateKey,
+            metricType: .weightKg,
+            value: weightKg,
+            unit: "kg",
+            source: "manual",
+            externalId: nil,
+            createdAt: nowMs,
+            updatedAt: nowMs
+        ))
+        try reloadAll()
+        Task { _ = try? await healthDataSource.writeBodyMetric(metric) }
+    }
+
+    public func logManualSleep(totalMinutes: Int, dateKey: String = DateKey.from(Date())) throws {
+        guard totalMinutes > 0 else { return }
+        let nowMs = DateKey.nowUnixMs()
+        let startMs = nowMs - Int64(totalMinutes) * 60_000
+        try healthRepo.upsertSleepLog(SleepLog(
+            id: UUID().uuidString,
+            dateKey: dateKey,
+            startAt: startMs,
+            endAt: nowMs,
+            totalMinutes: totalMinutes,
+            source: "manual",
+            externalId: nil,
+            createdAt: nowMs,
+            updatedAt: nowMs
+        ))
+        try reloadAll()
+    }
+
+    // MARK: - Nutrition Actions
+
+    public func addFoodMeal(food: FoodItem, mealType: MealType, grams: Double, dateKey: String? = nil) throws {
+        let ratio = max(0, grams) / 100.0
+        let nowMs = DateKey.nowUnixMs()
+        _ = try nutritionRepo.addMealEntry(MealEntry(
+            id: UUID().uuidString,
+            dateKey: dateKey ?? selectedDateKey,
+            mealType: mealType,
+            foodItemId: food.id,
+            foodNameSnapshot: food.name,
+            servingGrams: grams,
+            kcal: food.kcalPer100g * ratio,
+            proteinG: food.proteinG * ratio,
+            carbsG: food.carbsG * ratio,
+            fatG: food.fatG * ratio,
+            createdAt: nowMs,
+            updatedAt: nowMs
+        ))
+        try reloadAll()
+    }
+
+    public func addQuickCalorieMeal(
+        name: String,
+        mealType: MealType,
+        kcal: Double,
+        proteinG: Double = 0,
+        carbsG: Double = 0,
+        fatG: Double = 0,
+        dateKey: String? = nil
+    ) throws {
+        let nowMs = DateKey.nowUnixMs()
+        let displayName = name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "快捷记录" : name
+        _ = try nutritionRepo.addMealEntry(MealEntry(
+            id: UUID().uuidString,
+            dateKey: dateKey ?? selectedDateKey,
+            mealType: mealType,
+            foodItemId: nil,
+            foodNameSnapshot: displayName,
+            servingGrams: 1,
+            kcal: max(0, kcal),
+            proteinG: max(0, proteinG),
+            carbsG: max(0, carbsG),
+            fatG: max(0, fatG),
+            createdAt: nowMs,
+            updatedAt: nowMs
+        ))
+        try reloadAll()
+    }
+
+    @discardableResult
+    public func copyPreviousDayMeal(mealType: MealType, toDateKey: String? = nil) throws -> Int {
+        let targetKey = toDateKey ?? selectedDateKey
+        let prevKey = Self.previousDateKey(before: targetKey)
+        let cloned = try nutritionRepo.copyMealGroup(
+            fromDateKey: prevKey,
+            mealType: mealType,
+            toDateKey: targetKey,
+            nowMs: DateKey.nowUnixMs()
+        )
+        try reloadAll()
+        return cloned.count
+    }
+
+    public func deleteMealEntry(id: String) throws {
+        try nutritionRepo.softDeleteMealEntry(id: id, at: DateKey.nowUnixMs())
+        try reloadAll()
+    }
+
+    // MARK: - Active Workout Runner Actions
+
+    public func startBlankWorkout(title: String = "自由训练") throws {
+        let session = try workoutRepo.startSession(title: title, templateId: nil, startedAt: DateKey.nowUnixMs())
+        activeSession = session
+        activeExerciseGroups = []
+        isShowingActiveWorkout = true
+    }
+
+    public func startWorkout(from template: WorkoutTemplate, items: [WorkoutTemplateItem]) throws {
+        let nowMs = DateKey.nowUnixMs()
+        let session = try workoutRepo.startSession(title: template.name, templateId: template.id, startedAt: nowMs)
+        var groups: [ActiveWorkoutExerciseGroup] = []
+
+        for (groupIdx, item) in items.enumerated() {
+            guard let exercise = try exerciseRepo.fetchById(item.exerciseId) else { continue }
+            let previous = try workoutRepo.fetchLastPerformedSets(
+                forExerciseId: exercise.id,
+                excludingSessionId: session.id
+            )
+            var sets: [WorkoutSet] = []
+            for setIdx in 0..<max(1, item.defaultSets) {
+                let prevRef = setIdx < previous.count ? previous[setIdx] : previous.last
+                let set = WorkoutSet(
+                    id: UUID().uuidString,
+                    sessionId: session.id,
+                    exerciseId: exercise.id,
+                    orderIndex: groupIdx,
+                    setNumber: setIdx + 1,
+                    setType: .working,
+                    weightKg: prevRef?.weightKg,
+                    reps: prevRef?.reps ?? item.defaultReps,
+                    durationSec: prevRef?.durationSec,
+                    distanceM: prevRef?.distanceM,
+                    isCompleted: false,
+                    createdAt: nowMs,
+                    updatedAt: nowMs
+                )
+                try workoutRepo.addOrUpdateSet(set)
+                sets.append(set)
+            }
+            groups.append(ActiveWorkoutExerciseGroup(
+                exercise: exercise,
+                sets: sets,
+                previousReferenceSets: previous
+            ))
+        }
+
+        activeSession = session
+        activeExerciseGroups = groups
+        isShowingActiveWorkout = true
+    }
+
+    public func appendExerciseToActiveWorkout(_ exercise: Exercise) throws {
+        guard let session = activeSession else { return }
+        if activeExerciseGroups.contains(where: { $0.exercise.id == exercise.id }) { return }
+        let nowMs = DateKey.nowUnixMs()
+        let previous = try workoutRepo.fetchLastPerformedSets(
+            forExerciseId: exercise.id,
+            excludingSessionId: session.id
+        )
+        let orderIdx = activeExerciseGroups.count
+        let firstSet = WorkoutSet(
+            id: UUID().uuidString,
+            sessionId: session.id,
+            exerciseId: exercise.id,
+            orderIndex: orderIdx,
+            setNumber: 1,
+            setType: .working,
+            weightKg: previous.first?.weightKg,
+            reps: previous.first?.reps ?? (exercise.trackingType == .weightedReps || exercise.trackingType == .bodyweightReps ? 10 : nil),
+            durationSec: previous.first?.durationSec ?? (exercise.trackingType == .duration ? 60 : nil),
+            distanceM: previous.first?.distanceM,
+            isCompleted: false,
+            createdAt: nowMs,
+            updatedAt: nowMs
+        )
+        try workoutRepo.addOrUpdateSet(firstSet)
+        activeExerciseGroups.append(ActiveWorkoutExerciseGroup(
+            exercise: exercise,
+            sets: [firstSet],
+            previousReferenceSets: previous
+        ))
+    }
+
+    public func addSetToActiveExercise(exerciseId: String) throws {
+        guard let session = activeSession,
+              let gIdx = activeExerciseGroups.firstIndex(where: { $0.exercise.id == exerciseId }) else { return }
+        let nowMs = DateKey.nowUnixMs()
+        let existing = activeExerciseGroups[gIdx].sets
+        let last = existing.last
+        let newSet = WorkoutSet(
+            id: UUID().uuidString,
+            sessionId: session.id,
+            exerciseId: exerciseId,
+            orderIndex: gIdx,
+            setNumber: existing.count + 1,
+            setType: .working,
+            weightKg: last?.weightKg,
+            reps: last?.reps,
+            durationSec: last?.durationSec,
+            distanceM: last?.distanceM,
+            isCompleted: false,
+            createdAt: nowMs,
+            updatedAt: nowMs
+        )
+        try workoutRepo.addOrUpdateSet(newSet)
+        activeExerciseGroups[gIdx].sets.append(newSet)
+    }
+
+    public func updateActiveSet(_ updatedSet: WorkoutSet, triggerRestTimerIfCompleted: Bool = true) throws {
+        guard let gIdx = activeExerciseGroups.firstIndex(where: { $0.exercise.id == updatedSet.exerciseId }),
+              let sIdx = activeExerciseGroups[gIdx].sets.firstIndex(where: { $0.id == updatedSet.id }) else {
+            return
+        }
+        let wasCompleted = activeExerciseGroups[gIdx].sets[sIdx].isCompleted
+        var copy = updatedSet
+        copy.updatedAt = DateKey.nowUnixMs()
+        let saved = try workoutRepo.addOrUpdateSet(copy)
+        activeExerciseGroups[gIdx].sets[sIdx] = saved
+
+        if !wasCompleted && saved.isCompleted && triggerRestTimerIfCompleted {
+            Haptics.light()
+            startRestTimer(seconds: userProfile.defaultRestSec)
+        }
+    }
+
+    public func removeActiveSet(exerciseId: String, setId: String) throws {
+        guard let gIdx = activeExerciseGroups.firstIndex(where: { $0.exercise.id == exerciseId }) else { return }
+        try workoutRepo.softDeleteSet(id: setId, at: DateKey.nowUnixMs())
+        activeExerciseGroups[gIdx].sets.removeAll { $0.id == setId }
+    }
+
+    public func finishActiveWorkout(notes: String? = nil) throws {
+        guard let session = activeSession else { return }
+        skipRestTimer()
+        let endedAt = DateKey.nowUnixMs()
+        let completed = try workoutRepo.completeSession(id: session.id, endedAt: endedAt, notes: notes)
+
+        var primary: Set<MuscleGroup> = []
+        var secondary: Set<MuscleGroup> = []
+        var completedCount = 0
+        for group in activeExerciseGroups {
+            let doneSets = group.sets.filter { $0.isCompleted && $0.setType != .warmup }
+            if !doneSets.isEmpty {
+                completedCount += doneSets.count
+                primary.formUnion(group.exercise.primaryMuscles)
+                secondary.formUnion(group.exercise.secondaryMuscles)
+            }
+        }
+        secondary.subtract(primary)
+
+        let durationSec = max(1, Int((endedAt - session.startedAt) / 1000))
+        lastCompletedSummary = CompletedWorkoutSummary(
+            session: completed,
+            durationSeconds: durationSec,
+            workedPrimaryMuscles: primary,
+            workedSecondaryMuscles: secondary,
+            completedSetCount: completedCount
+        )
+
+        activeSession = nil
+        activeExerciseGroups = []
+        isShowingActiveWorkout = false
+        Haptics.success()
+        try reloadAll()
+
+        Task { _ = try? await healthDataSource.writeWorkoutSession(completed) }
+    }
+
+    // MARK: - Rest Timer
+
+    public func startRestTimer(seconds: Int) {
+        let duration = max(5, seconds)
+        restTimerTask?.cancel()
+        restTimerTotalSec = duration
+        restTimerRemainingSec = duration
+        scheduleRestCompletionNotification(afterSeconds: duration)
+
+        restTimerTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled, let self else { break }
+                if self.restTimerRemainingSec > 1 {
+                    self.restTimerRemainingSec -= 1
+                } else {
+                    self.restTimerRemainingSec = 0
+                    Haptics.success()
+                    break
+                }
+            }
+        }
+    }
+
+    public func adjustRestTimer(delta: Int) {
+        let next = max(0, restTimerRemainingSec + delta)
+        if next == 0 {
+            skipRestTimer()
+        } else {
+            startRestTimer(seconds: next)
+        }
+    }
+
+    public func skipRestTimer() {
+        restTimerTask?.cancel()
+        restTimerTask = nil
+        restTimerRemainingSec = 0
+        restTimerTotalSec = 0
+        cancelRestCompletionNotification()
+    }
+
+    // MARK: - HealthKit Integration
+
+    public func connectAndSyncHealthKit() async {
+        do {
+            let granted = try await healthDataSource.requestAuthorization()
+            isHealthAuthorized = granted
+            if granted {
+                try await healthDataSource.syncRecentBodyMetricsAndSleep(days: 30)
+                healthSyncStatusText = "已同步 Apple Health"
+                try reloadAll()
+            } else {
+                healthSyncStatusText = "未授权（不影响手动记录）"
+            }
+        } catch {
+            healthSyncStatusText = "同步受限（不影响手动记录）"
+        }
+    }
+
+    // MARK: - Backup & Atomic Restore
+
+    public func exportSQLiteBackup(to url: URL) throws {
+        try backupService.exportSQLiteBackup(from: database, to: url)
+    }
+
+    public func exportJSONArchive() throws -> Data {
+        try backupService.exportJSONArchive(from: database)
+    }
+
+    public func restoreBackup(from url: URL) throws {
+        skipRestTimer()
+        activeSession = nil
+        activeExerciseGroups = []
+        isShowingActiveWorkout = false
+
+        let reopened = try backupService.restoreSQLiteBackup(from: url, replacing: database)
+        self.database = reopened
+        self.exerciseRepo = ExerciseRepository(db: reopened)
+        self.workoutRepo = WorkoutRepository(db: reopened)
+        self.nutritionRepo = NutritionRepository(db: reopened)
+        self.waterRepo = WaterRepository(db: reopened)
+        self.healthRepo = HealthMetricsRepository(db: reopened)
+        self.profileRepo = UserProfileRepository(db: reopened)
+        try reloadAll()
+    }
+
+    // MARK: - Helpers
+
+    private func scheduleRestCompletionNotification(afterSeconds seconds: Int) {
+        #if os(iOS) && canImport(UserNotifications)
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: ["pulselog.rest.timer"])
+        let content = UNMutableNotificationContent()
+        content.title = "组间休息结束"
+        content.body = "准备好开始下一组训练！"
+        content.sound = .default
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: TimeInterval(seconds), repeats: false)
+        let req = UNNotificationRequest(identifier: "pulselog.rest.timer", content: content, trigger: trigger)
+        center.add(req)
+        #endif
+    }
+
+    private func cancelRestCompletionNotification() {
+        #if os(iOS) && canImport(UserNotifications)
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["pulselog.rest.timer"])
+        #endif
+    }
+
+    public static func previousDateKey(before dateKey: String) -> String {
+        let parts = dateKey.split(separator: "-")
+        guard parts.count == 3,
+              let y = Int(parts[0]), let m = Int(parts[1]), let d = Int(parts[2]) else {
+            return dateKey
+        }
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
+        var comps = DateComponents()
+        comps.year = y; comps.month = m; comps.day = d
+        guard let date = cal.date(from: comps),
+              let prev = cal.date(byAdding: .day, value: -1, to: date) else {
+            return dateKey
+        }
+        return DateKey.from(prev, timeZone: cal.timeZone)
+    }
+
+    public static func nextDateKey(after dateKey: String) -> String {
+        let parts = dateKey.split(separator: "-")
+        guard parts.count == 3,
+              let y = Int(parts[0]), let m = Int(parts[1]), let d = Int(parts[2]) else {
+            return dateKey
+        }
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
+        var comps = DateComponents()
+        comps.year = y; comps.month = m; comps.day = d
+        guard let date = cal.date(from: comps),
+              let next = cal.date(byAdding: .day, value: 1, to: date) else {
+            return dateKey
+        }
+        return DateKey.from(next, timeZone: cal.timeZone)
+    }
+}
