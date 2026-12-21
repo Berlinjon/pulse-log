@@ -1,0 +1,169 @@
+import SwiftUI
+import CoreDomain
+
+public struct ExerciseLibraryView: View {
+    @Bindable public var store: AppStore
+    public var onSelectForActiveSession: ((Exercise) -> Void)?
+
+    @State private var query: String = ""
+    @State private var selectedMuscle: MuscleGroup?
+    @State private var selectedEquipment: String?
+    @State private var showMuscleMapFilter: Bool = true
+    @State private var detailExercise: Exercise?
+    @State private var showCreateCustom = false
+
+    private let quickEquipments: [(label: String, canonical: String)] = [
+        ("自重", "Bodyweight"),
+        ("杠铃", "Barbell"),
+        ("哑铃", "Dumbbell"),
+        ("绳索", "Cable Machine"),
+        ("固定器械", "Machine"),
+        ("弹力带", "Band"),
+        ("壶铃", "Kettlebell"),
+    ]
+
+    public init(store: AppStore, onSelectForActiveSession: ((Exercise) -> Void)? = nil) {
+        self.store = store
+        self.onSelectForActiveSession = onSelectForActiveSession
+    }
+
+    private var results: [Exercise] {
+        (try? store.exerciseRepo.search(
+            query: query,
+            muscle: selectedMuscle,
+            equipment: selectedEquipment,
+            difficulty: nil,
+            limit: 120
+        )) ?? []
+    }
+
+    public var body: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 8) {
+                TextField("搜索 697 动作（中文 / 英文 / 别名）", text: $query)
+                    .textFieldStyle(.roundedBorder)
+
+                Button {
+                    withAnimation { showMuscleMapFilter.toggle() }
+                } label: {
+                    Image(systemName: showMuscleMapFilter ? "figure.stand" : "figure.stand.line.dotted.figure.stand")
+                        .foregroundStyle(showMuscleMapFilter ? AppTheme.coralAccent : .secondary)
+                        .padding(8)
+                        .background(AppTheme.cardBackground)
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                }
+                .buttonStyle(.plain)
+
+                if onSelectForActiveSession == nil {
+                    Button {
+                        showCreateCustom = true
+                    } label: {
+                        Image(systemName: "plus")
+                            .foregroundStyle(AppTheme.coralAccent)
+                            .padding(8)
+                            .background(AppTheme.cardBackground)
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 16)
+
+            if showMuscleMapFilter, let map = store.muscleMap {
+                VStack(spacing: 6) {
+                    HStack {
+                        Text(selectedMuscle.map { "已筛选肌群：\($0.zhName)" } ?? "点击人体肌群快速筛选")
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(selectedMuscle == nil ? .secondary : AppTheme.coralAccent)
+                        Spacer()
+                        if selectedMuscle != nil {
+                            Button("清除") { selectedMuscle = nil }
+                                .font(.caption)
+                        }
+                    }
+                    MuscleMapView(
+                        geometry: map,
+                        mode: .filter(selected: selectedMuscle) { tapped in
+                            selectedMuscle = (selectedMuscle == tapped) ? nil : tapped
+                        },
+                        showBothSides: true
+                    )
+                    .frame(height: 175)
+                }
+                .pulseCard()
+                .padding(.horizontal, 16)
+            }
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    filterChip(title: "全部器械", isSelected: selectedEquipment == nil) {
+                        selectedEquipment = nil
+                    }
+                    ForEach(quickEquipments, id: \.canonical) { item in
+                        filterChip(title: item.label, isSelected: selectedEquipment == item.canonical) {
+                            selectedEquipment = (selectedEquipment == item.canonical) ? nil : item.canonical
+                        }
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+
+            List(results) { ex in
+                Button {
+                    if let onSelect = onSelectForActiveSession {
+                        onSelect(ex)
+                    } else {
+                        detailExercise = ex
+                    }
+                } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack(spacing: 6) {
+                                Text(ex.nameZh)
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(.primary)
+                                if ex.isCustom {
+                                    Text("自定义")
+                                        .font(.caption2)
+                                        .padding(.horizontal, 5)
+                                        .padding(.vertical, 1)
+                                        .background(AppTheme.nutritionGreen.opacity(0.16))
+                                        .foregroundStyle(AppTheme.nutritionGreen)
+                                        .clipShape(Capsule())
+                                }
+                            }
+                            Text("\(ex.primaryMuscles.map(\.zhName).joined(separator: "·")) | \(ex.equipment.joined(separator: ", "))")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Image(systemName: onSelectForActiveSession != nil ? "plus.circle.fill" : "chevron.right")
+                            .font(.caption)
+                            .foregroundStyle(onSelectForActiveSession != nil ? AppTheme.coralAccent : .secondary)
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+            .listStyle(.plain)
+        }
+        .sheet(item: $detailExercise) { ex in
+            ExerciseDetailView(store: store, exercise: ex)
+        }
+        .sheet(isPresented: $showCreateCustom) {
+            CreateCustomExerciseSheet(store: store)
+        }
+    }
+
+    private func filterChip(title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.caption.weight(.medium))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(isSelected ? AppTheme.coralAccent : AppTheme.cardBackground)
+                .foregroundStyle(isSelected ? .white : .primary)
+                .clipShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+}

@@ -119,4 +119,43 @@ struct AppStoreTests {
         _ = DashboardView(store: store, onSwitchToNutrition: {}, onSwitchToWorkout: {})
         _ = NutritionView(store: store)
     }
+
+    @Test("Active workout session handles all 4 tracking modes, triggers rest timer on 1-tap complete, and builds summary")
+    func testActiveWorkoutFlowAndTrackingColumns() throws {
+        let db = try AppDatabase.makeInMemory()
+        let store = try AppStore(database: db, healthDataSource: NoOpHealthDataSource())
+        try store.bootstrapCatalogIfNeeded()
+
+        // Verify all 4 tracking modes map to distinct column specs (Review Focus #3)
+        #expect(WorkoutTrackingColumns.spec(for: .weightedReps).primaryLabel == "kg")
+        #expect(WorkoutTrackingColumns.spec(for: .weightedReps).secondaryLabel == "次")
+        #expect(WorkoutTrackingColumns.spec(for: .bodyweightReps).primaryLabel == "+kg")
+        #expect(WorkoutTrackingColumns.spec(for: .bodyweightReps).secondaryLabel == "次")
+        #expect(WorkoutTrackingColumns.spec(for: .duration).primaryLabel == "秒")
+        #expect(WorkoutTrackingColumns.spec(for: .cardio).primaryLabel == "秒")
+        #expect(WorkoutTrackingColumns.spec(for: .cardio).secondaryLabel == "米")
+
+        let first = try #require(store.templates.first)
+        try store.startWorkout(from: first.0, items: first.1)
+        #expect(store.activeSession != nil)
+        #expect(store.activeExerciseGroups.count == first.1.count)
+
+        // Completing a set triggers rest timer in 1 tap (Review Focus #5)
+        var set0 = try #require(store.activeExerciseGroups.first?.sets.first)
+        set0.weightKg = 60
+        set0.reps = 10
+        set0.isCompleted = true
+        try store.updateActiveSet(set0)
+        #expect(store.restTimerRemainingSec == store.userProfile.defaultRestSec)
+
+        try store.finishActiveWorkout(notes: "状态不错")
+        #expect(store.activeSession == nil)
+        #expect(store.restTimerRemainingSec == 0)
+        #expect(store.lastCompletedSummary?.session.totalVolumeKg == 600.0)
+        #expect(store.lastCompletedSummary?.completedSetCount == 1)
+        #expect(store.lastCompletedSummary?.workedPrimaryMuscles.isEmpty == false)
+
+        _ = WorkoutTabView(store: store)
+        _ = ActiveWorkoutView(store: store)
+    }
 }
