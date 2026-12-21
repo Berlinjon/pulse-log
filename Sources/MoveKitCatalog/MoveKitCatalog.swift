@@ -1,1 +1,0 @@
-// MoveKitCatalog target placeholder (implemented in Task 5)

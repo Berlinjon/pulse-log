@@ -1,0 +1,7804 @@
+{
+  "locale": "zh-CN",
+  "nativeName": "简体中文",
+  "englishName": "Simplified Chinese",
+  "rtl": false,
+  "license": "CC BY 4.0",
+  "source": "https://movekit.com/catalog.json",
+  "coverage": {
+    "exercises": 697,
+    "muscles": 16,
+    "equipment": 29,
+    "movementPatterns": 14,
+    "difficulties": 3
+  },
+  "muscles": {
+    "Adductors": "内收肌",
+    "Back": "背部",
+    "Biceps": "肱二头肌",
+    "Calves": "小腿",
+    "Chest": "胸部",
+    "Core": "核心",
+    "Forearms": "前臂",
+    "Glutes": "臀部",
+    "Hamstrings": "腘绳肌",
+    "Lower Back": "下背部",
+    "Neck": "颈部",
+    "Quadriceps": "股四头肌",
+    "Shoulders": "肩部",
+    "Tibialis": "胫骨前肌",
+    "Trapezius": "斜方肌",
+    "Triceps": "肱三头肌"
+  },
+  "equipment": {
+    "Backpack": "背包",
+    "Band": "弹力带",
+    "Barbell": "杠铃",
+    "Battle Ropes": "战绳",
+    "Bench": "训练凳",
+    "Bicycle": "自行车",
+    "Bodyweight": "自重",
+    "Box": "跳箱",
+    "Cable Machine": "绳索器械",
+    "Chair": "椅子",
+    "Dip Bars": "双杠",
+    "Dowel": "训练棍",
+    "Dumbbell": "哑铃",
+    "Foam Roller": "泡沫轴",
+    "Kettlebell": "壶铃",
+    "Landmine": "地雷管",
+    "Machine": "固定器械",
+    "Medicine Ball": "药球",
+    "Pole": "支撑杆",
+    "Pull-up Bar": "单杠",
+    "Sled": "雪橇",
+    "Slider": "滑盘",
+    "Squat Rack": "深蹲架",
+    "Stability Ball": "健身球",
+    "Suspension Straps": "悬挂带",
+    "Towel": "毛巾",
+    "Wall": "墙",
+    "Weight Plate": "杠铃片",
+    "Wrist Roller": "卷腕器"
+  },
+  "movementPatterns": {
+    "Cardio": "有氧",
+    "Carry": "负重行走",
+    "Core": "核心",
+    "Hinge": "髋铰链",
+    "Hip Abduction": "髋外展",
+    "Isolation": "孤立训练",
+    "Lunge": "弓步",
+    "Mobility": "灵活性",
+    "Plyometric": "增强式训练",
+    "Pull": "拉",
+    "Push": "推",
+    "Rotation": "旋转",
+    "Squat": "深蹲",
+    "Stretch": "拉伸"
+  },
+  "difficulties": {
+    "advanced": "高级",
+    "beginner": "初级",
+    "intermediate": "中级"
+  },
+  "exercises": {
+    "2-to-1-landing": {
+      "name": "双脚提踵转单脚落地",
+      "aliases": [
+        "双脚提踵转单脚落地",
+        "双脚起始单腿落地",
+        "双脚转单腿落地缓冲",
+        "2-to-1 Landing"
+      ],
+      "description": "从双脚提踵位快速下沉，转为单脚全掌着地，屈髋屈膝缓冲。这是一项自重增强式落地练习。"
+    },
+    "90-90-hip-switches": {
+      "name": "90/90髋转换",
+      "aliases": [
+        "90/90髋转换",
+        "90/90髋旋转",
+        "90/90髋部换边",
+        "半跪姿90/90髋转换",
+        "90/90 Hip Switch",
+        "90/90 Hip Switches"
+      ],
+      "description": "从一侧低位半跪开始，向后坐，经宽坐姿转到另一侧半跪，练习两髋内旋和外旋的转换。"
+    },
+    "abdominals-stretch-variation-four": {
+      "name": "健身球腹部拉伸",
+      "aliases": [
+        "健身球腹部拉伸",
+        "瑜伽球腹部拉伸",
+        "瑞士球仰卧伸展",
+        "健身球背部伸展拉伸",
+        "Stability Ball Ab Stretch",
+        "Abdominals Stretch Variation Four"
+      ],
+      "description": "借助健身球支撑脊柱，以仰卧姿势完成可控的背部伸展，拉伸腹部。"
+    },
+    "abdominals-stretch-variation-one": {
+      "name": "眼镜蛇式腹部拉伸",
+      "aliases": [
+        "眼镜蛇式腹部拉伸",
+        "眼镜蛇式",
+        "眼镜蛇式拉伸",
+        "俯卧撑起腹部拉伸",
+        "Cobra Stretch",
+        "Abdominals Stretch Variation One"
+      ],
+      "description": "在地面从前臂支撑过渡到眼镜蛇式撑起，打开核心前侧的腹部拉伸。"
+    },
+    "abdominals-stretch-variation-three": {
+      "name": "站姿侧屈腹部拉伸",
+      "aliases": [
+        "站姿侧屈腹部拉伸",
+        "站姿侧腰拉伸",
+        "单臂过头体侧拉伸",
+        "腹斜肌拉伸",
+        "Standing Oblique Stretch",
+        "Abdominals Stretch Variation Three"
+      ],
+      "description": "站姿单臂上举并向侧方弯曲，拉长腹斜肌，打开核心侧面。"
+    },
+    "abdominals-stretch-variation-two": {
+      "name": "站姿过头腹部拉伸",
+      "aliases": [
+        "站姿过头腹部拉伸",
+        "站姿双臂上举拉伸",
+        "双手上举伸展",
+        "站姿开胸展腹",
+        "Standing Overhead Abdominal Stretch",
+        "Abdominals Stretch Variation Two"
+      ],
+      "description": "站姿双臂同时划弧举过头顶，向上伸展时打开躯干前侧。"
+    },
+    "adductor-groin-stretch": {
+      "name": "坐姿分腿内收肌拉伸",
+      "aliases": [
+        "坐姿分腿内收肌拉伸",
+        "坐姿分腿前屈",
+        "大腿内侧拉伸",
+        "腹股沟拉伸",
+        "Seated Straddle Stretch",
+        "Adductor / Groin Stretch"
+      ],
+      "description": "坐姿大分腿拉伸：双腿伸直分开，躯干从髋部向前屈，拉长内收肌。"
+    },
+    "alternating-hammer-curl": {
+      "name": "交替哑铃锤式弯举",
+      "aliases": [
+        "交替哑铃锤式弯举",
+        "交替锤式弯举",
+        "站姿交替哑铃锤式弯举",
+        "Alternating Hammer Curl",
+        "Alternate Hammer Curl"
+      ],
+      "description": "站姿双手持哑铃，保持掌心朝内，左右手交替弯举，同时训练肱二头肌、肱肌和前臂。"
+    },
+    "anti-gravity-press": {
+      "name": "俯卧上斜哑铃推举",
+      "aliases": [
+        "俯卧上斜哑铃推举",
+        "反重力推举",
+        "胸部支撑上斜推举",
+        "俯卧推举",
+        "Anti-Gravity Press"
+      ],
+      "description": "俯卧在上斜训练凳上、胸部有支撑的哑铃推举，双臂向前伸直后再收回。"
+    },
+    "arc-trainer": {
+      "name": "弧线滑步机",
+      "aliases": [
+        "弧线滑步机",
+        "弧线踏步机",
+        "弧形滑步机",
+        "Arc Trainer"
+      ],
+      "description": "站立在弧线滑步机上，沿弧线做大幅度的低冲击滑步。坡度可以调节，改变股四头肌和臀部的发力比重。"
+    },
+    "archer-push-up": {
+      "name": "弓箭手俯卧撑",
+      "aliases": [
+        "弓箭手俯卧撑",
+        "弓箭式俯卧撑",
+        "射箭式俯卧撑",
+        "Archer Push-Up"
+      ],
+      "description": "宽距俯卧撑变式，大部分负荷转移到一侧弯曲的手臂上，远侧手臂保持伸长、接近伸直。"
+    },
+    "arm-circles-front-back": {
+      "name": "手臂绕环（前后双向）",
+      "aliases": [
+        "手臂绕环（前后双向）",
+        "手臂绕环",
+        "肩部绕环",
+        "前后绕臂",
+        "Arm Circles",
+        "Arm Circles (Front & Back)"
+      ],
+      "description": "站姿肩部热身动作：双臂向前完整绕环，再沿同一路径反向向后绕环。"
+    },
+    "arnold-press": {
+      "name": "阿诺德推举",
+      "aliases": [
+        "阿诺德推举",
+        "坐姿阿诺德推举",
+        "哑铃阿诺德推举",
+        "阿诺德肩推",
+        "Arnold Press"
+      ],
+      "description": "坐姿哑铃推举，起始时掌心朝向自己，推起过程中旋转至掌心朝前。"
+    },
+    "assault-bike": {
+      "name": "风阻单车",
+      "aliases": [
+        "风阻单车",
+        "风扇单车",
+        "风阻健身车",
+        "Air Bike",
+        "Assault Bike"
+      ],
+      "description": "坐在风阻单车上踩踏，同时推拉活动把手。输出功率越高，风扇产生的阻力就越大。"
+    },
+    "assisted-pistol-squat": {
+      "name": "手枪深蹲（辅助）",
+      "aliases": [
+        "手枪深蹲（辅助）",
+        "辅助手枪深蹲",
+        "扶杆手枪深蹲",
+        "辅助单腿深蹲",
+        "Assisted Pistol Squat",
+        "Pistol Squat (Assisted)"
+      ],
+      "description": "单腿下蹲至底部，另一条腿向前伸直，竖直支撑杆只用于轻度辅助平衡。"
+    },
+    "b-stance-hip-thrust": {
+      "name": "B字站姿臀推",
+      "aliases": [
+        "B字站姿臀推",
+        "B站姿臀推",
+        "错步臀推",
+        "前脚辅助臀推",
+        "B-Stance Hip Thrust"
+      ],
+      "description": "一脚错步前伸，仅以脚跟辅助支撑，让靠后的主力腿承担大部分负荷。"
+    },
+    "back-extension": {
+      "name": "罗马椅挺身（顶端停顿）",
+      "aliases": [
+        "罗马椅挺身（顶端停顿）",
+        "罗马椅挺身",
+        "山羊挺身",
+        "背伸",
+        "自重背伸",
+        "Back Extension"
+      ],
+      "description": "在 45 度罗马椅上完成的有支撑髋铰链，无需额外负重即可训练竖脊肌、臀肌和腘绳肌。"
+    },
+    "backpack-curls": {
+      "name": "背包弯举",
+      "aliases": [
+        "背包弯举",
+        "负重背包弯举",
+        "背包二头弯举",
+        "书包弯举",
+        "Backpack Curls"
+      ],
+      "description": "站姿弯举，手握肩带，以装有重物的背包作为阻力，锻炼肱二头肌和前臂。"
+    },
+    "backpack-row": {
+      "name": "背包划船",
+      "aliases": [
+        "背包划船",
+        "俯身背包划船",
+        "书包划船",
+        "负重背包划船",
+        "Backpack Row"
+      ],
+      "description": "把装满的背包拉向腰部的俯身划船，训练上背部、肱二头肌和三角肌后束。"
+    },
+    "backstroke-swim": {
+      "name": "仰泳",
+      "aliases": [
+        "仰泳",
+        "背泳",
+        "仰泳技术",
+        "Backstroke",
+        "Back Crawl",
+        "Backstroke Swim"
+      ],
+      "description": "仰卧双臂交替划水的泳姿，身体转动让背部大肌群参与划水，交替打腿维持身体位置。"
+    },
+    "band-assisted-pull-up": {
+      "name": "弹力带辅助引体向上",
+      "aliases": [
+        "弹力带辅助引体向上",
+        "弹力带引体向上",
+        "阻力带辅助引体",
+        "Band Assisted Pull-Up"
+      ],
+      "description": "环形弹力带抵消部分体重，帮助你把身体拉向单杠的垂直拉动作。"
+    },
+    "band-curl": {
+      "name": "弹力带弯举",
+      "aliases": [
+        "弹力带弯举",
+        "弹力带二头弯举",
+        "站姿弹力带弯举",
+        "阻力带弯举",
+        "Band Curl"
+      ],
+      "description": "用弹力带完成的站姿肱二头肌弯举，动作模式与哑铃弯举相同，阻力随动作逐渐增大。"
+    },
+    "band-external-rotation": {
+      "name": "弹力带肩外旋",
+      "aliases": [
+        "弹力带肩外旋",
+        "弹力带外旋",
+        "双手弹力带外旋",
+        "弹力带肩袖外旋",
+        "Band External Rotation"
+      ],
+      "description": "站姿弹力带肩袖练习，肘部贴近肋部，双前臂同时向外旋转，孤立训练外旋肌群。"
+    },
+    "band-glute-bridge": {
+      "name": "弹力带臀桥",
+      "aliases": [
+        "弹力带臀桥",
+        "阻力带臀桥",
+        "弹力圈臀桥",
+        "Band Glute Bridge"
+      ],
+      "description": "在膝盖上方套上环形弹力带做地面臀桥，让髋部在伸展时同时对抗向内的拉力。"
+    },
+    "band-good-morning": {
+      "name": "弹力带早安式体前屈",
+      "aliases": [
+        "弹力带早安式体前屈",
+        "弹力带早安式",
+        "弹力带早安体前屈",
+        "Band Good Morning"
+      ],
+      "description": "双脚踩住弹力带，将带子绕过肩后上背部。膝盖微屈，臀部后移再伸髋站直，训练腘绳肌和臀肌。"
+    },
+    "band-high-face-pull": {
+      "name": "弹力带高位面拉",
+      "aliases": [
+        "弹力带高位面拉",
+        "弹力带面拉",
+        "高位弹力带面拉",
+        "弹力带后束面拉",
+        "Band Face Pull",
+        "Band High Face Pull"
+      ],
+      "description": "高位固定的弹力带面拉，提升三角肌后束力量，平衡大重量推举训练。"
+    },
+    "band-hip-abduction": {
+      "name": "站姿弹力带髋外展",
+      "aliases": [
+        "站姿弹力带髋外展",
+        "弹力带髋外展",
+        "弹力带站姿侧抬腿",
+        "Band Hip Abduction"
+      ],
+      "description": "站姿用一条腿对抗弹力带阻力向侧方抬起，重点训练臀中肌，为深蹲、硬拉和跑步做准备。"
+    },
+    "band-internal-rotation-endurance-test": {
+      "name": "肩袖耐力测试（肩内旋，弹力带）",
+      "aliases": [
+        "肩袖耐力测试（肩内旋，弹力带）",
+        "弹力带肩内旋耐力测试",
+        "弹力带肩内旋测试",
+        "Rotator Cuff Endurance Test",
+        "Rotator Cuff Endurance Test (internal rotation, resistance band)"
+      ],
+      "description": "站姿单臂弹力带肩内旋测试，通过多次以耐力为重点的重复观察肩部控制。"
+    },
+    "band-kneeling-pulldown": {
+      "name": "跪姿弹力带高位下拉",
+      "aliases": [
+        "跪姿弹力带高位下拉",
+        "跪姿弹力带下拉",
+        "弹力带跪姿练背下拉",
+        "跪姿阻力带高位下拉",
+        "Band Kneeling Pulldown"
+      ],
+      "description": "将弹力带固定在高处，以跪姿完成高位下拉。居家训练时可用它替代绳索高位下拉。"
+    },
+    "band-lateral-raise": {
+      "name": "弹力带侧平举",
+      "aliases": [
+        "弹力带侧平举",
+        "阻力带侧平举",
+        "弹力带侧举",
+        "站姿弹力带侧平举",
+        "Band Lateral Raise"
+      ],
+      "description": "用弹力带提供阻力的站姿侧平举，不用哑铃也能练出更宽、更圆润的肩部。"
+    },
+    "band-leg-curl": {
+      "name": "俯卧弹力带腿弯举",
+      "aliases": [
+        "俯卧弹力带腿弯举",
+        "弹力带腿弯举",
+        "弹力带勾腿",
+        "弹力带腘绳肌弯举",
+        "Band Leg Curl"
+      ],
+      "description": "俯卧对抗套在脚踝上的弹力带完成腿弯举，无需腿弯举机即可孤立训练屈膝动作。"
+    },
+    "band-overhead-press": {
+      "name": "站姿弹力带过头推举",
+      "aliases": [
+        "站姿弹力带过头推举",
+        "弹力带肩推",
+        "脚踩弹力带推举",
+        "Band Overhead Press"
+      ],
+      "description": "双脚踩住弹力带，站姿将双手从肩高推至头顶上方。手臂越接近伸直，弹力带阻力越大。"
+    },
+    "band-pull-through": {
+      "name": "弹力带胯下拉",
+      "aliases": [
+        "弹力带胯下拉",
+        "弹力带胯下硬拉",
+        "弹力带胯下拉臀",
+        "Band Pull-Through"
+      ],
+      "description": "让低位固定的弹力带穿过双腿，用髋铰链对抗后方拉力，训练臀部，同时让脊柱承受较小的压缩负荷。"
+    },
+    "band-pullover": {
+      "name": "站姿弹力带直臂下拉",
+      "aliases": [
+        "站姿弹力带直臂下拉",
+        "弹力带直臂上拉",
+        "弹力带背阔肌下拉",
+        "Banded Pullover",
+        "Band Pullover"
+      ],
+      "description": "站姿弹力带直臂下拉，在拉长位置训练背阔肌，是背部训练日很好的收尾动作。"
+    },
+    "band-romanian-deadlift": {
+      "name": "弹力带罗马尼亚硬拉",
+      "aliases": [
+        "弹力带罗马尼亚硬拉",
+        "阻力带罗马尼亚硬拉",
+        "弹力带髋铰链硬拉",
+        "弹力带RDL",
+        "Band Romanian Deadlift"
+      ],
+      "description": "用弹力带提供阻力，通过髋铰链训练腘绳肌和臀部，无需杠铃或哑铃。"
+    },
+    "band-row": {
+      "name": "弹力带划船",
+      "aliases": [
+        "弹力带划船",
+        "站姿弹力带划船",
+        "阻力带划船",
+        "Resistance Band Row",
+        "Band Row"
+      ],
+      "description": "站姿水平弹力带划船，训练背阔肌、中背部和肱二头肌，是绳索划船在家中的替代方案。"
+    },
+    "band-seated-pulldown": {
+      "name": "坐姿弹力带高位下拉",
+      "aliases": [
+        "坐姿弹力带高位下拉",
+        "坐姿弹力带下拉",
+        "弹力带高位下拉",
+        "阻力带坐姿下拉",
+        "Band Seated Pulldown"
+      ],
+      "description": "坐在地上下拉固定在头顶上方的弹力带，以稳定、可控的方式锻炼背阔肌。"
+    },
+    "band-shoulder-dislocates": {
+      "name": "弹力带转肩",
+      "aliases": [
+        "弹力带转肩",
+        "弹力带肩绕环",
+        "弹力带过头转肩",
+        "弹力带肩关节绕环",
+        "Band Pass-Throughs",
+        "Band Shoulder Dislocates"
+      ],
+      "description": "站姿直臂将轻阻力弹力带从大腿前绕过头顶，带到身体后方，练习肩关节灵活性。"
+    },
+    "band-shrug": {
+      "name": "弹力带耸肩",
+      "aliases": [
+        "弹力带耸肩",
+        "阻力带耸肩",
+        "拉力带耸肩",
+        "Band Shrug"
+      ],
+      "description": "站姿踩住弹力带，双肩向上提，集中锻炼斜方肌上束。这项低冲击动作有助于增强颈部和上背部力量。"
+    },
+    "band-single-arm-lateral-raise": {
+      "name": "单臂弹力带侧平举",
+      "aliases": [
+        "单臂弹力带侧平举",
+        "单手弹力带侧平举",
+        "单侧弹力带侧平举",
+        "Single-Arm Band Lateral Raise",
+        "Band Single Arm Lateral Raise"
+      ],
+      "description": "单侧弹力带侧平举，一次练一侧三角肌中束，帮助改善左右不平衡。"
+    },
+    "band-squat": {
+      "name": "弹力带深蹲",
+      "aliases": [
+        "弹力带深蹲",
+        "弹力圈深蹲",
+        "膝上弹力带深蹲",
+        "Mini-Band Squat",
+        "Band Squat"
+      ],
+      "description": "将环形弹力带套在双膝上方做自重深蹲，让股四头肌和臀部在下蹲与起身全程保持张力。"
+    },
+    "band-straight-arm-pulldown": {
+      "name": "弹力带直臂下压",
+      "aliases": [
+        "弹力带直臂下压",
+        "站姿弹力带直臂下压",
+        "阻力带直臂下压",
+        "Straight-Arm Band Pulldown",
+        "Band Straight Arm Pulldown"
+      ],
+      "description": "站姿背阔肌孤立动作：手肘接近伸直，把高位固定的环形弹力带拉到髋部两侧。"
+    },
+    "band-tricep-kickbacks": {
+      "name": "俯身弹力带臂屈伸",
+      "aliases": [
+        "俯身弹力带臂屈伸",
+        "弹力带俯身臂屈伸",
+        "弹力带双臂三头臂屈伸",
+        "Band Tricep Kickbacks"
+      ],
+      "description": "双脚踩住环形弹力带，俯身固定上臂，双肘伸直，对抗逐渐增大的阻力来孤立训练肱三头肌。"
+    },
+    "band-wood-chopper": {
+      "name": "弹力带伐木式转体",
+      "aliases": [
+        "弹力带伐木式转体",
+        "弹力带水平伐木",
+        "阻力带伐木式转体",
+        "弹力带劈砍",
+        "Band Wood Chopper"
+      ],
+      "description": "弹力带水平横拉转体，通过腹斜肌和整个核心练习旋转爆发力，打下运动所需的力量基础。"
+    },
+    "banded-ankle-dorsiflexion-mobilization": {
+      "name": "弹力带踝背屈松动",
+      "aliases": [
+        "弹力带踝背屈松动",
+        "弹力带踝关节松动",
+        "踝背屈灵活性训练",
+        "Banded Ankle Mobilization",
+        "Banded Ankle Dorsiflexion Mobilization"
+      ],
+      "description": "分腿站姿的踝关节灵活性练习，弹力带把距骨向后拉，前侧膝盖越过贴地的脚跟向前推。"
+    },
+    "banded-clamshell": {
+      "name": "弹力带蚌式开合",
+      "aliases": [
+        "弹力带蚌式开合",
+        "蚌式开合",
+        "弹力带蚌式",
+        "侧卧弹力带蚌式开合",
+        "Banded Clamshell"
+      ],
+      "description": "侧卧的髋部打开动作，膝盖上方套一条环形弹力带，双脚并拢，抬起上侧膝盖。"
+    },
+    "banded-eccentric-tibialis-raise": {
+      "name": "弹力带离心提脚尖",
+      "aliases": [
+        "弹力带离心提脚尖",
+        "弹力带离心勾脚尖",
+        "弹力带胫骨前肌离心训练",
+        "坐姿弹力带踝背屈",
+        "Banded Eccentric Tibialis Raise"
+      ],
+      "description": "坐姿下用弹力带增加提脚尖的阻力，放慢还原速度，训练小腿前侧肌群。"
+    },
+    "banded-monster-walk": {
+      "name": "弹力带怪兽走",
+      "aliases": [
+        "弹力带怪兽走",
+        "弹力带怪兽步",
+        "怪兽走",
+        "弹力圈怪兽走",
+        "Banded Monster Walk"
+      ],
+      "description": "把迷你弹力带套在双踝，保持四分之一蹲，小步向前走，同时抵住弹力带向内的拉力。"
+    },
+    "barbell-banded-back-squat": {
+      "name": "弹力带杠铃颈后深蹲",
+      "aliases": [
+        "弹力带杠铃颈后深蹲",
+        "弹力带杠铃深蹲",
+        "杠铃深蹲加弹力带",
+        "Banded Barbell Back Squat",
+        "Barbell Banded Back Squat"
+      ],
+      "description": "在杠铃两端加弹力带做颈后深蹲，起身越接近发力能力更强的顶端，弹力带阻力就越大。"
+    },
+    "barbell-behind-the-back-30-degree-shrug": {
+      "name": "背后30度杠铃耸肩",
+      "aliases": [
+        "背后30度杠铃耸肩",
+        "背后杠铃耸肩",
+        "身后杠铃耸肩",
+        "Behind-the-Back Barbell Shrug",
+        "Barbell Behind The Back 30 Degree Shrug"
+      ],
+      "description": "站直，在髋后持杠做耸肩，重点锻炼斜方肌上束。"
+    },
+    "barbell-bench-press": {
+      "name": "杠铃卧推",
+      "aliases": [
+        "杠铃卧推",
+        "卧推",
+        "平板卧推",
+        "平板杠铃卧推",
+        "Bench Press",
+        "Barbell Bench Press"
+      ],
+      "description": "训练胸部、肱三头肌和三角肌前束力量的经典水平推动作，是每个推日的基石。"
+    },
+    "barbell-bent-over-row": {
+      "name": "俯身杠铃反握划船（缓慢下放）",
+      "aliases": [
+        "俯身杠铃反握划船（缓慢下放）",
+        "俯身杠铃划船",
+        "杠铃俯身划船",
+        "杠铃划船",
+        "站姿俯身杠铃划船",
+        "Barbell Bent Over Row"
+      ],
+      "description": "反握杠铃，屈髋俯身，将杠拉向下腹，再用 2-3 秒缓慢下放，躯干保持稳定。"
+    },
+    "barbell-bent-over-row-overhand": {
+      "name": "俯身杠铃正握划船",
+      "aliases": [
+        "俯身杠铃正握划船",
+        "正握杠铃俯身划船",
+        "正握杠铃划船",
+        "杠铃俯身划船（正握）",
+        "Overhand Barbell Bent-Over Row",
+        "Barbell Bent Over Row - Overhand"
+      ],
+      "description": "以髋铰链姿势俯身，掌心朝下把杠铃拉向肚脐，同时锻炼背阔肌和中背部。"
+    },
+    "barbell-box-squats": {
+      "name": "杠铃箱式深蹲",
+      "aliases": [
+        "杠铃箱式深蹲",
+        "箱式深蹲",
+        "坐箱深蹲",
+        "Box Squat",
+        "Barbell Box Squat",
+        "Box Squats"
+      ],
+      "description": "在脚跟后方放置跳箱的颈后深蹲，臀部向后坐到碰箱，然后不借箱反弹直接站起。"
+    },
+    "barbell-bulgarian-split-squat": {
+      "name": "杠铃保加利亚分腿蹲（后脚搭凳）",
+      "aliases": [
+        "杠铃保加利亚分腿蹲（后脚搭凳）",
+        "杠铃保加利亚分腿蹲",
+        "杠铃后脚垫高分腿蹲",
+        "杠铃保加利亚蹲",
+        "BB Bulgarian Split Squat",
+        "Barbell Bulgarian Split Squat"
+      ],
+      "description": "后脚脚背搭在平凳上，杠铃置于上背部，前腿发力蹲起，训练股四头肌和臀肌。"
+    },
+    "barbell-clean-and-jerk": {
+      "name": "杠铃挺举",
+      "aliases": [
+        "杠铃挺举",
+        "奥林匹克举重挺举",
+        "翻站接箭步挺",
+        "Clean and Jerk",
+        "Barbell Clean And Jerk"
+      ],
+      "description": "奥林匹克举重的比赛动作。先从地面将杠铃翻至肩前，再借双腿蹬伸将杠铃挺至头顶并锁定。"
+    },
+    "barbell-clean-and-press": {
+      "name": "杠铃翻铃推举",
+      "aliases": [
+        "杠铃翻铃推举",
+        "翻铃推举",
+        "杠铃翻举推举",
+        "翻举推举",
+        "Barbell Clean And Press"
+      ],
+      "description": "分两段把杠铃从地面拉到肩前再推过头顶的全身动作，一次练到爆发力、身体姿态和推举力量。"
+    },
+    "barbell-close-grip-bench-press": {
+      "name": "杠铃窄握卧推",
+      "aliases": [
+        "杠铃窄握卧推",
+        "窄握卧推",
+        "平板杠铃窄握卧推",
+        "CGBP",
+        "Barbell Close Grip Bench Press"
+      ],
+      "description": "用窄握距做水平推举，给肱三头肌施加较大负荷，胸部也参与发力。这个变式适合用较大重量练习推举锁定。"
+    },
+    "barbell-curl": {
+      "name": "杠铃弯举",
+      "aliases": [
+        "杠铃弯举",
+        "站姿杠铃弯举",
+        "杠铃二头弯举",
+        "直杆杠铃弯举",
+        "Barbell Curl"
+      ],
+      "description": "最经典的肱二头肌动作：站姿双手弯举，双臂可承受大重量，训练纯粹的屈肘力量。"
+    },
+    "barbell-deadlift": {
+      "name": "杠铃硬拉",
+      "aliases": [
+        "杠铃硬拉",
+        "硬拉",
+        "传统硬拉",
+        "常规硬拉",
+        "Barbell Deadlift"
+      ],
+      "description": "从地面拉起的传统硬拉，是髋铰链动作的黄金标准，能让背部、臀部和腘绳肌承受比其他动作更大的重量。"
+    },
+    "barbell-drag-curl": {
+      "name": "杠铃贴身弯举",
+      "aliases": [
+        "杠铃贴身弯举",
+        "杠铃拖式弯举",
+        "后拉肘杠铃弯举",
+        "Drag Curl",
+        "Barbell Drag Curl"
+      ],
+      "description": "弯举时肘部向后移动，杠铃沿躯干前侧贴身上行，使肱二头肌长头承担更多负荷。"
+    },
+    "barbell-floor-press": {
+      "name": "杠铃地板卧推",
+      "aliases": [
+        "杠铃地板卧推",
+        "地板卧推",
+        "地面杠铃卧推",
+        "BB Floor Press",
+        "Barbell Floor Press"
+      ],
+      "description": "仰卧在地板上的杠铃推举，手肘到地面即停止，缩短幅度并重点强化锁定阶段。"
+    },
+    "barbell-forward-lunges": {
+      "name": "交替杠铃前弓步蹲",
+      "aliases": [
+        "交替杠铃前弓步蹲",
+        "杠铃弓步蹲",
+        "杠铃前弓步蹲",
+        "杠铃箭步蹲",
+        "BB Forward Lunges",
+        "Barbell Lunges"
+      ],
+      "description": "杠铃置于上背部，左右腿轮流向前迈步下蹲，每次蹬回原位后再换腿。"
+    },
+    "barbell-front-rack-step-up-knee-drive": {
+      "name": "前架杠铃登阶提膝",
+      "aliases": [
+        "前架杠铃登阶提膝",
+        "杠铃前架登阶提膝",
+        "前架登阶提膝",
+        "前架杠铃登阶",
+        "Barbell Front Rack Step Up",
+        "Barbell Front Rack Step Up Knee Drive"
+      ],
+      "description": "负重单腿登阶，在顶端有力提膝：在前架杠铃的负荷下练股四头肌力量、臀部爆发力和平衡。"
+    },
+    "barbell-front-raise": {
+      "name": "杠铃前平举",
+      "aliases": [
+        "杠铃前平举",
+        "站姿杠铃前平举",
+        "杠铃前举",
+        "Barbell Front Raise"
+      ],
+      "description": "站姿杠铃上举，将杠铃从大腿前举至与眼睛齐平，训练三角肌前束。"
+    },
+    "barbell-glute-bridge": {
+      "name": "杠铃臀桥",
+      "aliases": [
+        "杠铃臀桥",
+        "地面杠铃臀桥",
+        "杠铃负重臀桥",
+        "Barbell Glute Bridge"
+      ],
+      "description": "仰卧在地面上，杠铃横放在髋部。由臀部发力伸髋，抬至双膝、髋部和肩部成一条直线。"
+    },
+    "barbell-hack-squat": {
+      "name": "杠铃哈克深蹲",
+      "aliases": [
+        "杠铃哈克深蹲",
+        "体后杠铃深蹲",
+        "背后杠铃深蹲",
+        "传统哈克深蹲",
+        "Barbell Hack Squat"
+      ],
+      "description": "双手在腿后握住杠铃做类似深蹲的起身，膝盖向前，让股四头肌承担主要负荷。"
+    },
+    "barbell-high-incline-bench-press": {
+      "name": "大角度上斜杠铃卧推",
+      "aliases": [
+        "大角度上斜杠铃卧推",
+        "大角度上斜卧推",
+        "60度上斜杠铃卧推",
+        "高角度上斜卧推",
+        "Barbell High Incline Bench Press"
+      ],
+      "description": "约 60 度的大角度上斜杠铃推举，把大部分负荷集中到上胸和三角肌前束。"
+    },
+    "barbell-hip-thrust": {
+      "name": "杠铃臀推",
+      "aliases": [
+        "杠铃臀推",
+        "杠铃负重臀推",
+        "训练凳杠铃臀推",
+        "Barbell Hip Thrust"
+      ],
+      "description": "上背部靠住训练凳，杠铃横放在髋部，由臀部发力把髋部抬到充分伸展的位置。"
+    },
+    "barbell-incline-bench-press": {
+      "name": "上斜杠铃卧推",
+      "aliases": [
+        "上斜杠铃卧推",
+        "上斜卧推",
+        "杠铃上斜卧推",
+        "Incline Bench Press",
+        "Barbell Incline Bench Press"
+      ],
+      "description": "30-45 度的上斜推举，发展上胸、三角肌前束和肱三头肌，是推日的第二大支柱。"
+    },
+    "barbell-landmine-row": {
+      "name": "俯身单臂地雷管划船（拉向下肋）",
+      "aliases": [
+        "俯身单臂地雷管划船（拉向下肋）",
+        "单臂地雷管划船",
+        "单臂地雷架划船",
+        "跨杠单臂地雷管划船",
+        "Barbell Landmine Row"
+      ],
+      "description": "将杠铃一端固定，跨杠屈髋俯身，单手握住杠铃片内侧，将杠铃拉向胸部下方。"
+    },
+    "barbell-lunge": {
+      "name": "杠铃前弓步蹲（挂片）",
+      "aliases": [
+        "杠铃前弓步蹲（挂片）",
+        "杠铃前弓步蹲",
+        "杠铃前跨弓步蹲",
+        "杠铃箭步蹲",
+        "Barbell Forward Lunge",
+        "Barbell Lunge"
+      ],
+      "description": "肩扛装有杠铃片的杠铃，向前迈步并屈膝下蹲，再以前脚发力收回至并脚站姿。"
+    },
+    "barbell-muscle-snatch": {
+      "name": "杠铃实力抓",
+      "aliases": [
+        "杠铃实力抓",
+        "悬垂实力抓",
+        "杠铃实力抓举",
+        "Muscle Snatch",
+        "Barbell Muscle Snatch"
+      ],
+      "description": "杠铃从大腿前方连续拉至头顶上方，以直立姿势接杠，全程不屈膝下潜。适合用来练习抓举的发力和杠铃轨迹。"
+    },
+    "barbell-overhead-press": {
+      "name": "站姿杠铃过头推举",
+      "aliases": [
+        "站姿杠铃过头推举",
+        "杠铃颈前推举",
+        "站姿杠铃肩推",
+        "OHP",
+        "Barbell Overhead Press"
+      ],
+      "description": "站姿将杠铃从肩前严格推至头顶上方，训练肩部和肱三头肌的推举力量，也考验躯干稳定性。"
+    },
+    "barbell-power-snatch": {
+      "name": "杠铃高抓",
+      "aliases": [
+        "杠铃高抓",
+        "力量抓举",
+        "膝下悬垂高抓",
+        "悬垂力量抓举",
+        "Power Snatch",
+        "Barbell Power Snatch"
+      ],
+      "description": "从略低于膝盖的位置爆发提拉杠铃，在头顶以浅蹲接杠，练习全身爆发力。"
+    },
+    "barbell-pullover": {
+      "name": "仰卧杠铃直臂上拉",
+      "aliases": [
+        "仰卧杠铃直臂上拉",
+        "杠铃直臂上拉",
+        "杠铃仰卧屈臂上拉",
+        "杠铃仰卧上拉",
+        "Barbell Pullover"
+      ],
+      "description": "在训练凳上完成的过头弧线动作，拉伸并训练背阔肌，是背部、胸部和胸廓训练的经典辅助动作。"
+    },
+    "barbell-rack-pull": {
+      "name": "杠铃架上硬拉",
+      "aliases": [
+        "杠铃架上硬拉",
+        "架上硬拉",
+        "半程硬拉",
+        "Rack Pull",
+        "Barbell Rack Pull"
+      ],
+      "description": "将杠铃架高做半程硬拉，省去从地面起拉的阶段，让背部在较短的动作幅度内承受较大负荷。"
+    },
+    "barbell-rear-delt-row": {
+      "name": "杠铃后束划船",
+      "aliases": [
+        "杠铃后束划船",
+        "宽握杠铃后束划船",
+        "俯身宽握高肘划船",
+        "杠铃三角肌后束划船",
+        "Barbell Rear Delt Row"
+      ],
+      "description": "俯身宽握划船，肘部外展，把杠铃拉向上胸，重点训练三角肌后束。"
+    },
+    "barbell-reverse-lunge": {
+      "name": "杠铃后撤弓步蹲",
+      "aliases": [
+        "杠铃后撤弓步蹲",
+        "杠铃后撤箭步蹲",
+        "杠铃反向弓步",
+        "BB Reverse Lunge",
+        "Barbell Reverse Lunge"
+      ],
+      "description": "杠铃置于斜方肌上向后撤步做弓步蹲，前腿承担负荷，后腿负责引导平衡。"
+    },
+    "barbell-romanian-deadlift": {
+      "name": "杠铃罗马尼亚硬拉",
+      "aliases": [
+        "杠铃罗马尼亚硬拉",
+        "罗马尼亚硬拉",
+        "罗马尼亚式硬拉",
+        "RDL",
+        "Barbell RDL",
+        "Barbell Romanian Deadlift"
+      ],
+      "description": "从站姿开始，膝盖微屈，屈髋将杠铃贴腿下放，再伸髋站直，主要训练腘绳肌和臀肌。"
+    },
+    "barbell-shrug": {
+      "name": "杠铃耸肩",
+      "aliases": [
+        "杠铃耸肩",
+        "站姿杠铃耸肩",
+        "正握杠铃耸肩",
+        "Barbell Shrug"
+      ],
+      "description": "站姿双手持杠，垂直提肩锻炼斜方肌上束，是练厚肩颈交界处的经典动作。"
+    },
+    "barbell-skullcrusher": {
+      "name": "仰卧杠铃臂屈伸",
+      "aliases": [
+        "仰卧杠铃臂屈伸",
+        "仰卧直杆臂屈伸",
+        "杠铃碎颅者",
+        "Barbell Skullcrusher"
+      ],
+      "description": "仰卧在平板训练凳上，屈肘把杠铃降至额头上方，再伸直双臂回到起始位。"
+    },
+    "barbell-snatch": {
+      "name": "杠铃抓举",
+      "aliases": [
+        "杠铃抓举",
+        "抓举",
+        "下蹲式抓举",
+        "完整抓举",
+        "Barbell Snatch"
+      ],
+      "description": "完整的奥林匹克抓举：一次上拉把杠铃从地面举过头顶，以深度过头深蹲接杠。"
+    },
+    "barbell-spinal-jefferson-curl": {
+      "name": "杠铃杰斐逊卷曲",
+      "aliases": [
+        "杠铃杰斐逊卷曲",
+        "杠铃杰斐逊前屈",
+        "杠铃脊柱卷曲",
+        "Barbell Jefferson Curl",
+        "Barbell Spinal Jefferson Curl"
+      ],
+      "description": "手持轻杠铃缓慢逐段前屈脊柱，在完整且可控的前屈范围内练习灵活性和背部力量。"
+    },
+    "barbell-split-squat": {
+      "name": "杠铃分腿蹲",
+      "aliases": [
+        "杠铃分腿蹲",
+        "杠铃静态弓步蹲",
+        "杠铃原地箭步蹲",
+        "Barbell Split Squat"
+      ],
+      "description": "以杠铃负重做分腿蹲，重点增强前腿的股四头肌和臀部力量。可作为从双腿深蹲进阶到保加利亚分腿蹲的过渡动作。"
+    },
+    "barbell-squat": {
+      "name": "杠铃颈后深蹲",
+      "aliases": [
+        "杠铃颈后深蹲",
+        "杠铃深蹲",
+        "颈后深蹲",
+        "Barbell Back Squat",
+        "Barbell Squat"
+      ],
+      "description": "将杠铃横放在上背部做深蹲，是训练下半身力量的基础动作，也常用于衡量腿部力量。"
+    },
+    "barbell-step-up-knee-drive": {
+      "name": "颈后杠铃登阶提膝",
+      "aliases": [
+        "颈后杠铃登阶提膝",
+        "杠铃登阶提膝",
+        "背杠登阶提膝",
+        "杠铃上台阶提膝",
+        "Barbell Step Up Knee Drive"
+      ],
+      "description": "杠铃扛在上背部登阶，在顶端有力提膝：练单腿股四头肌和臀部力量，同时带入爆发式伸髋。"
+    },
+    "barbell-stiff-leg-deadlifts": {
+      "name": "杠铃直腿硬拉",
+      "aliases": [
+        "杠铃直腿硬拉",
+        "直腿硬拉",
+        "直膝硬拉",
+        "Stiff-Legged Barbell Deadlift",
+        "Barbell Stiff Leg Deadlifts"
+      ],
+      "description": "从站姿开始，保持膝盖微屈并向后坐髋，让腘绳肌和臀部在较大拉伸幅度内承受负荷。"
+    },
+    "barbell-thruster": {
+      "name": "杠铃深蹲推举",
+      "aliases": [
+        "杠铃深蹲推举",
+        "杠铃火箭推",
+        "火箭推",
+        "Thruster",
+        "Barbell Thruster"
+      ],
+      "description": "前蹲接过头推举一气呵成，是同时练到腿、肩和心肺的体能主力动作。"
+    },
+    "barbell-upright-row": {
+      "name": "杠铃直立划船",
+      "aliases": [
+        "杠铃直立划船",
+        "站姿杠铃直立划船",
+        "杠铃直立提拉",
+        "杠铃提拉至下巴",
+        "Barbell Upright Row"
+      ],
+      "description": "从大腿前向下巴方向垂直拉起杠铃，主要训练三角肌中束和斜方肌上束。"
+    },
+    "barbell-walking-lunge": {
+      "name": "杠铃行进弓步蹲",
+      "aliases": [
+        "杠铃行进弓步蹲",
+        "杠铃箭步走",
+        "杠铃行进箭步蹲",
+        "Barbell Walking Lunge"
+      ],
+      "description": "杠铃置于斜方肌上向前行进的弓步蹲，每次之间双脚靠拢、站直复位。"
+    },
+    "barbell-wrist-curl": {
+      "name": "杠铃腕弯举",
+      "aliases": [
+        "杠铃腕弯举",
+        "掌心朝上杠铃腕弯举",
+        "跪姿杠铃腕弯举",
+        "杠铃前臂弯举",
+        "Barbell Wrist Curl"
+      ],
+      "description": "小幅度的屈腕动作，孤立训练前臂屈肌，是提升握力和前臂围度的经典收尾动作。"
+    },
+    "battle-ropes": {
+      "name": "战绳波浪",
+      "aliases": [
+        "战绳波浪",
+        "战绳",
+        "战绳双臂波浪",
+        "战绳甩动",
+        "Battle Ropes"
+      ],
+      "description": "从运动准备姿势发力甩动固定好的战绳，形成连续波浪，手臂、躯干和髋部同时参与，维持高强度。"
+    },
+    "bayesian-curl": {
+      "name": "贝叶斯弯举",
+      "aliases": [
+        "贝叶斯弯举",
+        "绳索贝叶斯弯举",
+        "背向绳索弯举",
+        "拉伸位绳索弯举",
+        "Bayesian Curl"
+      ],
+      "description": "单臂绳索弯举，肘部始终位于躯干后方，在拉长位置锻炼肱二头肌。"
+    },
+    "bear-crawl": {
+      "name": "熊爬",
+      "aliases": [
+        "熊爬",
+        "熊爬行",
+        "熊步",
+        "熊式爬行",
+        "Bear Crawl"
+      ],
+      "description": "双膝悬空、略离地面的四点支撑爬行，靠对侧手脚同时迈步向前移动。"
+    },
+    "behind-the-neck-press": {
+      "name": "颈后推举",
+      "aliases": [
+        "颈后推举",
+        "杠铃颈后推举",
+        "站姿杠铃颈后肩推",
+        "Behind-the-Neck Press"
+      ],
+      "description": "将杠铃置于头后，再向上推举。这个进阶动作对肩关节和胸椎的灵活性要求较高。"
+    },
+    "belt-squat": {
+      "name": "腰带深蹲",
+      "aliases": [
+        "腰带深蹲",
+        "髋带深蹲",
+        "腰带深蹲机",
+        "Hip Belt Squat",
+        "Belt Squat"
+      ],
+      "description": "通过髋部腰带在器械上加载负荷的深蹲，重量拉在髋部，而不是压在脊柱上。"
+    },
+    "bench-dips": {
+      "name": "凳上臂屈伸",
+      "aliases": [
+        "凳上臂屈伸",
+        "训练凳臂屈伸",
+        "背撑臂屈伸",
+        "Bench Dips"
+      ],
+      "description": "双手撑住身后的训练凳，用自重锻炼肱三头肌和手臂推力，适合居家或出差时练习。"
+    },
+    "bench-dragon-flag": {
+      "name": "龙旗（训练凳固定）",
+      "aliases": [
+        "龙旗（训练凳固定）",
+        "训练凳龙旗",
+        "平板凳龙旗",
+        "龙旗",
+        "Bench Dragon Flag",
+        "Dragon Flag (bench-anchored)"
+      ],
+      "description": "在训练凳上双手头后抓凳支撑，以直体抬起和下放的循环训练高级核心控制。"
+    },
+    "bent-knee-soleus-raise": {
+      "name": "屈膝比目鱼肌提踵",
+      "aliases": [
+        "屈膝比目鱼肌提踵",
+        "站姿屈膝提踵",
+        "比目鱼肌提踵",
+        "屈膝提踵",
+        "Bent-Knee Soleus Raise"
+      ],
+      "description": "在低矮平台上保持固定屈膝角度完成的站姿提踵，让跖屈更多由比目鱼肌完成。"
+    },
+    "bicycle-crunches": {
+      "name": "自行车卷腹",
+      "aliases": [
+        "自行车卷腹",
+        "单车卷腹",
+        "肘碰膝卷腹",
+        "交替转体卷腹",
+        "Bicycle Crunch",
+        "Bicycle Crunches"
+      ],
+      "description": "地面核心练习，一条腿伸直时，对侧手肘靠向另一侧膝盖，两侧之间回到桌面式姿势再换边。"
+    },
+    "bird-dog": {
+      "name": "鸟狗式",
+      "aliases": [
+        "鸟狗式",
+        "四点跪姿对侧伸展",
+        "跪姿对侧手脚伸展",
+        "鸟狗",
+        "Bird Dog"
+      ],
+      "description": "四点跪撑，一侧手臂前伸，同时将对侧腿向后伸。稳住骨盆，避免躯干转动或腰部下塌。"
+    },
+    "body-saw": {
+      "name": "滑盘锯式平板支撑",
+      "aliases": [
+        "滑盘锯式平板支撑",
+        "锯式平板支撑",
+        "前臂平板支撑前后滑",
+        "身体锯",
+        "Body Saw"
+      ],
+      "description": "锯式平板支撑是一种前臂平板支撑练习，双脚前后滑动，考验核心收紧和肩部稳定。"
+    },
+    "bodyweight-alternating-lateral-lunge": {
+      "name": "交替自重侧弓步蹲",
+      "aliases": [
+        "交替自重侧弓步蹲",
+        "自重交替侧弓步蹲",
+        "左右侧弓步蹲",
+        "交替侧箭步蹲",
+        "Alternating Lateral Lunge",
+        "Bodyweight Alternating Lateral Lunge"
+      ],
+      "description": "左右交替侧跨并下蹲，逐侧训练臀部和股四头肌，同时活动髋关节、拉伸内收肌。"
+    },
+    "bodyweight-alternating-reverse-lunges": {
+      "name": "自重交替后撤弓步蹲",
+      "aliases": [
+        "自重交替后撤弓步蹲",
+        "交替后撤弓步蹲",
+        "徒手交替后撤箭步蹲",
+        "Bodyweight Alternating Reverse Lunges"
+      ],
+      "description": "双腿交替向后迈步下蹲，训练臀部和股四头肌。相比前弓步蹲，这个变式对前膝的负担通常较小。"
+    },
+    "bodyweight-box-squat": {
+      "name": "自重箱式深蹲",
+      "aliases": [
+        "自重箱式深蹲",
+        "徒手箱式深蹲",
+        "坐箱深蹲",
+        "入门箱式深蹲",
+        "Bodyweight Box Squat"
+      ],
+      "description": "蹲坐到跳箱上的自重深蹲，帮助新手控制下蹲深度、学会髋部向后坐。"
+    },
+    "bodyweight-deadlift": {
+      "name": "自重硬拉",
+      "aliases": [
+        "自重硬拉",
+        "徒手硬拉",
+        "无负重硬拉",
+        "硬拉模式练习",
+        "Bodyweight Deadlift"
+      ],
+      "description": "无负重的髋铰链动作，用来学习硬拉模式，是学会屈髋、收紧核心再站起最安全的方式。"
+    },
+    "bodyweight-deficit-reverse-lunge": {
+      "name": "自重前脚垫高后撤弓步蹲",
+      "aliases": [
+        "自重前脚垫高后撤弓步蹲",
+        "前脚垫高后撤弓步蹲",
+        "台阶后撤弓步蹲",
+        "前脚垫高后撤箭步蹲",
+        "Deficit Reverse Lunge",
+        "Bodyweight Deficit Reverse Lunge"
+      ],
+      "description": "前脚踩在低台上，另一条腿向后迈步下蹲，让后膝低于前脚，双手不持重物。"
+    },
+    "bodyweight-donkey-calf-raise": {
+      "name": "自重驴式提踵",
+      "aliases": [
+        "自重驴式提踵",
+        "驴式提踵",
+        "俯身提踵",
+        "Donkey Calf Raise",
+        "Bodyweight Donkey Calf Raise"
+      ],
+      "description": "俯身完成的提踵动作，在受控拉伸中训练腓肠肌。这一经典小腿训练动作无需器械。"
+    },
+    "bodyweight-elevated-push-up": {
+      "name": "双手垫高深度俯卧撑",
+      "aliases": [
+        "双手垫高深度俯卧撑",
+        "深度俯卧撑",
+        "跳箱深度俯卧撑",
+        "Deficit Push-Up",
+        "Bodyweight Elevated Push Up"
+      ],
+      "description": "深度俯卧撑：双手各撑在一个矮箱上，胸口下放到低于手的高度，加大动作幅度。"
+    },
+    "bodyweight-hip-abduction": {
+      "name": "站姿自重髋外展",
+      "aliases": [
+        "站姿自重髋外展",
+        "自重髋外展",
+        "站姿侧抬腿",
+        "徒手侧抬腿",
+        "Bodyweight Hip Abduction"
+      ],
+      "description": "保持躯干直立和支撑腿稳定，将另一条腿伸直向侧方抬起，再控制回落。"
+    },
+    "bodyweight-knee-push-ups": {
+      "name": "跪姿俯卧撑",
+      "aliases": [
+        "跪姿俯卧撑",
+        "跪式俯卧撑",
+        "跪膝俯卧撑",
+        "改良俯卧撑",
+        "Knee Push-Up",
+        "Bodyweight Knee Push Ups"
+      ],
+      "description": "双膝着地完成的俯卧撑，负荷更低，是让初学者真正练起推类动作的第一个退阶。"
+    },
+    "bodyweight-reverse-lunge": {
+      "name": "自重后撤弓步蹲（同侧连续）",
+      "aliases": [
+        "自重后撤弓步蹲（同侧连续）",
+        "自重后撤弓步蹲",
+        "徒手后撤箭步蹲",
+        "自重反向弓步蹲",
+        "后撤弓步蹲",
+        "Bodyweight Reverse Lunge"
+      ],
+      "description": "向后迈步完成单腿弓步蹲，训练臀部和股四头肌，前膝负担相对较小。"
+    },
+    "bodyweight-russian-twist": {
+      "name": "自重俄罗斯转体",
+      "aliases": [
+        "自重俄罗斯转体",
+        "俄罗斯转体",
+        "徒手俄罗斯转体",
+        "坐姿腹斜肌转体",
+        "Bodyweight Russian Twist"
+      ],
+      "description": "坐姿左右转体的旋转类核心动作，是各类腹肌计划中最常见的腹斜肌练习。"
+    },
+    "bodyweight-spinal-jefferson-curl": {
+      "name": "自重杰斐逊卷曲",
+      "aliases": [
+        "自重杰斐逊卷曲",
+        "徒手杰斐逊卷曲",
+        "站姿脊柱逐段前屈",
+        "Bodyweight Jefferson Curl",
+        "Bodyweight Spinal Jefferson Curl"
+      ],
+      "description": "从站姿缓慢逐段前屈，带动整条脊柱活动，是体操和舞蹈训练中常用的自重柔韧练习。"
+    },
+    "bodyweight-squat": {
+      "name": "自重深蹲",
+      "aliases": [
+        "自重深蹲",
+        "徒手深蹲",
+        "空蹲",
+        "Air Squat",
+        "Bodyweight Squat"
+      ],
+      "description": "只用自身体重完成的基础深蹲模式，是任何计划的第一个练腿动作，也是检验动作是否标准的试金石。"
+    },
+    "bodyweight-squat-to-stand": {
+      "name": "自重深蹲到站立",
+      "aliases": [
+        "自重深蹲到站立",
+        "深蹲到站立",
+        "抓脚尖深蹲",
+        "深蹲体前屈转换",
+        "Squat to Stand",
+        "Bodyweight Squat to Stand"
+      ],
+      "description": "先体前屈抓住脚尖，下沉成深蹲，再抬起髋部回到体前屈的灵活性练习。"
+    },
+    "bodyweight-step-up": {
+      "name": "自重低箱登阶",
+      "aliases": [
+        "自重低箱登阶",
+        "自重登阶",
+        "徒手登阶",
+        "跳箱登阶",
+        "上台阶",
+        "Bodyweight Step-Up"
+      ],
+      "description": "单腿踏上低箱，仅靠前腿发力站上箱顶，再可控地回到地面。"
+    },
+    "bounds": {
+      "name": "跨步跳",
+      "aliases": [
+        "跨步跳",
+        "交替跨步跳",
+        "单腿交替跳",
+        "Bounding",
+        "Bounds"
+      ],
+      "description": "左右腿交替的单腿斜向跨步跳，身体向前并左右呈之字形移动，有明显的腾空阶段。"
+    },
+    "box-jump": {
+      "name": "跳箱",
+      "aliases": [
+        "跳箱",
+        "箱跳",
+        "跳上跳箱",
+        "Box Jump"
+      ],
+      "description": "双脚从地面爆发起跳，落到稳固的跳箱上，训练下肢爆发力。"
+    },
+    "bradford-press": {
+      "name": "布拉德福德推举",
+      "aliases": [
+        "布拉德福德推举",
+        "洛奇推举",
+        "站姿杠铃布拉德福德推举",
+        "前后交替杠铃推举",
+        "Bradford Press",
+        "Bradford/Rocky Presses"
+      ],
+      "description": "站姿杠铃推举，杠铃在颈前和颈后之间来回移动，让三角肌始终保持张力。"
+    },
+    "breaststroke-swim": {
+      "name": "蛙泳",
+      "aliases": [
+        "蛙泳",
+        "蛙式",
+        "蛙泳技术",
+        "Breaststroke",
+        "Breast Stroke",
+        "Breaststroke Swim"
+      ],
+      "description": "俯卧、双臂同时动作的泳姿，把大幅外划的划臂与由内收肌驱动的鞭状蹬腿结合起来。"
+    },
+    "broad-jump": {
+      "name": "立定跳远",
+      "aliases": [
+        "立定跳远",
+        "双脚立定跳远",
+        "立定跳",
+        "Standing Long Jump",
+        "Broad Jump"
+      ],
+      "description": "双脚站立起跳的跳远：髋部蓄力，摆臂，把身体尽可能远地向前送出。"
+    },
+    "broomstick-pass-throughs": {
+      "name": "训练棍转肩",
+      "aliases": [
+        "训练棍转肩",
+        "木棍转肩",
+        "宽握过顶绕肩",
+        "PVC管转肩",
+        "Broomstick Pass-Throughs"
+      ],
+      "description": "双手宽握训练棍，从大腿前方经头顶绕至髋后，以弧形轨迹练习肩关节灵活性。"
+    },
+    "bulgarian-split-squat": {
+      "name": "自重保加利亚分腿蹲",
+      "aliases": [
+        "自重保加利亚分腿蹲",
+        "保加利亚分腿蹲",
+        "后脚垫高分腿蹲",
+        "保加利亚单腿蹲",
+        "Bulgarian Split Squat"
+      ],
+      "description": "将后脚搭在训练凳上，主要以前腿完成蹲起，训练臀部和股四头肌，同时挑战单腿平衡。"
+    },
+    "burpee": {
+      "name": "波比跳",
+      "aliases": [
+        "波比跳",
+        "波比",
+        "俯卧撑波比跳",
+        "无跳跃波比跳",
+        "Burpee"
+      ],
+      "description": "自重深蹲撑地后双脚后撤接俯卧撑，随后起身踮脚，双臂上举。"
+    },
+    "butterfly-swim": {
+      "name": "蝶泳",
+      "aliases": [
+        "蝶泳",
+        "海豚泳",
+        "蝶式",
+        "Butterfly Stroke",
+        "Butterfly",
+        "Butterfly Swim"
+      ],
+      "description": "双臂同时划水并配合海豚腿的泳姿，每个循环中身体都围绕髋部做波浪动作。"
+    },
+    "cable-30-degree-shrug": {
+      "name": "绳索30度耸肩",
+      "aliases": [
+        "绳索30度耸肩",
+        "绳索耸肩",
+        "低位绳索耸肩",
+        "Cable Shrug",
+        "Cable 30 Degree Shrug"
+      ],
+      "description": "双臂向外张开约 30 度做绳索耸肩，让阻力更贴近斜方肌上束的肌纤维走向。"
+    },
+    "cable-bar-curl": {
+      "name": "绳索横杆弯举",
+      "aliases": [
+        "绳索横杆弯举",
+        "低位绳索弯举",
+        "绳索直杆弯举",
+        "龙门架弯举",
+        "Cable Bar Curl"
+      ],
+      "description": "站姿双手弯举，在低位滑轮上使用两端带弯角的宽横杆，锻炼肱二头肌。"
+    },
+    "cable-bar-face-pull": {
+      "name": "站姿绳索直杆面拉",
+      "aliases": [
+        "站姿绳索直杆面拉",
+        "直杆面拉",
+        "绳索直杆面拉",
+        "站姿直杆面拉",
+        "Cable Bar Face Pull"
+      ],
+      "description": "使用两端带弯角的硬质直杆完成的高位绳索面拉，训练三角肌后束和上背部。"
+    },
+    "cable-bar-pushdown": {
+      "name": "直杆下压",
+      "aliases": [
+        "直杆下压",
+        "绳索直杆下压",
+        "直杆三头下压",
+        "Straight Bar Pushdown",
+        "Cable Bar Pushdown"
+      ],
+      "description": "用绳索器械的直杆附件做站姿下压，借持续的绳索张力集中锻炼肱三头肌。"
+    },
+    "cable-bar-reverse-grip-curl": {
+      "name": "绳索直杆反握弯举",
+      "aliases": [
+        "绳索直杆反握弯举",
+        "绳索反握弯举",
+        "低位绳索直杆反握弯举",
+        "龙门架反握弯举",
+        "Cable Bar Reverse Grip Curl"
+      ],
+      "description": "在低位滑轮上用直杆、掌心朝下完成的站姿绳索弯举，重点练前臂和上臂前侧。"
+    },
+    "cable-bench-chest-fly": {
+      "name": "坐姿绳索飞鸟",
+      "aliases": [
+        "坐姿绳索飞鸟",
+        "凳上绳索飞鸟",
+        "坐姿龙门架夹胸",
+        "Cable Bench Chest Fly"
+      ],
+      "description": "坐在训练凳上完成绳索飞鸟，让胸部充分拉伸，从打开到合拢全程保持张力。"
+    },
+    "cable-bench-press": {
+      "name": "坐姿绳索推胸",
+      "aliases": [
+        "坐姿绳索推胸",
+        "绳索卧推",
+        "绳索推胸",
+        "Seated Cable Chest Press",
+        "Cable Bench Press"
+      ],
+      "description": "以训练凳为支撑的绳索推胸，在整个推举过程中以平稳、持续的张力训练胸部和肱三头肌。"
+    },
+    "cable-bench-straight-leg-kickback": {
+      "name": "凳上绳索直腿后踢腿",
+      "aliases": [
+        "凳上绳索直腿后踢腿",
+        "跪姿绳索后踢腿",
+        "绳索直腿后踢腿",
+        "龙门架跪姿后踢腿",
+        "Straight-Leg Cable Kickback",
+        "Cable Bench Straight Leg Kickback"
+      ],
+      "description": "双手和一侧膝盖撑在训练凳上，另一条腿对抗绳索阻力向后伸直，重点训练臀部。"
+    },
+    "cable-chest-press": {
+      "name": "站姿绳索推胸",
+      "aliases": [
+        "站姿绳索推胸",
+        "站姿龙门架推胸",
+        "站姿拉力器推胸",
+        "Standing Cable Chest Press",
+        "Cable Chest Press"
+      ],
+      "description": "站姿完成绳索水平推举。全程保持张力，训练胸部、肱三头肌和三角肌前束。"
+    },
+    "cable-chop": {
+      "name": "绳索伐木式转体（高位斜下拉）",
+      "aliases": [
+        "绳索伐木式转体（高位斜下拉）",
+        "绳索伐木式转体",
+        "绳索劈砍",
+        "高位绳索伐木",
+        "High Cable Chop",
+        "Cable Chop"
+      ],
+      "description": "站姿沿对角线将绳索把手拉过身体前方，双手共握一个把手，转体过程中腹斜肌高亮显示。"
+    },
+    "cable-crossover-rear-delt-fly": {
+      "name": "绳索反向飞鸟（交叉式，至肩高）",
+      "aliases": [
+        "绳索反向飞鸟（交叉式，至肩高）",
+        "高位绳索反向飞鸟",
+        "站姿绳索交叉反向飞鸟",
+        "龙门架反向飞鸟",
+        "Cable Rear Delt Fly",
+        "Cable Rear Delt Fly (crossover, shoulder height)"
+      ],
+      "description": "在双滑轮绳索器械上站姿完成的飞鸟动作，双臂向外向下扫至肩高，训练三角肌后束。"
+    },
+    "cable-decline-bench-press": {
+      "name": "坐姿下斜绳索推胸",
+      "aliases": [
+        "坐姿下斜绳索推胸",
+        "坐姿龙门架下斜推胸",
+        "坐姿拉力器下斜推胸",
+        "Seated Cable Decline Press"
+      ],
+      "description": "坐姿靠稳，握住两个把手向前下方推。绳索全程保持张力，重点训练下胸。"
+    },
+    "cable-external-rotation": {
+      "name": "绳索肩外旋",
+      "aliases": [
+        "绳索肩外旋",
+        "站姿绳索肩外旋",
+        "绳索外旋",
+        "绳索肩袖外旋",
+        "Cable External Rotation"
+      ],
+      "description": "绳索肩袖练习，肘部固定在肋旁，前臂向远离腹部的方向旋转。"
+    },
+    "cable-front-raise": {
+      "name": "绳索前平举",
+      "aliases": [
+        "绳索前平举",
+        "低位绳索前平举",
+        "双手绳索前平举",
+        "龙门架前平举",
+        "Cable Front Raise"
+      ],
+      "description": "绳索从两腿之间穿过的双手前平举，从动作底部开始就让三角肌前束持续受力。"
+    },
+    "cable-high-to-low-fly": {
+      "name": "绳索高位夹胸",
+      "aliases": [
+        "绳索高位夹胸",
+        "高位绳索夹胸",
+        "绳索由上往下夹胸",
+        "龙门架高位夹胸",
+        "Cable High-to-Low Fly"
+      ],
+      "description": "站姿绳索夹胸，从高位滑轮把两个把手向下向内扫动并拢，刺激下胸。"
+    },
+    "cable-hip-abduction": {
+      "name": "站姿绳索髋外展（脚跟引导）",
+      "aliases": [
+        "站姿绳索髋外展（脚跟引导）",
+        "绳索髋外展",
+        "龙门架髋外展",
+        "绳索侧抬腿",
+        "Cable Hip Abduction"
+      ],
+      "description": "站姿使用低位绳索，保持腿基本伸直向侧方抬起，集中训练髋外展肌群。"
+    },
+    "cable-incline-bench-press": {
+      "name": "上斜绳索卧推",
+      "aliases": [
+        "上斜绳索卧推",
+        "上斜绳索推胸",
+        "龙门架上斜推胸",
+        "Incline Cable Press",
+        "Cable Incline Bench Press"
+      ],
+      "description": "在上斜训练凳上完成绳索卧推，利用全程张力训练上胸和肱三头肌。"
+    },
+    "cable-kickback": {
+      "name": "绳索后踢腿",
+      "aliases": [
+        "绳索后踢腿",
+        "站姿绳索后踢腿",
+        "龙门架后踢腿",
+        "绳索臀部后踢",
+        "Cable Kickback"
+      ],
+      "description": "站姿对抗低位绳索的单腿伸髋，在可控幅度内重点训练臀部。"
+    },
+    "cable-low-single-arm-lateral-raise": {
+      "name": "单臂低位绳索侧平举",
+      "aliases": [
+        "单臂低位绳索侧平举",
+        "单臂绳索侧平举",
+        "绳索侧平举",
+        "低位滑轮侧平举",
+        "Cable Lateral Raise",
+        "Cable Low Single Arm Lateral Raise"
+      ],
+      "description": "从低位滑轮单臂完成的侧平举，绳索横过身体，让肩部外侧受力。"
+    },
+    "cable-low-to-high-fly": {
+      "name": "绳索低位夹胸",
+      "aliases": [
+        "绳索低位夹胸",
+        "低位绳索夹胸",
+        "绳索由下往上夹胸",
+        "龙门架低位夹胸",
+        "Cable Low-to-High Fly"
+      ],
+      "description": "站姿绳索夹胸，从低位滑轮向上向内扫动把手，由上胸完成内收。"
+    },
+    "cable-overhead-press": {
+      "name": "站姿绳索过头推举",
+      "aliases": [
+        "站姿绳索过头推举",
+        "龙门架肩推",
+        "站姿双绳索推举",
+        "Cable Overhead Press"
+      ],
+      "description": "站姿使用两侧低位绳索向上推举，从起始到顶端保持张力，主要训练三角肌前束和中束。"
+    },
+    "cable-overhead-straight-bar-extensions": {
+      "name": "站姿绳索直杆颈后臂屈伸",
+      "aliases": [
+        "站姿绳索直杆颈后臂屈伸",
+        "高位直杆颈后臂屈伸",
+        "绳索直杆过头臂屈伸",
+        "Straight Bar Overhead Extension",
+        "Cable Overhead Straight Bar Extensions"
+      ],
+      "description": "背对高位滑轮站立，上臂稳在头部两侧，从头后向前伸肘推直杆，集中锻炼肱三头肌。"
+    },
+    "cable-overhead-tricep-press": {
+      "name": "低位三头绳颈后臂屈伸",
+      "aliases": [
+        "低位三头绳颈后臂屈伸",
+        "低位绳索过头臂屈伸",
+        "站姿三头绳过头臂屈伸",
+        "Cable Overhead Tricep Press"
+      ],
+      "description": "用低位滑轮上的三头绳做颈后臂屈伸，躯干直立、上臂固定，集中练习肱三头肌发力。"
+    },
+    "cable-pallof-press": {
+      "name": "绳索帕洛夫推",
+      "aliases": [
+        "绳索帕洛夫推",
+        "站姿绳索抗旋转推",
+        "单手把绳索帕洛夫推",
+        "绳索Pallof推",
+        "Cable Pallof Press"
+      ],
+      "description": "站姿抗旋转练习：侧对绳索，在胸前高度握住把手向前推出，躯干不随之转动。"
+    },
+    "cable-pec-fly": {
+      "name": "站姿绳索夹胸（胸高）",
+      "aliases": [
+        "站姿绳索夹胸（胸高）",
+        "绳索夹胸",
+        "站姿绳索夹胸",
+        "绳索中位夹胸",
+        "龙门架夹胸",
+        "Cable Pec Fly"
+      ],
+      "description": "站姿绳索夹胸，从深度拉伸到用力挤压，全程保持张力孤立刺激胸部。"
+    },
+    "cable-pull-through": {
+      "name": "绳索胯下拉",
+      "aliases": [
+        "绳索胯下拉",
+        "龙门架胯下拉",
+        "绳索胯下硬拉",
+        "Cable Pull Through"
+      ],
+      "description": "低位绳索从双腿间穿过，由身后提供阻力，让臀部在不扛杠铃的情况下完成髋铰链动作。"
+    },
+    "cable-rope-hammer-curl": {
+      "name": "三头绳锤式弯举",
+      "aliases": [
+        "三头绳锤式弯举",
+        "绳索锤式弯举",
+        "龙门架锤式弯举",
+        "Rope Hammer Curl",
+        "Cable Rope Hammer Curl"
+      ],
+      "description": "站姿对握接在低位滑轮上的三头绳做弯举，同时训练肱二头肌、肱肌和前臂。"
+    },
+    "cable-rope-kneeling-face-pull": {
+      "name": "半跪姿三头绳面拉",
+      "aliases": [
+        "半跪姿三头绳面拉",
+        "跪姿绳索面拉",
+        "半跪姿绳索面拉",
+        "跪姿面拉",
+        "Kneeling Cable Face Pull",
+        "Cable Rope Kneeling Face Pull"
+      ],
+      "description": "半跪姿三头绳面拉，借助稳定的支撑面训练三角肌后束和中背部。"
+    },
+    "cable-rope-overhead-tricep-extension": {
+      "name": "高位三头绳颈后臂屈伸",
+      "aliases": [
+        "高位三头绳颈后臂屈伸",
+        "三头绳颈后臂屈伸",
+        "高位绳索过头臂屈伸",
+        "Cable Rope Overhead Tricep Extension"
+      ],
+      "description": "用高位滑轮和三头绳做颈后臂屈伸，每次伸肘前都让肱三头肌长头充分拉长。"
+    },
+    "cable-rope-pullover": {
+      "name": "站姿三头绳直臂下拉",
+      "aliases": [
+        "站姿三头绳直臂下拉",
+        "三头绳直臂下拉",
+        "绳索直臂下压",
+        "龙门架直臂下拉",
+        "Cable Rope Pullover"
+      ],
+      "description": "用高位绳索和三头绳做直臂下拉，通过肩关节伸展，让背阔肌在较大幅度内发力。"
+    },
+    "cable-rope-pushdown": {
+      "name": "三头绳下压",
+      "aliases": [
+        "三头绳下压",
+        "绳索三头下压",
+        "龙门架绳索下压",
+        "Cable Rope Pushdown"
+      ],
+      "description": "站姿使用三头绳向下压，伸直双肘时让双手自然分开，落到大腿两侧。"
+    },
+    "cable-rope-upright-row": {
+      "name": "三头绳直立划船",
+      "aliases": [
+        "三头绳直立划船",
+        "绳索直立划船（三头绳）",
+        "低位三头绳直立划船",
+        "三头绳直立提拉",
+        "Cable Rope Upright Row"
+      ],
+      "description": "站姿握住低位滑轮上的三头绳，向两侧抬肘至肩高，训练三角肌和斜方肌上束。"
+    },
+    "cable-row-bar-standing-row": {
+      "name": "站姿绳索对握划船",
+      "aliases": [
+        "站姿绳索对握划船",
+        "站姿绳索划船",
+        "站姿双把手绳索划船",
+        "龙门架站姿划船",
+        "Standing Cable Row",
+        "Cable Row Bar Standing Row"
+      ],
+      "description": "站姿绳索划船，用双把手对握手柄拉向躯干，双脚始终踩稳。"
+    },
+    "cable-seated-rope-face-pull": {
+      "name": "坐姿三头绳面拉",
+      "aliases": [
+        "坐姿三头绳面拉",
+        "坐姿绳索面拉",
+        "坐地绳索面拉",
+        "坐姿面拉",
+        "Seated Cable Face Pull",
+        "Cable Seated Rope Face Pull"
+      ],
+      "description": "坐在地上，将高位三头绳拉向面部，训练三角肌后束和上背部。"
+    },
+    "cable-seated-single-arm-row": {
+      "name": "坐姿单臂绳索划船",
+      "aliases": [
+        "坐姿单臂绳索划船",
+        "单臂坐姿划船",
+        "坐姿单手绳索划船",
+        "One-Arm Seated Cable Row",
+        "Unilateral Seated Cable Row",
+        "Seated Single-Arm Cable Row"
+      ],
+      "description": "在低位滑轮上用单手把逐侧完成的坐姿绳索划船，训练背阔肌和上背部。"
+    },
+    "cable-side-bend": {
+      "name": "绳索体侧屈",
+      "aliases": [
+        "绳索体侧屈",
+        "站姿绳索体侧屈",
+        "低位绳索体侧屈",
+        "绳索侧弯",
+        "Cable Side Bend"
+      ],
+      "description": "站姿绳索体侧屈，在持续张力下为腹斜肌提供负荷，让腰侧更有力、线条更清晰。"
+    },
+    "cable-single-arm-high-row-bench-supported": {
+      "name": "坐姿单臂绳索高位划船（胸部支撑）",
+      "aliases": [
+        "坐姿单臂绳索高位划船（胸部支撑）",
+        "胸部支撑单臂绳索高位划船",
+        "单臂绳索高位划船",
+        "凳上单臂高位划船",
+        "Chest-Supported Single-Arm High Cable Row",
+        "Single-Arm High Cable Row, Seated on a Bench (chest-supported)"
+      ],
+      "description": "胸部贴住斜角胸垫的坐姿单臂高位绳索划船，把把手向下拉向肋部，训练背阔肌。"
+    },
+    "cable-single-arm-neutral-grip-row": {
+      "name": "站姿单臂绳索中立握划船",
+      "aliases": [
+        "站姿单臂绳索中立握划船",
+        "单臂绳索中立握划船",
+        "单臂绳索划船",
+        "龙门架单臂中立握划船",
+        "单手把绳索划船",
+        "Cable Single Arm Neutral Grip Row"
+      ],
+      "description": "单手以中立握法拉动绳索，逐侧训练背阔肌和肱二头肌。"
+    },
+    "cable-single-arm-rear-delt-row": {
+      "name": "站姿单臂绳索后束划船",
+      "aliases": [
+        "站姿单臂绳索后束划船",
+        "单臂绳索后束划船",
+        "绳索后束划船",
+        "单臂绳索高肘划船",
+        "Single-Arm Cable Rear Delt Row",
+        "Cable Single Arm Rear Delt Row"
+      ],
+      "description": "站姿单臂绳索划船，在肩部高度正握把手向外向后拉，让三角肌后束受力。"
+    },
+    "cable-single-arm-rope-pushdown": {
+      "name": "单臂三头绳下压",
+      "aliases": [
+        "单臂三头绳下压",
+        "单臂绳索下压",
+        "单手绳索三头下压",
+        "Single-Arm Rope Pushdown",
+        "Cable Single Arm Rope Pushdown"
+      ],
+      "description": "一次用一只手下压三头绳，分别训练左右肱三头肌，便于比较两侧力量。"
+    },
+    "cable-single-arm-underhand-grip-row": {
+      "name": "单臂绳索反握划船",
+      "aliases": [
+        "单臂绳索反握划船",
+        "单臂反握绳索划船",
+        "龙门架单臂反手划船",
+        "单手把反握划船",
+        "Cable Single Arm Underhand Grip Row"
+      ],
+      "description": "单手反握绳索把手，肘部贴近体侧做划船，侧重背阔肌，同时增加肱二头肌的参与。"
+    },
+    "cable-single-leg-laying-leg-curl": {
+      "name": "俯卧单腿器械腿弯举",
+      "aliases": [
+        "俯卧单腿器械腿弯举",
+        "单腿俯卧腿弯举",
+        "单腿器械腿弯举",
+        "单腿勾腿",
+        "Single-Leg Lying Leg Curl",
+        "Machine Single Leg Lying Leg Curl"
+      ],
+      "description": "在俯卧腿弯举机上做单腿弯举，由软垫滚轴施加阻力，一次孤立训练一侧腘绳肌。"
+    },
+    "cable-standing-low-to-high-wood-chopper": {
+      "name": "绳索伐木式转体（低位斜上拉）",
+      "aliases": [
+        "绳索伐木式转体（低位斜上拉）",
+        "站姿绳索由低到高伐木式转体",
+        "绳索反向伐木",
+        "低位绳索伐木式转体",
+        "绳索由下向上劈砍",
+        "Low-to-High Cable Chop",
+        "Cable Standing Low To High Wood Chopper"
+      ],
+      "description": "站姿绳索由低到高斜向转体，通过腹斜肌和整个腹部练习旋转爆发力。"
+    },
+    "cable-standing-single-arm-chest-press": {
+      "name": "站姿单臂绳索推胸",
+      "aliases": [
+        "站姿单臂绳索推胸",
+        "单臂绳索推胸",
+        "单手龙门架推胸",
+        "Single-Arm Cable Chest Press",
+        "Cable Standing Single Arm Chest Press"
+      ],
+      "description": "站姿单臂推举训练胸部、三角肌前束和肱三头肌，也便于发现左右推举力量差异。"
+    },
+    "cable-supinating-row": {
+      "name": "单臂绳索翻掌划船",
+      "aliases": [
+        "单臂绳索翻掌划船",
+        "绳索翻掌划船",
+        "绳索旋后划船",
+        "正握转反握绳索划船",
+        "Cable Supinating Row"
+      ],
+      "description": "水平绳索划船，在动作末端把训练侧掌心翻向上方，一次拉动同时锻炼背阔肌和肱二头肌。"
+    },
+    "cable-tricep-kickback": {
+      "name": "俯身单臂绳索臂屈伸",
+      "aliases": [
+        "俯身单臂绳索臂屈伸",
+        "绳索俯身臂屈伸",
+        "龙门架单臂俯身臂屈伸",
+        "Cable Tricep Kickback"
+      ],
+      "description": "屈髋俯身，保持上臂贴近躯干，伸肘将绳索把手向髋部后方带动。"
+    },
+    "cable-upright-row": {
+      "name": "绳索直立划船",
+      "aliases": [
+        "绳索直立划船",
+        "龙门架直立划船",
+        "低位绳索直立划船",
+        "绳索直立提拉",
+        "Cable Upright Row"
+      ],
+      "description": "站姿正握低位滑轮上的短杆，向上向外抬肘，将短杆拉至上胸高度，训练肩部和斜方肌。"
+    },
+    "cable-wood-chopper": {
+      "name": "绳索伐木式转体（胸前横拉）",
+      "aliases": [
+        "绳索伐木式转体（胸前横拉）",
+        "绳索伐木式转体",
+        "站姿绳索伐木式转体",
+        "胸高绳索伐木",
+        "龙门架伐木",
+        "Cable Wood Chopper"
+      ],
+      "description": "胸部高度的绳索转体，从高位固定点把把手横拉过身体，训练腹斜肌发力。"
+    },
+    "cable-wrist-curl": {
+      "name": "绳索腕弯举",
+      "aliases": [
+        "绳索腕弯举",
+        "站姿绳索腕弯举",
+        "低位绳索腕弯举",
+        "绳索直杆腕弯举",
+        "Cable Wrist Curl"
+      ],
+      "description": "站姿绳索腕弯举，双臂垂于体侧，孤立练习屈腕并提升握力。"
+    },
+    "calf-raise-seated": {
+      "name": "坐姿挂片式提踵（顶端停顿）",
+      "aliases": [
+        "坐姿挂片式提踵（顶端停顿）",
+        "坐姿器械提踵",
+        "器械坐姿提踵",
+        "坐姿小腿机提踵",
+        "Seated Calf Raise Machine",
+        "Machine Seated Calf Raise"
+      ],
+      "description": "挂片式坐姿提踵，在屈膝状态下完成踝关节跖屈，侧重比目鱼肌。"
+    },
+    "captains-chair-knee-raise": {
+      "name": "举腿架提膝",
+      "aliases": [
+        "举腿架提膝",
+        "船长椅提膝",
+        "支撑架提膝",
+        "VKR",
+        "Captain's Chair Knee Raise"
+      ],
+      "description": "在举腿架上有支撑地做悬空提膝，双膝一起向前抬起，训练腹肌。"
+    },
+    "cat-camel": {
+      "name": "猫牛式",
+      "aliases": [
+        "猫牛式",
+        "猫牛伸展",
+        "四点跪姿脊柱屈伸",
+        "Cat-Cow",
+        "Cat-Camel"
+      ],
+      "description": "以双手双膝撑地，交替做脊柱伸展和屈曲，从背部微微下凹到向上拱起，再回到起始姿势。"
+    },
+    "chest-supported-dumbbell-row": {
+      "name": "胸部支撑哑铃划船",
+      "aliases": [
+        "胸部支撑哑铃划船",
+        "胸托哑铃划船",
+        "趴凳哑铃划船",
+        "Chest-Supported Dumbbell Row"
+      ],
+      "description": "胸部贴住上斜训练凳做哑铃划船，训练背部中段和背阔肌，同时减轻下背部的负担。"
+    },
+    "chest-supported-t-bar-row": {
+      "name": "胸部支撑T杠划船",
+      "aliases": [
+        "胸部支撑T杠划船",
+        "俯卧T杠划船",
+        "趴式T杠划船",
+        "胸部支撑T杠划船机",
+        "Chest-Supported T-Bar Row"
+      ],
+      "description": "趴在胸垫上完成的挂片式T杠划船，中背部和背阔肌发力，不需要自由屈髋。"
+    },
+    "chin-ups": {
+      "name": "反手引体向上",
+      "aliases": [
+        "反手引体向上",
+        "反握引体向上",
+        "反手引体",
+        "Chin-Up",
+        "Chin Ups"
+      ],
+      "description": "掌心朝向自己握住单杠，把身体向上拉，训练背阔肌、肱二头肌和握力。这个自重垂直拉动作也可用来评估上半身相对力量。"
+    },
+    "close-grip-barbell-curl": {
+      "name": "杠铃窄握弯举",
+      "aliases": [
+        "杠铃窄握弯举",
+        "窄握杠铃弯举",
+        "窄握弯举",
+        "窄握二头弯举",
+        "Close-Grip Barbell Curl"
+      ],
+      "description": "双手握距窄于肩宽的站姿杠铃弯举，重点偏向肱二头肌外侧。"
+    },
+    "close-grip-incline-push-up": {
+      "name": "上斜窄距俯卧撑",
+      "aliases": [
+        "上斜窄距俯卧撑",
+        "窄距上斜俯卧撑",
+        "上斜三头俯卧撑",
+        "Close-Grip Incline Push-Up",
+        "Incline Push-Up Close-Grip"
+      ],
+      "description": "双手撑在训练凳上、距离略窄于肩的上斜俯卧撑，锻炼胸部和肱三头肌。"
+    },
+    "controlled-forearm-pronation-supination": {
+      "name": "哑铃前臂旋前旋后",
+      "aliases": [
+        "哑铃前臂旋前旋后",
+        "前臂旋转训练",
+        "哑铃前臂旋转",
+        "旋前旋后练习",
+        "Forearm Pronation and Supination",
+        "Controlled Forearm Pronation and Supination"
+      ],
+      "description": "站姿单手持一只哑铃，手肘固定不动，前臂在掌心朝上和掌心朝下之间旋转。"
+    },
+    "copenhagen-plank": {
+      "name": "哥本哈根平板支撑",
+      "aliases": [
+        "哥本哈根平板支撑",
+        "哥本哈根侧平板支撑",
+        "哥本哈根内收肌平板支撑",
+        "凳上哥本哈根平板支撑",
+        "Copenhagen Plank"
+      ],
+      "description": "借助训练凳完成的侧平板支撑，躯干保持笔直稳定，同时给内收肌施加负荷。"
+    },
+    "cossack-squat": {
+      "name": "自重哥萨克深蹲",
+      "aliases": [
+        "自重哥萨克深蹲",
+        "哥萨克深蹲",
+        "侧向深蹲",
+        "哥萨克蹲",
+        "Cossack Squat"
+      ],
+      "description": "向一侧单腿深蹲，另一条腿伸直，在冠状面内完成动作。"
+    },
+    "cross-body-cable-tricep-extension": {
+      "name": "单臂交叉绳索臂屈伸",
+      "aliases": [
+        "单臂交叉绳索臂屈伸",
+        "交叉绳索三头下压",
+        "单臂对侧绳索下压",
+        "Cross-Body Cable Tricep Extension"
+      ],
+      "description": "借助高位滑轮阻力，从对侧肩部沿胸前斜向外下方伸肘，直到训练侧手臂伸直。"
+    },
+    "cross-body-hammer-curl": {
+      "name": "交叉哑铃锤式弯举",
+      "aliases": [
+        "交叉哑铃锤式弯举",
+        "交叉锤式弯举",
+        "斜向哑铃锤式弯举",
+        "Pinwheel Curl",
+        "Cross-Body Hammer Curl"
+      ],
+      "description": "以中立握持哑铃，屈肘让哑铃从体侧斜向对侧肩部，同时训练肱二头肌、肱肌和前臂。"
+    },
+    "crunches": {
+      "name": "卷腹",
+      "aliases": [
+        "卷腹",
+        "仰卧卷腹",
+        "地面卷腹",
+        "腹肌卷腹",
+        "Crunches"
+      ],
+      "description": "仰卧小幅度卷起躯干，肩胛骨离地，下背部始终贴地。"
+    },
+    "cuban-press": {
+      "name": "古巴推举",
+      "aliases": [
+        "古巴推举",
+        "哑铃古巴推举",
+        "古巴旋转推举",
+        "Cuban Press"
+      ],
+      "description": "三阶段哑铃练习，一次重复中依次完成直立划船、肩外旋和过头推举。"
+    },
+    "cycling-cooldown": {
+      "name": "骑行放松",
+      "aliases": [
+        "骑行放松",
+        "骑行整理活动",
+        "放松骑行",
+        "恢复骑",
+        "Cycling Cooldown"
+      ],
+      "description": "以骑行放松形式呈现的坐姿踩踏，双手扶车把，双腿连续踩踏。"
+    },
+    "cycling-intervals": {
+      "name": "骑行间歇训练",
+      "aliases": [
+        "骑行间歇训练",
+        "单车间歇训练",
+        "间歇骑行",
+        "Bike Intervals",
+        "Cycling Intervals"
+      ],
+      "description": "保持稳定前倾的坐姿骑行。高强度发力与轻松踩踏恢复交替进行。"
+    },
+    "cycling-sprint": {
+      "name": "骑行冲刺",
+      "aliases": [
+        "骑行冲刺",
+        "单车冲刺",
+        "冲刺骑行",
+        "Bike Sprint",
+        "Cycling Sprint"
+      ],
+      "description": "短时全力骑行，输出在几秒内达到峰值，每次踩踏都由股四头肌承担主要负荷。"
+    },
+    "cycling-warmup": {
+      "name": "骑行热身",
+      "aliases": [
+        "骑行热身",
+        "单车热身",
+        "热身骑行",
+        "轻松骑热身",
+        "Cycling Warmup"
+      ],
+      "description": "以骑行热身形式呈现的坐姿踩踏，双手扶车把，双腿连续踩踏。"
+    },
+    "dead-bug": {
+      "name": "死虫式",
+      "aliases": [
+        "死虫式",
+        "死虫",
+        "仰卧对侧手脚伸展",
+        "Dead Bug"
+      ],
+      "description": "仰卧抗伸展核心练习，一侧手臂和对侧腿下放，下背部始终贴住地面。"
+    },
+    "dead-bug-weighted": {
+      "name": "死虫式（负重）",
+      "aliases": [
+        "死虫式（负重）",
+        "负重死虫式",
+        "哑铃死虫式",
+        "哑铃死虫",
+        "Weighted Dead Bug",
+        "Dead Bug (Weighted)"
+      ],
+      "description": "负重版死虫式，双手持哑铃举在肩部上方，对侧手脚伸展，下背部保持贴地。"
+    },
+    "dead-hang": {
+      "name": "直臂悬垂",
+      "aliases": [
+        "直臂悬垂",
+        "单杠悬垂",
+        "被动悬垂",
+        "单杠直臂悬挂",
+        "Dead Hang"
+      ],
+      "description": "在头顶单杠上做等长悬垂，握力和前臂屈肌持续受力，同时让上半身得到减压。"
+    },
+    "decline-barbell-bench-press": {
+      "name": "下斜杠铃卧推",
+      "aliases": [
+        "下斜杠铃卧推",
+        "下斜卧推",
+        "杠铃下斜推胸",
+        "Decline Barbell Bench Press"
+      ],
+      "description": "头低脚高躺在下斜训练凳上，将杠铃从胸骨下端推至手臂伸直。"
+    },
+    "decline-crunch": {
+      "name": "下斜卷腹",
+      "aliases": [
+        "下斜卷腹",
+        "下斜凳卷腹",
+        "下斜板卷腹",
+        "Decline Crunch"
+      ],
+      "description": "在下斜凳上做部分幅度的躯干卷起，背部离开凳垫，让腹肌对抗重力发力。"
+    },
+    "decline-machine-chest-press": {
+      "name": "下斜器械推胸",
+      "aliases": [
+        "下斜器械推胸",
+        "器械下斜推胸",
+        "坐姿下斜推胸",
+        "下斜推胸机",
+        "Decline Machine Chest Press"
+      ],
+      "description": "坐姿器械推胸，把手沿向前上方的固定轨迹推出，无需下斜凳和保护者即可刺激下胸。"
+    },
+    "decline-push-up": {
+      "name": "下斜俯卧撑",
+      "aliases": [
+        "下斜俯卧撑",
+        "脚垫高俯卧撑",
+        "抬脚俯卧撑",
+        "Decline Push-Up",
+        "Feet-Elevated Push-Up",
+        "Decline Push Up"
+      ],
+      "description": "双脚垫高在跳箱上的俯卧撑，侧重上胸、三角肌前束和肱三头肌。"
+    },
+    "decline-sit-up": {
+      "name": "下斜仰卧起坐",
+      "aliases": [
+        "下斜仰卧起坐",
+        "下斜凳仰卧起坐",
+        "斜板仰卧起坐",
+        "腹肌板仰卧起坐",
+        "Decline Sit-Up"
+      ],
+      "description": "在下斜凳上做部分幅度的躯干卷起，抬起头部和肩膀，骨盆始终有凳面支撑。"
+    },
+    "deficit-barbell-romanian-deadlift": {
+      "name": "垫高杠铃罗马尼亚硬拉",
+      "aliases": [
+        "垫高杠铃罗马尼亚硬拉",
+        "杠铃垫高罗马尼亚硬拉",
+        "站台罗马尼亚硬拉",
+        "垫高RDL",
+        "Deficit Barbell RDL",
+        "Romanian Deadlift from Deficit"
+      ],
+      "description": "双脚分别踩在稳固的杠铃片上，屈髋将杠铃贴腿下放。垫高双脚可增加离地空间，下放深度以能控制的范围为准。"
+    },
+    "deficit-deadlift": {
+      "name": "垫高硬拉",
+      "aliases": [
+        "垫高硬拉",
+        "站台硬拉",
+        "脚下垫高硬拉",
+        "杠铃垫高硬拉",
+        "Deficit Deadlift"
+      ],
+      "description": "站在垫高平台上完成的传统硬拉，在动作底部增加了幅度。"
+    },
+    "deficit-dumbbell-romanian-deadlift": {
+      "name": "垫高哑铃罗马尼亚硬拉",
+      "aliases": [
+        "垫高哑铃罗马尼亚硬拉",
+        "哑铃垫高罗马尼亚硬拉",
+        "垫高哑铃RDL",
+        "站台哑铃罗马尼亚硬拉",
+        "Deficit Dumbbell RDL",
+        "Deficit Dumbbell Romanian Deadlift"
+      ],
+      "description": "站在低矮平台上完成的哑铃罗马尼亚硬拉，两只哑铃下放到大约脚的高度。"
+    },
+    "devil-press": {
+      "name": "恶魔推举",
+      "aliases": [
+        "恶魔推举",
+        "双哑铃恶魔推举",
+        "哑铃波比抓举",
+        "Devil Press"
+      ],
+      "description": "双哑铃波比跳接从地面到头顶的抓举，一次重复同时训练腿部、髋部、胸部、肩部和核心。"
+    },
+    "diamond-push-ups": {
+      "name": "窄距俯卧撑",
+      "aliases": [
+        "窄距俯卧撑",
+        "窄手俯卧撑",
+        "三头俯卧撑",
+        "Close-Grip Push-Up"
+      ],
+      "description": "双手靠近，肘部贴近身体做俯卧撑，重点训练肱三头肌。"
+    },
+    "dip-bar-knee-raise": {
+      "name": "双杠提膝",
+      "aliases": [
+        "双杠提膝",
+        "双杠支撑提膝",
+        "双杠架提膝",
+        "Dip-Bar Knee Raise"
+      ],
+      "description": "在双杠上直臂支撑做提膝，训练核心和髋屈肌控制，同时调动肩部和肱三头肌。"
+    },
+    "double-kettlebell-clean-and-press": {
+      "name": "壶铃翻铃推举（双壶铃）",
+      "aliases": [
+        "壶铃翻铃推举（双壶铃）",
+        "双壶铃翻铃推举",
+        "双壶铃上搏推举",
+        "双壶铃翻举推举",
+        "Double Kettlebell Clean and Press",
+        "Kettlebell Clean & Press (Double)"
+      ],
+      "description": "双手各持一只壶铃，从两腿之间的悬垂位翻至架铃位，再完整推举过头。"
+    },
+    "dumbbell-alternating-forward-lunge": {
+      "name": "交替哑铃前弓步蹲",
+      "aliases": [
+        "交替哑铃前弓步蹲",
+        "哑铃交替前弓步蹲",
+        "哑铃交替弓步蹲",
+        "哑铃交替箭步蹲",
+        "Dumbbell Alternating Forward Lunge"
+      ],
+      "description": "左右腿每次交替的负重前弓步蹲，逐侧训练股四头肌、臀部和平衡。"
+    },
+    "dumbbell-back-extension": {
+      "name": "45度哑铃山羊挺身",
+      "aliases": [
+        "45度哑铃山羊挺身",
+        "哑铃罗马椅挺身",
+        "哑铃负重背伸",
+        "Dumbbell Back Extension"
+      ],
+      "description": "在 45 度罗马椅上做负重背伸。双手各握一只哑铃，置于躯干前下方，为髋铰链增加阻力。"
+    },
+    "dumbbell-bench-press": {
+      "name": "哑铃卧推",
+      "aliases": [
+        "哑铃卧推",
+        "平板哑铃卧推",
+        "哑铃平板推胸",
+        "Dumbbell Bench Press"
+      ],
+      "description": "经典卧推的哑铃变式。双臂各自持重，胸部可在更大幅度内发力，肩部也有更自由的活动轨迹。"
+    },
+    "dumbbell-bulgarian-split-squat": {
+      "name": "哑铃保加利亚分腿蹲",
+      "aliases": [
+        "哑铃保加利亚分腿蹲",
+        "双哑铃保加利亚分腿蹲",
+        "哑铃后脚垫高分腿蹲",
+        "哑铃保加利亚单腿蹲",
+        "Dumbbell Bulgarian Split Squat"
+      ],
+      "description": "双手各持一只哑铃，后脚搭上跳箱，由前腿承担主要负荷，重点训练股四头肌和臀部。"
+    },
+    "dumbbell-chest-fly": {
+      "name": "哑铃飞鸟",
+      "aliases": [
+        "哑铃飞鸟",
+        "平板哑铃飞鸟",
+        "仰卧哑铃飞鸟",
+        "Dumbbell Chest Fly"
+      ],
+      "description": "双臂持哑铃沿宽弧线打开和合拢，让胸部在底端充分拉伸，并在顶端主动收紧。"
+    },
+    "dumbbell-close-grip-push-up": {
+      "name": "单哑铃窄距俯卧撑",
+      "aliases": [
+        "单哑铃窄距俯卧撑",
+        "哑铃窄距俯卧撑",
+        "撑哑铃窄距俯卧撑",
+        "Dumbbell Close-Grip Push-Up",
+        "Close-Grip Push-Up off a Dumbbell"
+      ],
+      "description": "窄距俯卧撑，双手并排撑在胸部下方一只竖立的哑铃上。"
+    },
+    "dumbbell-concentration-curl": {
+      "name": "哑铃集中弯举",
+      "aliases": [
+        "哑铃集中弯举",
+        "坐姿哑铃集中弯举",
+        "单臂哑铃集中弯举",
+        "Dumbbell Concentration Curl"
+      ],
+      "description": "坐姿单臂弯举，发力侧的肘部抵住大腿内侧，减少身体摆动，让肱二头肌集中发力。"
+    },
+    "dumbbell-cossack-squat": {
+      "name": "哑铃哥萨克深蹲",
+      "aliases": [
+        "哑铃哥萨克深蹲",
+        "负重哥萨克深蹲",
+        "双哑铃哥萨克深蹲",
+        "DB Cossack Squat",
+        "Dumbbell Cossack Squat"
+      ],
+      "description": "向一侧单腿深蹲，双手各持一只哑铃，手臂伸直垂于两腿之间。"
+    },
+    "dumbbell-cross-body-romanian-deadlift": {
+      "name": "哑铃交叉罗马尼亚硬拉",
+      "aliases": [
+        "哑铃交叉罗马尼亚硬拉",
+        "单臂哑铃交叉罗马尼亚硬拉",
+        "对侧下放哑铃硬拉",
+        "交叉哑铃RDL",
+        "Dumbbell Cross Body Romanian Deadlift"
+      ],
+      "description": "双脚全程着地，单手持哑铃做髋铰链，将哑铃沿对角线下放至对侧脚方向。"
+    },
+    "dumbbell-curl": {
+      "name": "哑铃弯举",
+      "aliases": [
+        "哑铃弯举",
+        "站姿哑铃弯举",
+        "站姿哑铃二头弯举",
+        "Dumbbell Curl"
+      ],
+      "description": "站姿双手持哑铃，保持上臂贴近体侧，屈肘将哑铃举向肩部。这是训练肱二头肌的常用基础动作。"
+    },
+    "dumbbell-deadlift": {
+      "name": "哑铃硬拉",
+      "aliases": [
+        "哑铃硬拉",
+        "双哑铃硬拉",
+        "站姿哑铃硬拉",
+        "哑铃罗马尼亚硬拉",
+        "Dumbbell Deadlift"
+      ],
+      "description": "双手各持一只哑铃，屈髋使哑铃沿双腿外侧下放，再伸髋拉起。"
+    },
+    "dumbbell-decline-bench-press": {
+      "name": "下斜哑铃卧推",
+      "aliases": [
+        "下斜哑铃卧推",
+        "哑铃下斜卧推",
+        "哑铃下斜推胸",
+        "Decline Dumbbell Press",
+        "Dumbbell Decline Bench Press"
+      ],
+      "description": "在下斜训练凳上用哑铃卧推，重点训练下胸，肱三头肌和三角肌前束也参与发力。"
+    },
+    "dumbbell-decline-chest-fly": {
+      "name": "下斜哑铃飞鸟",
+      "aliases": [
+        "下斜哑铃飞鸟",
+        "哑铃下斜飞鸟",
+        "下斜哑铃扩胸",
+        "Decline Dumbbell Fly",
+        "Dumbbell Decline Chest Fly"
+      ],
+      "description": "在下斜训练凳上完成哑铃飞鸟，重点训练下胸。打开时充分拉伸，合拢时主动收紧。"
+    },
+    "dumbbell-decline-crunch-behind-head": {
+      "name": "下斜哑铃卷腹（颈后持铃）",
+      "aliases": [
+        "下斜哑铃卷腹（颈后持铃）",
+        "下斜哑铃卷腹",
+        "下斜负重卷腹",
+        "下斜凳负重卷腹",
+        "负重下斜卷腹",
+        "Dumbbell Decline Crunch",
+        "Dumbbell Decline Crunch (Behind Head)"
+      ],
+      "description": "在下斜凳上完成的小幅腹部卷曲，双手将一只哑铃持于颈后，双腿保持固定。"
+    },
+    "dumbbell-decline-skullcrusher": {
+      "name": "下斜仰卧哑铃臂屈伸",
+      "aliases": [
+        "下斜仰卧哑铃臂屈伸",
+        "下斜哑铃臂屈伸",
+        "下斜哑铃三头臂屈伸",
+        "下斜哑铃碎颅者",
+        "下斜哑铃仰卧臂屈伸",
+        "Dumbbell Decline Skullcrusher"
+      ],
+      "description": "仰卧在下斜训练凳上，上臂略向头侧倾斜，屈肘将哑铃降到头部两侧，再伸肘还原。"
+    },
+    "dumbbell-farmer-carry": {
+      "name": "哑铃农夫行走",
+      "aliases": [
+        "哑铃农夫行走",
+        "哑铃农夫走",
+        "双哑铃负重行走",
+        "Dumbbell Farmer's Walk",
+        "Dumbbell Farmer Carry"
+      ],
+      "description": "双手各持一只哑铃负重行走，训练握力、斜方肌上束和负重时保持躯干直立的能力。"
+    },
+    "dumbbell-feet-elevated-glute-bridge": {
+      "name": "脚垫高哑铃臀桥",
+      "aliases": [
+        "脚垫高哑铃臀桥",
+        "哑铃垫高臀桥",
+        "垫脚跟哑铃臀桥",
+        "Dumbbell Feet-Elevated Glute Bridge",
+        "Dumbbell Feet Elevated Glute Bridge"
+      ],
+      "description": "脚跟搭在垫高的平台上，双手扶住横放在髋部的哑铃，仰卧做臀桥。"
+    },
+    "dumbbell-figure-four-heels-elevated-hip-thrust": {
+      "name": "垫脚跟哑铃4字臀推",
+      "aliases": [
+        "垫脚跟哑铃4字臀推",
+        "哑铃4字臀推",
+        "垫脚跟单腿哑铃臀推",
+        "4字单腿臀推",
+        "Dumbbell Figure-Four Hip Thrust",
+        "Dumbbell Figure Four Heels Elevated Hip Thrust"
+      ],
+      "description": "用一条腿支撑做哑铃臀推，另一腿搭成 4 字，在较大的伸髋幅度内着重训练支撑侧臀部。"
+    },
+    "dumbbell-front-raise": {
+      "name": "哑铃前平举",
+      "aliases": [
+        "哑铃前平举",
+        "站姿哑铃前平举",
+        "哑铃前举",
+        "双臂哑铃前平举",
+        "Dumbbell Front Raise"
+      ],
+      "description": "站姿哑铃上举至约头部高度，以干净、受控的弧线孤立训练三角肌前束。"
+    },
+    "dumbbell-front-squat": {
+      "name": "哑铃前蹲",
+      "aliases": [
+        "哑铃前蹲",
+        "双哑铃前蹲",
+        "肩扛哑铃深蹲",
+        "哑铃颈前深蹲",
+        "DB Front Squat",
+        "Dumbbell Front Squat"
+      ],
+      "description": "双手各持一只哑铃置于肩上的深蹲，前置负荷让躯干保持直立。"
+    },
+    "dumbbell-front-squat-tempo": {
+      "name": "哑铃前蹲（节奏）",
+      "aliases": [
+        "哑铃前蹲（节奏）",
+        "节奏哑铃前蹲",
+        "慢离心哑铃前蹲",
+        "哑铃颈前深蹲",
+        "Tempo Dumbbell Front Squat",
+        "Dumbbell Front Squat (Tempo)"
+      ],
+      "description": "按规定的慢节奏完成的哑铃前蹲，刻意延长下放阶段。"
+    },
+    "dumbbell-goblet-alternating-curtsy-lunge": {
+      "name": "交替哑铃高脚杯交叉弓步蹲",
+      "aliases": [
+        "交替哑铃高脚杯交叉弓步蹲",
+        "哑铃高脚杯交叉弓步蹲",
+        "哑铃交替交叉弓步蹲",
+        "哑铃屈膝礼弓步蹲",
+        "Dumbbell Goblet Alternating Curtsy Lunge"
+      ],
+      "description": "以高脚杯姿势持哑铃的负重交叉弓步蹲，每次换边，从斜向交叉的角度训练臀部。"
+    },
+    "dumbbell-goblet-bulgarian-split-squat": {
+      "name": "哑铃高脚杯保加利亚分腿蹲",
+      "aliases": [
+        "哑铃高脚杯保加利亚分腿蹲",
+        "高脚杯保加利亚分腿蹲",
+        "胸前抱哑铃后脚垫高分腿蹲",
+        "Dumbbell Goblet Bulgarian Split Squat"
+      ],
+      "description": "胸前抱一只哑铃，后脚搭在训练凳上。这个分腿蹲变式重点锻炼前腿的股四头肌和臀部，同时训练平衡。"
+    },
+    "dumbbell-goblet-forward-lunge": {
+      "name": "哑铃高脚杯前弓步蹲",
+      "aliases": [
+        "哑铃高脚杯前弓步蹲",
+        "高脚杯前弓步蹲",
+        "抱哑铃前弓步蹲",
+        "抱哑铃箭步蹲",
+        "Dumbbell Goblet Forward Lunge"
+      ],
+      "description": "胸前抱一只哑铃向前迈步下蹲，一个动作同时训练股四头肌、臀部和迈步技术。"
+    },
+    "dumbbell-goblet-reverse-lunge": {
+      "name": "哑铃高脚杯后撤弓步蹲",
+      "aliases": [
+        "哑铃高脚杯后撤弓步蹲",
+        "高脚杯后撤弓步蹲",
+        "抱哑铃后撤箭步蹲",
+        "Dumbbell Goblet Reverse Lunge"
+      ],
+      "description": "双手将一只哑铃抱在胸前，向后迈步下蹲。相比前弓步蹲，这一变式可减轻前膝负担，让臀部承担更多发力。"
+    },
+    "dumbbell-goblet-split-squat": {
+      "name": "哑铃高脚杯分腿蹲",
+      "aliases": [
+        "哑铃高脚杯分腿蹲",
+        "高脚杯分腿蹲",
+        "抱哑铃原地弓步蹲",
+        "哑铃高脚杯静态箭步蹲",
+        "Dumbbell Goblet Split Squat"
+      ],
+      "description": "双脚前后站定，胸前抱一只哑铃原地蹲起，训练前腿的股四头肌和臀部，适合入门单腿力量练习。"
+    },
+    "dumbbell-goblet-squat": {
+      "name": "哑铃高脚杯深蹲",
+      "aliases": [
+        "哑铃高脚杯深蹲",
+        "抱胸哑铃深蹲",
+        "杯式哑铃深蹲",
+        "Dumbbell Goblet Squat"
+      ],
+      "description": "在胸前竖抱一只哑铃做深蹲，以前方负重帮助保持躯干直立，便于学习深蹲动作。"
+    },
+    "dumbbell-good-morning": {
+      "name": "哑铃早安式体前屈",
+      "aliases": [
+        "哑铃早安式体前屈",
+        "哑铃早安式",
+        "哑铃早安体前屈",
+        "肩上负重哑铃体前屈",
+        "Dumbbell Good Morning"
+      ],
+      "description": "将一只哑铃架在一侧肩上，微屈膝，臀部向后推，再伸髋站直，主要训练腘绳肌和臀肌。"
+    },
+    "dumbbell-halo": {
+      "name": "哑铃绕头",
+      "aliases": [
+        "哑铃绕头",
+        "哑铃头部绕环",
+        "哑铃绕头环绕",
+        "Dumbbell Halo"
+      ],
+      "description": "站姿双手持一只哑铃绕头画圈，在躯干收紧的状态下训练肩部灵活性。"
+    },
+    "dumbbell-hammer-curl": {
+      "name": "哑铃锤式弯举",
+      "aliases": [
+        "哑铃锤式弯举",
+        "锤式弯举",
+        "站姿哑铃锤式弯举",
+        "Dumbbell Hammer Curl"
+      ],
+      "description": "双手用对握方式举起哑铃，训练肱肌和前臂，帮助增加上臂厚度。"
+    },
+    "dumbbell-hammer-preacher-curl": {
+      "name": "哑铃锤式牧师凳弯举",
+      "aliases": [
+        "哑铃锤式牧师凳弯举",
+        "牧师凳锤式弯举",
+        "对握哑铃牧师凳弯举",
+        "Dumbbell Hammer Preacher Curl"
+      ],
+      "description": "上臂贴在牧师凳斜垫上，双手对握哑铃做锤式弯举，让肱肌和肱桡肌共同参与屈肘。"
+    },
+    "dumbbell-heels-elevated-hip-thrust": {
+      "name": "脚垫高哑铃臀推",
+      "aliases": [
+        "脚垫高哑铃臀推",
+        "哑铃垫高臀推",
+        "双脚垫高哑铃臀推",
+        "Dumbbell Feet-Elevated Hip Thrust"
+      ],
+      "description": "双脚垫高，髋部承托哑铃做臀推，使臀部在更大的伸髋幅度内发力。"
+    },
+    "dumbbell-incline-bench-press": {
+      "name": "上斜哑铃卧推",
+      "aliases": [
+        "上斜哑铃卧推",
+        "哑铃上斜卧推",
+        "上斜哑铃推胸",
+        "Incline Dumbbell Press",
+        "Dumbbell Incline Bench Press"
+      ],
+      "description": "在上斜训练凳上完成哑铃卧推，是训练上胸的基础动作。三角肌前束和肱三头肌也参与发力。"
+    },
+    "dumbbell-incline-chest-fly": {
+      "name": "上斜哑铃飞鸟",
+      "aliases": [
+        "上斜哑铃飞鸟",
+        "哑铃上斜飞鸟",
+        "上斜哑铃扩胸",
+        "Incline Dumbbell Fly",
+        "Dumbbell Incline Chest Fly"
+      ],
+      "description": "在上斜训练凳上做哑铃飞鸟，重点训练上胸。底端充分拉伸，顶端有控制地收紧。"
+    },
+    "dumbbell-incline-curl": {
+      "name": "上斜哑铃弯举",
+      "aliases": [
+        "上斜哑铃弯举",
+        "上斜弯举",
+        "上斜哑铃二头弯举",
+        "Incline Dumbbell Curl",
+        "Dumbbell Incline Curl"
+      ],
+      "description": "坐靠上斜训练凳做弯举。手臂垂在躯干后方，每次起举前肱二头肌长头都有明显的拉伸。"
+    },
+    "dumbbell-incline-front-raise": {
+      "name": "上斜哑铃前平举",
+      "aliases": [
+        "上斜哑铃前平举",
+        "上斜坐姿哑铃前平举",
+        "靠背上斜前平举",
+        "斜板哑铃前平举",
+        "Incline Dumbbell Front Raise",
+        "Dumbbell Incline Front Raise"
+      ],
+      "description": "背靠上斜训练凳坐姿完成的前平举，比站姿版本的动作幅度更完整，孤立训练三角肌前束。"
+    },
+    "dumbbell-incline-hammer-curl": {
+      "name": "上斜哑铃锤式弯举",
+      "aliases": [
+        "上斜哑铃锤式弯举",
+        "上斜锤式弯举",
+        "上斜哑铃对握弯举",
+        "Incline Dumbbell Hammer Curl",
+        "Dumbbell Incline Hammer Curl"
+      ],
+      "description": "坐在上斜训练凳上，以对握方式做哑铃弯举。在动作底端保持肘部微屈。"
+    },
+    "dumbbell-incline-row": {
+      "name": "上斜哑铃划船",
+      "aliases": [
+        "上斜哑铃划船",
+        "上斜俯卧哑铃划船",
+        "上斜凳胸托划船",
+        "Dumbbell Incline Row"
+      ],
+      "description": "胸部贴住上斜训练凳，哑铃由双臂自然下垂的位置拉起，躯干全程贴稳凳垫。"
+    },
+    "dumbbell-lateral-lunge": {
+      "name": "哑铃侧弓步蹲",
+      "aliases": [
+        "哑铃侧弓步蹲",
+        "哑铃侧弓步",
+        "负重侧弓步蹲",
+        "哑铃侧箭步蹲",
+        "Dumbbell Lateral Lunge"
+      ],
+      "description": "双手各持一只哑铃向侧面做弓步，一侧髋部承重，另一条腿保持伸直。"
+    },
+    "dumbbell-lateral-raise": {
+      "name": "哑铃侧平举",
+      "aliases": [
+        "哑铃侧平举",
+        "站姿哑铃侧平举",
+        "哑铃侧举",
+        "侧平举",
+        "Dumbbell Lateral Raise"
+      ],
+      "description": "站姿哑铃向两侧举起，是练三角肌中束和肩宽的基础孤立动作。"
+    },
+    "dumbbell-laying-reverse-fly": {
+      "name": "胸部支撑哑铃后束划船",
+      "aliases": [
+        "胸部支撑哑铃后束划船",
+        "上斜哑铃后束划船",
+        "俯卧哑铃后束划船",
+        "胸托哑铃宽肘划船",
+        "Chest-Supported Dumbbell Rear-Delt Row"
+      ],
+      "description": "胸部贴住上斜训练凳，向两侧抬肘划船，主要训练三角肌后束和上背部。"
+    },
+    "dumbbell-leg-curl": {
+      "name": "凳上俯卧哑铃腿弯举",
+      "aliases": [
+        "凳上俯卧哑铃腿弯举",
+        "俯卧哑铃腿弯举",
+        "哑铃腿弯举",
+        "哑铃勾腿",
+        "俯卧哑铃勾腿",
+        "Dumbbell Leg Curl"
+      ],
+      "description": "俯卧平凳，双脚伸出凳边，夹稳一只哑铃，屈膝把脚跟拉向臀部。"
+    },
+    "dumbbell-lying-single-arm-rear-lateral-raise": {
+      "name": "俯卧单臂哑铃反向飞鸟",
+      "aliases": [
+        "俯卧单臂哑铃反向飞鸟",
+        "胸部支撑单臂反向飞鸟",
+        "单臂后束侧平举",
+        "俯卧单臂后束飞鸟",
+        "Dumbbell Lying One-Arm Rear Lateral Raise"
+      ],
+      "description": "胸部有支撑的单臂上举，把下垂的哑铃向侧面举起，孤立训练三角肌后束。"
+    },
+    "dumbbell-neutral-grip-bent-over-row": {
+      "name": "俯身双哑铃对握划船（拉向腰侧）",
+      "aliases": [
+        "俯身双哑铃对握划船（拉向腰侧）",
+        "俯身双侧哑铃对握划船",
+        "俯身哑铃对握划船",
+        "双哑铃掌心朝内划船",
+        "Bent Over Two-Dumbbell Row Palms In"
+      ],
+      "description": "站姿屈髋，双手各持一只哑铃、掌心相对完成划船，训练上背部和背阔肌。"
+    },
+    "dumbbell-neutral-high-incline-bench-press": {
+      "name": "大角度上斜哑铃对握卧推",
+      "aliases": [
+        "大角度上斜哑铃对握卧推",
+        "大角度上斜对握哑铃卧推",
+        "上斜哑铃掌心朝内卧推",
+        "Neutral-Grip High Incline Press",
+        "Dumbbell Neutral High Incline Bench Press"
+      ],
+      "description": "掌心相对做大角度上斜哑铃卧推，沿较自然的轨迹训练上胸、三角肌前束和肱三头肌。"
+    },
+    "dumbbell-overhead-squat": {
+      "name": "哑铃过头深蹲",
+      "aliases": [
+        "哑铃过头深蹲",
+        "双哑铃过头深蹲",
+        "哑铃举过头深蹲",
+        "DB OHS",
+        "Dumbbell Overhead Squat"
+      ],
+      "description": "双手持哑铃在头顶锁定，完成全程深蹲，全程考验肩部稳定性。"
+    },
+    "dumbbell-preacher-curl": {
+      "name": "哑铃牧师凳弯举",
+      "aliases": [
+        "哑铃牧师凳弯举",
+        "双哑铃牧师凳弯举",
+        "哑铃斜托弯举",
+        "Dumbbell Preacher Curl"
+      ],
+      "description": "双上臂贴住牧师凳斜垫，双手各持一只哑铃同步弯举，集中训练肱二头肌。"
+    },
+    "dumbbell-pullover": {
+      "name": "仰卧哑铃直臂上拉",
+      "aliases": [
+        "仰卧哑铃直臂上拉",
+        "哑铃直臂上拉",
+        "哑铃过头上拉",
+        "Dumbbell Pullover"
+      ],
+      "description": "仰卧在平板训练凳上，双手托住一只哑铃做肩伸展，在过头位拉伸背阔肌和胸部。"
+    },
+    "dumbbell-push-press": {
+      "name": "哑铃借力推举",
+      "aliases": [
+        "哑铃借力推举",
+        "哑铃借力肩推",
+        "屈膝借力哑铃推举",
+        "DB Push Press",
+        "Dumbbell Push Press"
+      ],
+      "description": "微屈膝后快速蹬地，借腿部力量将哑铃推过头顶，让肩部完成比严格推举更重的负荷。"
+    },
+    "dumbbell-rear-delt-fly": {
+      "name": "俯身哑铃反向飞鸟",
+      "aliases": [
+        "俯身哑铃反向飞鸟",
+        "哑铃反向飞鸟",
+        "俯身哑铃飞鸟",
+        "哑铃后束飞鸟",
+        "Dumbbell Rear Delt Fly"
+      ],
+      "description": "用哑铃完成的俯身反向飞鸟，是肩部训练计划中经典的三角肌后束和上背部孤立动作。"
+    },
+    "dumbbell-reverse-lunge": {
+      "name": "哑铃后撤弓步蹲",
+      "aliases": [
+        "哑铃后撤弓步蹲",
+        "哑铃后撤箭步蹲",
+        "哑铃反向弓步",
+        "DB Reverse Lunge",
+        "Dumbbell Rear Lunge"
+      ],
+      "description": "双手各持一只哑铃向后撤步做弓步蹲，前腿承担负荷，后脚负责引导平衡。"
+    },
+    "dumbbell-row-bilateral": {
+      "name": "俯身双哑铃划船（拉向下肋）",
+      "aliases": [
+        "俯身双哑铃划船（拉向下肋）",
+        "俯身双侧哑铃划船",
+        "俯身双哑铃划船",
+        "双臂哑铃划船",
+        "Dumbbell Bent-Over Row",
+        "Dumbbell Row Bilateral"
+      ],
+      "description": "俯身后同时将两只哑铃拉向肋部，重点锻炼背阔肌、中背部和肱二头肌，是练厚背部的常用动作。"
+    },
+    "dumbbell-row-unilateral": {
+      "name": "俯身单臂哑铃划船（单膝撑凳）",
+      "aliases": [
+        "俯身单臂哑铃划船（单膝撑凳）",
+        "俯身单臂哑铃划船",
+        "单臂哑铃划船",
+        "跪凳哑铃划船",
+        "One-Arm Dumbbell Row",
+        "Dumbbell Row Unilateral"
+      ],
+      "description": "用一侧手和膝盖撑住训练凳，另一只手持哑铃划船，练习背阔肌、中背部和肱二头肌。"
+    },
+    "dumbbell-russian-twist": {
+      "name": "哑铃俄罗斯转体",
+      "aliases": [
+        "哑铃俄罗斯转体",
+        "负重俄罗斯转体",
+        "坐姿哑铃转体",
+        "哑铃腹斜肌转体",
+        "Dumbbell Russian Twist"
+      ],
+      "description": "手持哑铃的坐姿旋转核心动作，在负重下受控转体，锻炼腹斜肌和腹肌。"
+    },
+    "dumbbell-seated-full-lateral-raise": {
+      "name": "坐姿哑铃全程侧平举",
+      "aliases": [
+        "坐姿哑铃全程侧平举",
+        "坐姿哑铃过头侧平举",
+        "无靠背坐姿侧平举",
+        "坐姿侧平举",
+        "Dumbbell Seated Full Lateral Raise"
+      ],
+      "description": "在无靠背训练凳上坐姿侧平举，肘部微屈，把两只哑铃向两侧举起直到头顶。"
+    },
+    "dumbbell-seated-lateral-raises": {
+      "name": "坐姿哑铃侧平举",
+      "aliases": [
+        "坐姿哑铃侧平举",
+        "靠背坐姿哑铃侧平举",
+        "双哑铃坐姿侧平举",
+        "Seated Dumbbell Lateral Raise",
+        "Dumbbell Seated Lateral Raises"
+      ],
+      "description": "坐靠训练凳背，将双手哑铃向两侧抬至肩高，集中训练三角肌中束。"
+    },
+    "dumbbell-seated-overhead-press": {
+      "name": "坐姿哑铃过头推举",
+      "aliases": [
+        "坐姿哑铃过头推举",
+        "坐姿哑铃肩推",
+        "靠背哑铃推举",
+        "Seated Dumbbell Overhead Press",
+        "Dumbbell Seated Overhead Press"
+      ],
+      "description": "坐靠训练凳，将两只哑铃向上推过头顶，主要训练三角肌前束和中束，由肱三头肌协助。"
+    },
+    "dumbbell-seated-overhead-tricep-extension": {
+      "name": "坐姿哑铃颈后臂屈伸",
+      "aliases": [
+        "坐姿哑铃颈后臂屈伸",
+        "坐姿哑铃过头臂屈伸",
+        "双手单哑铃颈后臂屈伸",
+        "Seated Dumbbell Overhead Triceps Extension",
+        "Dumbbell Seated Overhead Tricep Extension"
+      ],
+      "description": "坐姿双手握一只哑铃做颈后臂屈伸，让肱三头肌长头充分拉长，是常用的手臂孤立动作。"
+    },
+    "dumbbell-seated-rear-delt-fly": {
+      "name": "坐姿哑铃反向飞鸟",
+      "aliases": [
+        "坐姿哑铃反向飞鸟",
+        "坐姿俯身哑铃飞鸟",
+        "坐姿后束飞鸟",
+        "坐姿哑铃后束飞鸟",
+        "Seated Rear Delt Fly",
+        "Dumbbell Seated Rear Delt Fly"
+      ],
+      "description": "坐姿俯身完成的飞鸟动作，训练肩部后侧和上背部细节，补上训练中最容易被忽视的部位。"
+    },
+    "dumbbell-seated-shrug": {
+      "name": "坐姿哑铃耸肩",
+      "aliases": [
+        "坐姿哑铃耸肩",
+        "坐姿双哑铃耸肩",
+        "哑铃坐姿耸肩",
+        "Seated Dumbbell Shrug",
+        "Dumbbell Seated Shrug"
+      ],
+      "description": "坐在训练凳上持哑铃耸肩，减少腿部借力，集中锻炼斜方肌上束。"
+    },
+    "dumbbell-shrug": {
+      "name": "哑铃耸肩",
+      "aliases": [
+        "哑铃耸肩",
+        "站姿哑铃耸肩",
+        "双哑铃耸肩",
+        "Dumbbell Shrug"
+      ],
+      "description": "站姿双手各持一只哑铃做耸肩，只需一对哑铃就能练到斜方肌上束，是拉日常用动作。"
+    },
+    "dumbbell-side-bend": {
+      "name": "哑铃体侧屈",
+      "aliases": [
+        "哑铃体侧屈",
+        "站姿哑铃体侧屈",
+        "双哑铃体侧屈",
+        "哑铃侧弯",
+        "Dumbbell Side Bend"
+      ],
+      "description": "双手各持一只哑铃的站姿体侧屈，借重力锻炼腹斜肌，是简单而专注的体侧躯干练习。"
+    },
+    "dumbbell-side-plank": {
+      "name": "哑铃侧平板支撑",
+      "aliases": [
+        "哑铃侧平板支撑",
+        "负重侧平板支撑",
+        "直臂哑铃侧平板支撑",
+        "哑铃侧桥",
+        "Dumbbell Side Plank"
+      ],
+      "description": "上方手持一只哑铃的直臂侧平板支撑，训练腹斜肌在负重下抵抗侧屈。"
+    },
+    "dumbbell-single-arm-chest-press": {
+      "name": "单臂哑铃中立握卧推（空手置于体侧）",
+      "aliases": [
+        "单臂哑铃中立握卧推（空手置于体侧）",
+        "单臂哑铃卧推",
+        "单臂哑铃推胸",
+        "单侧哑铃卧推",
+        "单手哑铃卧推",
+        "Single-Arm Dumbbell Chest Press",
+        "Dumbbell Single Arm Chest Press"
+      ],
+      "description": "仰卧平凳，单手中立握哑铃，空手贴在体侧。推起和下放时保持躯干平稳，避免身体转向持铃侧。"
+    },
+    "dumbbell-single-arm-clean-and-press": {
+      "name": "单臂哑铃翻铃推举",
+      "aliases": [
+        "单臂哑铃翻铃推举",
+        "哑铃单臂翻铃推举",
+        "哑铃翻铃推举",
+        "单臂哑铃翻举推举",
+        "Dumbbell Single Arm Clean And Press"
+      ],
+      "description": "两段式爆发动作：先把哑铃从两腿之间翻到肩部，再推举过头。兼顾体能和全身力量。"
+    },
+    "dumbbell-single-arm-incline-bench-preacher-curl": {
+      "name": "站姿单臂哑铃牧师凳弯举（上斜训练凳靠背）",
+      "aliases": [
+        "站姿单臂哑铃牧师凳弯举（上斜训练凳靠背）",
+        "上斜凳单臂哑铃弯举",
+        "靠背支撑单臂牧师凳弯举",
+        "Standing One-Arm Preacher Curl",
+        "Single-Arm Dumbbell Preacher Curl on an Incline Bench Backrest"
+      ],
+      "description": "站姿单臂弯举，发力侧上臂搭在上斜训练凳的靠背上，集中训练肱二头肌。"
+    },
+    "dumbbell-single-arm-neutral-overhead-press": {
+      "name": "站姿单臂哑铃中立握过头推举",
+      "aliases": [
+        "站姿单臂哑铃中立握过头推举",
+        "单臂哑铃掌心朝内推举",
+        "单臂哑铃锤式肩推",
+        "Single-Arm Neutral-Grip Dumbbell Press",
+        "Dumbbell Single Arm Neutral Overhead Press"
+      ],
+      "description": "站姿用单臂向上推举哑铃，掌心朝内。两侧肩部分开训练，核心同时抵抗侧屈。"
+    },
+    "dumbbell-single-arm-row": {
+      "name": "单臂哑铃划船（双脚着地）",
+      "aliases": [
+        "单臂哑铃划船（双脚着地）",
+        "单臂哑铃划船",
+        "扶凳单臂哑铃划船",
+        "单手哑铃划船",
+        "One-Arm Dumbbell Row",
+        "Dumbbell Single Arm Row"
+      ],
+      "description": "经典的扶凳划船，逐侧训练背阔肌和肱二头肌，是各类健身房拉日的必备动作。"
+    },
+    "dumbbell-single-arm-upright-row": {
+      "name": "单臂哑铃直立划船",
+      "aliases": [
+        "单臂哑铃直立划船",
+        "单手哑铃直立划船",
+        "站姿单臂哑铃直立提拉",
+        "单侧哑铃直立划船",
+        "One-Arm Dumbbell Upright Row",
+        "Dumbbell Single Arm Upright Row"
+      ],
+      "description": "站姿单手持哑铃，由肘部带动垂直上拉，训练三角肌中束和斜方肌上束。"
+    },
+    "dumbbell-single-leg-calf-raise": {
+      "name": "单腿哑铃提踵（扶架垫高）",
+      "aliases": [
+        "单腿哑铃提踵（扶架垫高）",
+        "单腿哑铃提踵",
+        "哑铃单腿提踵",
+        "单脚哑铃提踵",
+        "Single-Leg Dumbbell Calf Raise",
+        "Dumbbell Single Leg Calf Raise"
+      ],
+      "description": "手持哑铃的单腿提踵。无需器械，这是给每侧小腿加大负荷最简单的方法。"
+    },
+    "dumbbell-single-leg-hip-thrust": {
+      "name": "单腿哑铃臀推",
+      "aliases": [
+        "单腿哑铃臀推",
+        "哑铃单腿臀推",
+        "哑铃单脚臀推",
+        "Single-Leg Dumbbell Hip Thrust",
+        "Dumbbell Single Leg Hip Thrust"
+      ],
+      "description": "上背部靠在训练凳上，将哑铃稳在髋部折痕处，用一条腿蹬地完成臀推。"
+    },
+    "dumbbell-situp": {
+      "name": "哑铃仰卧起坐",
+      "aliases": [
+        "哑铃仰卧起坐",
+        "负重仰卧起坐",
+        "举哑铃仰卧起坐",
+        "Dumbbell Sit-Up",
+        "Dumbbell Situp"
+      ],
+      "description": "直腿仰卧起坐，双臂伸直将一只哑铃举在身体上方，是为自重腹肌训练增加阻力的简单方法。"
+    },
+    "dumbbell-skullcrusher": {
+      "name": "仰卧哑铃臂屈伸",
+      "aliases": [
+        "仰卧哑铃臂屈伸",
+        "平板哑铃仰卧臂屈伸",
+        "哑铃仰卧三头臂屈伸",
+        "哑铃碎颅者",
+        "Dumbbell Skullcrusher"
+      ],
+      "description": "仰卧在训练凳上，用两只哑铃做臂屈伸。这是训练上臂后侧的经典增肌动作。"
+    },
+    "dumbbell-spinal-jefferson-curl": {
+      "name": "哑铃杰斐逊卷曲",
+      "aliases": [
+        "哑铃杰斐逊卷曲",
+        "双哑铃杰斐逊卷曲",
+        "哑铃站姿脊柱卷曲",
+        "Dumbbell Jefferson Curl",
+        "Dumbbell Spinal Jefferson Curl"
+      ],
+      "description": "站姿双手各持一只哑铃，缓慢逐段屈曲脊柱，练习腘绳肌和下背部的灵活性。"
+    },
+    "dumbbell-squat": {
+      "name": "哑铃深蹲",
+      "aliases": [
+        "哑铃深蹲",
+        "双哑铃深蹲",
+        "体侧持哑铃深蹲",
+        "DB Squat",
+        "Dumbbell Squat"
+      ],
+      "description": "双手各持一只哑铃垂于体侧的双腿深蹲，无需把杠铃扛在背上即可刺激股四头肌。"
+    },
+    "dumbbell-standing-single-arm-curl": {
+      "name": "站姿单臂哑铃弯举",
+      "aliases": [
+        "站姿单臂哑铃弯举",
+        "单臂哑铃弯举",
+        "单手哑铃弯举",
+        "单臂哑铃二头弯举",
+        "One-Arm Dumbbell Curl",
+        "Dumbbell Standing Single Arm Curl"
+      ],
+      "description": "站姿单手持哑铃弯举，是手臂计划中最简单的单侧肱二头肌训练动作。"
+    },
+    "dumbbell-standing-single-arm-hammer-curl": {
+      "name": "站姿单臂哑铃锤式弯举",
+      "aliases": [
+        "站姿单臂哑铃锤式弯举",
+        "单臂哑铃锤式弯举",
+        "单手锤式弯举",
+        "Standing Single-Arm Dumbbell Hammer Curl",
+        "Dumbbell Standing Single Arm Hammer Curl"
+      ],
+      "description": "单臂持哑铃，以掌心朝内的中立握做弯举，侧重训练肱二头肌和肱肌，帮助增加上臂厚度。"
+    },
+    "dumbbell-step-up-high": {
+      "name": "哑铃登阶（高箱）",
+      "aliases": [
+        "哑铃登阶（高箱）",
+        "哑铃高箱登阶",
+        "高箱哑铃登阶",
+        "及膝高箱哑铃登阶",
+        "Dumbbell High Step-Up",
+        "Dumbbell Step-Up (High)"
+      ],
+      "description": "双手各持一只哑铃踏上及膝高的跳箱，后腿提膝高过髋部，前腿单腿保持平衡。"
+    },
+    "dumbbell-step-up-low": {
+      "name": "哑铃登阶（低箱）",
+      "aliases": [
+        "哑铃登阶（低箱）",
+        "哑铃登阶",
+        "哑铃低箱登阶",
+        "哑铃上台阶",
+        "Dumbbell Step-Up",
+        "Dumbbell Step-Up (Low)"
+      ],
+      "description": "双手各持一只哑铃，单腿踏上低箱，由箱上那条腿发力完成。"
+    },
+    "dumbbell-stiff-leg-deadlift": {
+      "name": "哑铃直腿硬拉",
+      "aliases": [
+        "哑铃直腿硬拉",
+        "直腿哑铃硬拉",
+        "哑铃僵腿硬拉",
+        "Dumbbell Stiff-Leg Deadlift",
+        "Stiff-Legged Dumbbell Deadlift"
+      ],
+      "description": "膝盖接近伸直的髋铰链动作，双手哑铃沿腿部下放，为腘绳肌和臀肌提供负荷。"
+    },
+    "dumbbell-suitcase-carry": {
+      "name": "哑铃手提箱行走",
+      "aliases": [
+        "哑铃手提箱行走",
+        "单臂哑铃行走",
+        "单手哑铃负重走",
+        "哑铃单侧负重行走",
+        "Dumbbell Suitcase Carry"
+      ],
+      "description": "单侧负重行走，哑铃垂在髋侧，训练躯干抵抗侧屈。"
+    },
+    "dumbbell-sumo-squat": {
+      "name": "哑铃相扑深蹲",
+      "aliases": [
+        "哑铃相扑深蹲",
+        "宽距哑铃深蹲",
+        "哑铃宽站距相扑蹲",
+        "哑铃相扑蹲",
+        "Dumbbell Sumo Squat"
+      ],
+      "description": "双脚宽站，双手持哑铃垂在两腿之间做深蹲。相较普通深蹲，臀部和内收肌承担更多负荷。"
+    },
+    "dumbbell-superman": {
+      "name": "哑铃超人式",
+      "aliases": [
+        "哑铃超人式",
+        "负重超人式",
+        "哑铃俯卧两头起",
+        "Dumbbell Superman"
+      ],
+      "description": "脚靠墙俯卧，双手各握一只哑铃，同时抬起胸部、双臂和双腿，训练下背部。"
+    },
+    "dumbbell-thruster": {
+      "name": "哑铃深蹲推举",
+      "aliases": [
+        "哑铃深蹲推举",
+        "哑铃火箭推",
+        "双哑铃深蹲推举",
+        "哑铃前蹲推举",
+        "Dumbbell Thruster"
+      ],
+      "description": "前蹲接过头推举一气呵成，是体能和全身训练中输出最高的哑铃动作。"
+    },
+    "dumbbell-tibialis-raise": {
+      "name": "哑铃提脚尖",
+      "aliases": [
+        "哑铃提脚尖",
+        "哑铃勾脚尖",
+        "坐姿哑铃踝背屈",
+        "哑铃胫骨前肌训练",
+        "Dumbbell Tibialis Raise"
+      ],
+      "description": "坐在训练凳上，用双脚夹住一只哑铃，通过双侧踝背屈将重量提起，训练胫骨前肌。"
+    },
+    "dumbbell-tricep-kickback": {
+      "name": "俯身哑铃臂屈伸",
+      "aliases": [
+        "俯身哑铃臂屈伸",
+        "俯身双臂哑铃臂屈伸",
+        "双哑铃俯身三头臂屈伸",
+        "Dumbbell Tricep Kickback"
+      ],
+      "description": "俯身固定上臂，同时向后伸直双肘，集中训练上臂后侧。这是常见的手臂日收尾动作。"
+    },
+    "dumbbell-turkish-get-up": {
+      "name": "土耳其起立（哑铃）",
+      "aliases": [
+        "土耳其起立（哑铃）",
+        "哑铃土耳其起立",
+        "哑铃土耳其起身",
+        "TGU",
+        "Dumbbell Turkish Get-Up",
+        "Turkish Get-Up (Dumbbell)"
+      ],
+      "description": "单手持哑铃，从仰卧起身到站立，再按原路返回。转换支撑点时，哑铃始终位于肩部正上方。"
+    },
+    "dumbbell-upright-row": {
+      "name": "哑铃直立划船",
+      "aliases": [
+        "哑铃直立划船",
+        "双哑铃直立划船",
+        "站姿哑铃直立划船",
+        "哑铃直立提拉",
+        "Dumbbell Upright Row"
+      ],
+      "description": "站姿双手持哑铃做垂直拉，同时训练三角肌中束和斜方肌上束。"
+    },
+    "dumbbell-walking-lunges": {
+      "name": "哑铃行进弓步蹲",
+      "aliases": [
+        "哑铃行进弓步蹲",
+        "哑铃箭步走",
+        "哑铃行进箭步蹲",
+        "DB Walking Lunges",
+        "Dumbbell Walking Lunges"
+      ],
+      "description": "双手各持一只哑铃向前迈步的弓步蹲，边走边换步，而不是原地复位。"
+    },
+    "dumbbell-windmill": {
+      "name": "哑铃风车",
+      "aliases": [
+        "哑铃风车",
+        "单臂哑铃风车",
+        "站姿哑铃风车",
+        "Dumbbell Windmill"
+      ],
+      "description": "过头持哑铃的髋铰链动作，哑铃始终叠在肩部上方，空手沿腿外侧向下伸。"
+    },
+    "dumbbell-wrist-curl": {
+      "name": "哑铃腕弯举",
+      "aliases": [
+        "哑铃腕弯举",
+        "坐姿哑铃腕弯举",
+        "掌心朝上哑铃腕弯举",
+        "哑铃前臂弯举",
+        "Dumbbell Wrist Curl"
+      ],
+      "description": "坐姿完成的前臂屈肌弯举，提升腕力和前臂围度，是每个手臂日都用得上的小型辅助动作。"
+    },
+    "dumbbell-wrist-extension": {
+      "name": "哑铃伸腕",
+      "aliases": [
+        "哑铃伸腕",
+        "哑铃反握腕弯举",
+        "坐姿哑铃伸腕",
+        "掌心朝下哑铃腕弯举",
+        "Dumbbell Wrist Extension"
+      ],
+      "description": "坐姿反握腕弯举，针对常被忽视的前臂伸肌，是每个腕弯举的平衡搭档。"
+    },
+    "eccentric-calf-lowers": {
+      "name": "离心提踵",
+      "aliases": [
+        "离心提踵",
+        "单腿离心提踵",
+        "双脚提踵单脚下放",
+        "台阶离心提踵",
+        "Eccentric Calf Raise",
+        "Eccentric Calf Lowers"
+      ],
+      "description": "扶稳站在台阶边缘，用双脚提踵，再以单脚缓慢下放脚跟，直到接近台阶高度。"
+    },
+    "eccentric-nordic-assisted": {
+      "name": "离心北欧挺（同伴固定脚踝）",
+      "aliases": [
+        "离心北欧挺（同伴固定脚踝）",
+        "离心北欧挺（辅助）",
+        "同伴辅助离心北欧挺",
+        "辅助北欧挺",
+        "北欧挺离心下放",
+        "Assisted Eccentric Nordic Curl",
+        "Eccentric Nordic (Assisted)"
+      ],
+      "description": "由同伴按稳脚踝，从直跪姿势缓慢向前倾，以腘绳肌控制下降，双手撑地辅助还原。"
+    },
+    "elbow-side-plank": {
+      "name": "肘撑侧平板支撑",
+      "aliases": [
+        "肘撑侧平板支撑",
+        "侧平板支撑",
+        "前臂侧平板支撑",
+        "侧桥",
+        "Side Plank",
+        "Elbow Side Plank"
+      ],
+      "description": "用前臂支撑的侧向等长保持，锻炼腹斜肌和侧向核心，是侧平板支撑进阶体系的基础。"
+    },
+    "elliptical": {
+      "name": "椭圆机",
+      "aliases": [
+        "椭圆机",
+        "椭圆机训练",
+        "椭圆训练机",
+        "Elliptical Trainer",
+        "Elliptical"
+      ],
+      "description": "在联动踏板和活动扶手上进行的站姿有氧训练，双脚始终不离开踏板，坡度决定发力重点。"
+    },
+    "ez-bar-preacher-curl": {
+      "name": "曲杆牧师凳弯举",
+      "aliases": [
+        "曲杆牧师凳弯举",
+        "曲杆斜托弯举",
+        "EZ杆牧师凳弯举",
+        "EZ Bar Preacher Curl"
+      ],
+      "description": "双上臂贴在牧师凳斜垫上，用曲杆完成规范弯举，集中训练肱二头肌。"
+    },
+    "ez-bar-reverse-preacher-curl": {
+      "name": "曲杆反握牧师凳弯举",
+      "aliases": [
+        "曲杆反握牧师凳弯举",
+        "曲杆正握牧师凳弯举",
+        "EZ杆掌心朝下牧师凳弯举",
+        "EZ Bar Reverse Preacher Curl"
+      ],
+      "description": "掌心朝下握住曲杆做牧师凳弯举，同时训练肱肌、前臂和肱二头肌，可用于手臂日收尾。"
+    },
+    "ez-bar-skullcrusher": {
+      "name": "仰卧曲杆臂屈伸",
+      "aliases": [
+        "仰卧曲杆臂屈伸",
+        "仰卧EZ杆臂屈伸",
+        "曲杆碎颅者",
+        "EZ Bar Skullcrusher"
+      ],
+      "description": "仰卧在平板训练凳上，屈肘将曲杆下放到头部后方，再伸直双臂。"
+    },
+    "ez-bar-upright-row": {
+      "name": "曲杆直立划船",
+      "aliases": [
+        "曲杆直立划船",
+        "EZ杆直立划船",
+        "站姿曲杆直立划船",
+        "曲杆直立提拉",
+        "EZ-Bar Upright Row"
+      ],
+      "description": "站姿正握曲杆，由肘部带动曲杆从大腿前拉到约胸部高度，训练肩部和斜方肌上束。"
+    },
+    "fire-hydrants": {
+      "name": "四点跪姿屈膝髋外展",
+      "aliases": [
+        "四点跪姿屈膝髋外展",
+        "消防栓式",
+        "跪姿髋外展",
+        "跪姿侧抬腿",
+        "Fire Hydrants"
+      ],
+      "description": "四点跪姿下的髋外展，屈膝把一侧大腿向侧面抬起，骨盆不旋转。"
+    },
+    "floor-press": {
+      "name": "哑铃地板卧推",
+      "aliases": [
+        "哑铃地板卧推",
+        "地板卧推",
+        "哑铃地面卧推",
+        "Dumbbell Floor Press",
+        "Floor Press"
+      ],
+      "description": "仰卧在地板上的哑铃推举，上臂到地面即停止，缩短幅度并减轻肩部负担。"
+    },
+    "foot-assisted-pull-up": {
+      "name": "脚踩地辅助引体向上",
+      "aliases": [
+        "脚踩地辅助引体向上",
+        "借腿辅助引体向上",
+        "深蹲架低杠辅助引体",
+        "Foot-Assisted Pull-Up"
+      ],
+      "description": "在架上的杠铃上练习完整的垂直拉，双脚提供可调节的辅助，训练背部、手臂和握力。"
+    },
+    "forward-lunge": {
+      "name": "前弓步蹲",
+      "aliases": [
+        "前弓步蹲",
+        "前箭步蹲",
+        "弓步蹲",
+        "自重前弓步蹲",
+        "Forward Lunge"
+      ],
+      "description": "自重向前迈步的弓步蹲，逐侧训练臀部和股四头肌，是单腿训练的入门动作。"
+    },
+    "freestyle-swim": {
+      "name": "自由泳",
+      "aliases": [
+        "自由泳",
+        "爬泳",
+        "自由式游泳",
+        "Front Crawl",
+        "Freestyle Swim"
+      ],
+      "description": "身体俯卧在水中，双臂交替划水，配合左右滚转和交替打腿。每次划水都由背部和胸部肌群参与发力。"
+    },
+    "frog-pump": {
+      "name": "青蛙臀桥",
+      "aliases": [
+        "青蛙臀桥",
+        "蛙式臀桥",
+        "蝴蝶式臀桥",
+        "Frog Pump"
+      ],
+      "description": "脚掌相对、双膝外展的臀桥变式，伸髋时着重调动臀部。"
+    },
+    "frog-rock-backs": {
+      "name": "青蛙趴前后摇摆",
+      "aliases": [
+        "青蛙趴前后摇摆",
+        "青蛙趴",
+        "蛙式拉伸",
+        "青蛙式后摇",
+        "Frog Rock-Backs"
+      ],
+      "description": "双膝大幅分开跪地的髋部拉伸，双手撑地不动，骨盆在两膝之间向后摇。"
+    },
+    "front-foot-elevated-split-squat": {
+      "name": "前脚垫高分腿蹲",
+      "aliases": [
+        "前脚垫高分腿蹲",
+        "哑铃前脚垫高分腿蹲",
+        "反向保加利亚分腿蹲",
+        "FFE分腿蹲",
+        "Front-Foot-Elevated Split Squat"
+      ],
+      "description": "前脚踩在低垫板上的分腿蹲，在哑铃负荷下加大前腿的活动幅度。"
+    },
+    "front-plank": {
+      "name": "肘撑平板支撑",
+      "aliases": [
+        "肘撑平板支撑",
+        "平板支撑",
+        "前臂平板支撑",
+        "Forearm Plank",
+        "Front Plank",
+        "Front Plank on Elbows"
+      ],
+      "description": "前臂支撑的等长静态动作，从头到脚跟保持一条直线，躯干对抗伸展。"
+    },
+    "front-raise-and-pullover": {
+      "name": "仰卧前平举接直臂上拉",
+      "aliases": [
+        "仰卧前平举接直臂上拉",
+        "哑铃前平举接直臂上拉",
+        "仰卧哑铃直臂上拉接前平举",
+        "直臂上拉接前平举",
+        "Front Raise And Pullover"
+      ],
+      "description": "仰卧在地面上，双手各持一只哑铃，从大腿沿长弧线经胸口上方摆至头顶后方。"
+    },
+    "front-squat": {
+      "name": "杠铃前蹲",
+      "aliases": [
+        "杠铃前蹲",
+        "前蹲",
+        "颈前深蹲",
+        "杠铃颈前深蹲",
+        "Front Squat"
+      ],
+      "description": "杠铃架在三角肌前束上的深蹲，迫使躯干直立，下蹲以股四头肌为主导。"
+    },
+    "glute-bridge": {
+      "name": "臀桥",
+      "aliases": [
+        "臀桥",
+        "自重臀桥",
+        "仰卧臀桥",
+        "Glute Bridge"
+      ],
+      "description": "仰卧屈膝，由臀部发力伸髋，将双膝、髋部和肩部抬至一条直线。"
+    },
+    "glute-kickback-machine": {
+      "name": "跪姿器械后踢腿",
+      "aliases": [
+        "跪姿器械后踢腿",
+        "器械后踢腿",
+        "跪姿臀部后踢腿",
+        "臀部后踢腿机",
+        "Machine Glute Kickback",
+        "Glute Kickback Machine"
+      ],
+      "description": "躯干靠垫、另一侧膝盖有支撑，工作腿通过后踢腿器械负重伸髋。"
+    },
+    "goblet-squat-prying-hold": {
+      "name": "壶铃高脚杯深蹲（底部撑膝左右移髋）",
+      "aliases": [
+        "壶铃高脚杯深蹲（底部撑膝左右移髋）",
+        "高脚杯深蹲撬髋保持",
+        "壶铃高脚杯深蹲底部保持",
+        "高脚杯深蹲开髋",
+        "壶铃撬髋深蹲",
+        "Goblet Squat Prying Hold"
+      ],
+      "description": "在高脚杯深蹲底部保持，肘部轻轻将双膝向外撑开，髋部左右移动。"
+    },
+    "good-mornings": {
+      "name": "自重早安式体前屈",
+      "aliases": [
+        "自重早安式体前屈",
+        "早安式体前屈",
+        "自重早安式",
+        "早安式",
+        "早安体前屈",
+        "Good Morning",
+        "Good Mornings"
+      ],
+      "description": "双手放在头后，双膝微屈，臀部后移，让躯干随屈髋前倾，再伸髋站直。这个自重动作适合学习髋铰链。"
+    },
+    "half-kneeling-hip-flexor-rock": {
+      "name": "半跪姿髋屈肌摇摆拉伸",
+      "aliases": [
+        "半跪姿髋屈肌摇摆拉伸",
+        "半跪姿髋屈肌动态拉伸",
+        "跪姿髋屈肌拉伸",
+        "Half-Kneeling Hip Flexor Stretch",
+        "Half-Kneeling Hip Flexor Rock"
+      ],
+      "description": "半跪姿髋屈肌拉伸，髋部前后摇动，后侧臀部始终收紧。"
+    },
+    "hammer-strength-high-row": {
+      "name": "分动式高位划船",
+      "aliases": [
+        "分动式高位划船",
+        "悍马高位划船",
+        "挂片式高位划船",
+        "器械高位划船",
+        "Hammer Strength High Row"
+      ],
+      "description": "坐在挂片式器械上从高位开始划船，双肘向下、向后拉，侧重背阔肌。"
+    },
+    "hammer-strength-iso-lateral-bench-press": {
+      "name": "分动式卧推",
+      "aliases": [
+        "分动式卧推",
+        "坐姿分动式推胸",
+        "挂片式分动推胸",
+        "悍马机平推",
+        "Iso-Lateral Bench Press",
+        "Iso-Lateral Bench Press (Hammer Strength)"
+      ],
+      "description": "坐在固定器械上，背部贴紧靠垫，将胸部高度的两个把手向前推出。"
+    },
+    "hammer-strength-iso-lateral-row": {
+      "name": "分动式划船",
+      "aliases": [
+        "分动式划船",
+        "悍马分动式划船",
+        "挂片式分动划船",
+        "独立臂划船",
+        "Hammer Strength Iso-Lateral Row"
+      ],
+      "description": "胸部支撑、双臂独立运动的挂片式划船，水平拉向身体，主要训练背阔肌和中背部。"
+    },
+    "hammer-strength-single-arm-high-row": {
+      "name": "单臂分动式高位划船",
+      "aliases": [
+        "单臂分动式高位划船",
+        "悍马单臂高位划船",
+        "单臂挂片式高位划船",
+        "单臂器械高位划船",
+        "Single-Arm Hammer Strength High Row"
+      ],
+      "description": "坐在挂片式器械上，一手扶稳器械框架，另一只手将高位把手向下、向后拉。"
+    },
+    "hammer-strength-single-arm-iso-lateral-row": {
+      "name": "单臂分动式划船",
+      "aliases": [
+        "单臂分动式划船",
+        "悍马单臂分动式划船",
+        "单侧分动式器械划船",
+        "Single-Arm Hammer Strength Iso-Lateral Row"
+      ],
+      "description": "在胸部支撑的挂片式划船器上逐侧训练，沿固定轨迹拉动，主要刺激背阔肌和中背部。"
+    },
+    "hamstring-curl": {
+      "name": "地面俯卧哑铃腿弯举",
+      "aliases": [
+        "地面俯卧哑铃腿弯举",
+        "俯卧哑铃腿弯举",
+        "哑铃俯卧腿弯举",
+        "双脚夹哑铃腿弯举",
+        "俯卧夹哑铃屈腿",
+        "Dumbbell Hamstring Curl",
+        "Hamstring Curl"
+      ],
+      "description": "俯卧在地面，双脚夹住轻哑铃。保持髋部贴地，屈膝将脚跟拉向臀部，训练腘绳肌。"
+    },
+    "hand-plank": {
+      "name": "直臂平板支撑",
+      "aliases": [
+        "直臂平板支撑",
+        "高位平板支撑",
+        "手撑平板支撑",
+        "High Plank",
+        "Hand Plank"
+      ],
+      "description": "双臂伸直支撑的高位平板，是训练腹肌、肩部和全身支撑能力的基础等长动作。"
+    },
+    "hang-clean": {
+      "name": "悬垂翻",
+      "aliases": [
+        "悬垂翻",
+        "杠铃悬垂翻",
+        "悬垂下蹲翻",
+        "悬垂翻铃",
+        "Hang Clean"
+      ],
+      "description": "从悬垂位爆发式提拉杠铃，最后把杠铃架在双肩前侧。"
+    },
+    "hang-power-clean": {
+      "name": "悬垂高翻",
+      "aliases": [
+        "悬垂高翻",
+        "悬垂位高翻",
+        "悬垂力量翻",
+        "HPC",
+        "Hang Power Clean"
+      ],
+      "description": "以半蹲接杠的悬垂翻，杠铃架在肩上，无需下蹲到大腿平行。"
+    },
+    "hang-snatch": {
+      "name": "悬垂抓举",
+      "aliases": [
+        "悬垂抓举",
+        "杠铃悬垂抓举",
+        "悬垂高抓",
+        "悬垂力量抓举",
+        "Hang Snatch"
+      ],
+      "description": "宽握杠铃从悬垂位开始抓举，一次连贯提拉后在头顶接杠。"
+    },
+    "hanging-knee-raises": {
+      "name": "悬垂提膝",
+      "aliases": [
+        "悬垂提膝",
+        "单杠悬垂提膝",
+        "悬垂收膝",
+        "Hanging Knee Raise",
+        "Hanging Knee Raises"
+      ],
+      "description": "在单杠上悬垂提膝，训练腹肌和髋屈肌，是悬垂核心训练的入门动作。"
+    },
+    "hanging-leg-raise": {
+      "name": "悬垂举腿",
+      "aliases": [
+        "悬垂举腿",
+        "单杠悬垂举腿",
+        "悬垂直腿举腿",
+        "Hanging Leg Raise"
+      ],
+      "description": "悬垂在单杠上，双腿伸直一起抬向单杠，再有控制地放回直臂悬垂。"
+    },
+    "heel-and-toe-walks": {
+      "name": "脚跟走与脚尖走",
+      "aliases": [
+        "脚跟走与脚尖走",
+        "踮脚走",
+        "脚尖脚跟交替走",
+        "足跟足尖行走",
+        "Heel and Toe Walks"
+      ],
+      "description": "步态练习：先用前脚掌向前走，再勾起脚尖、用脚跟走回来。"
+    },
+    "heel-elevated-dumbbell-front-squat": {
+      "name": "垫脚跟哑铃前蹲",
+      "aliases": [
+        "垫脚跟哑铃前蹲",
+        "垫踵哑铃前蹲",
+        "脚跟垫高哑铃前蹲",
+        "Heels-Elevated DB Front Squat",
+        "Heel Elevated Dumbbell Front Squat"
+      ],
+      "description": "双手各持一只哑铃置于肩部前架位置，双脚脚跟踩在杠铃片上完成前蹲。"
+    },
+    "high-knees-running": {
+      "name": "高抬腿跑",
+      "aliases": [
+        "高抬腿跑",
+        "原地高抬腿",
+        "高抬腿",
+        "原地高抬腿跑",
+        "High Knees",
+        "High-Knees Running"
+      ],
+      "description": "自重有氧练习：原地跑，双膝快速交替抬到约髋部高度。"
+    },
+    "hiking": {
+      "name": "徒步",
+      "aliases": [
+        "徒步",
+        "登山徒步",
+        "持杖徒步",
+        "户外徒步",
+        "Hiking"
+      ],
+      "description": "借助登山杖在步道上行走，配速和地形决定心肺负荷，不平的地面让稳定肌持续工作。"
+    },
+    "hill-climb-repeats": {
+      "name": "骑行爬坡重复训练",
+      "aliases": [
+        "骑行爬坡重复训练",
+        "骑行爬坡间歇",
+        "单车爬坡训练",
+        "爬坡重复",
+        "Hill Climb Repeats"
+      ],
+      "description": "在自行车上反复进行坐姿爬坡发力，以低踏频对抗大阻力，恢复后再进行下一组。"
+    },
+    "hip-circles": {
+      "name": "髋关节绕环",
+      "aliases": [
+        "髋关节绕环",
+        "站姿绕髋",
+        "转髋",
+        "Hip Circles"
+      ],
+      "description": "站姿灵活性练习，双脚踩稳，用骨盆画大圈。"
+    },
+    "hip-hinge-drill": {
+      "name": "髋铰链练习",
+      "aliases": [
+        "髋铰链练习",
+        "自重髋铰链",
+        "双手扶髋髋铰链",
+        "Hip Hinge Drill"
+      ],
+      "description": "双手扶髋站立，用自重练习髋部后移，让躯干整体前倾，同时保持脊柱中立。"
+    },
+    "hip-hinge-speed-romanian-deadlift": {
+      "name": "哑铃速度罗马尼亚硬拉",
+      "aliases": [
+        "哑铃速度罗马尼亚硬拉",
+        "速度罗马尼亚硬拉",
+        "爆发式哑铃罗马尼亚硬拉",
+        "速度RDL",
+        "Speed RDL",
+        "Hip Hinge Speed Romanian Deadlift"
+      ],
+      "description": "以速度为目标的哑铃罗马尼亚硬拉：屈髋到腘绳肌拉伸位，再快速向前送髋。"
+    },
+    "hollow-body-hold": {
+      "name": "中空支撑",
+      "aliases": [
+        "中空支撑",
+        "仰卧中空支撑",
+        "空心支撑",
+        "体操中空支撑",
+        "Hollow Body Hold"
+      ],
+      "description": "仰卧地面的核心保持动作，双腿低位伸直，双臂向头顶上方伸展，通过等长张力训练躯干控制。"
+    },
+    "horizontal-leg-press-calf-press": {
+      "name": "水平腿举提踵",
+      "aliases": [
+        "水平腿举提踵",
+        "水平倒蹬提踵",
+        "坐式腿举提踵",
+        "Horizontal Calf Press",
+        "Calf Press"
+      ],
+      "description": "在水平腿举机上完成的跖屈推蹬动作：用前脚掌发力，推动座椅滑架后移。"
+    },
+    "incline-dumbbell-fly-with-twist": {
+      "name": "上斜哑铃转腕飞鸟",
+      "aliases": [
+        "上斜哑铃转腕飞鸟",
+        "上斜哑铃旋腕飞鸟",
+        "上斜哑铃扭转飞鸟",
+        "上斜转腕飞鸟",
+        "Incline Dumbbell Fly with Twist",
+        "Incline Dumbbell Flyes With A Twist"
+      ],
+      "description": "上斜飞鸟动作，两只哑铃沿宽弧线移动，同时双手朝向逐渐转动。"
+    },
+    "incline-machine-chest-press": {
+      "name": "上斜器械推胸",
+      "aliases": [
+        "上斜器械推胸",
+        "器械上斜推胸",
+        "坐姿上斜推胸",
+        "上斜推胸机",
+        "Incline Machine Chest Press"
+      ],
+      "description": "坐姿器械推胸，把手沿固定的弧形轨迹向上推出，重点刺激上胸。"
+    },
+    "incline-push-up": {
+      "name": "上斜俯卧撑",
+      "aliases": [
+        "上斜俯卧撑",
+        "撑箱俯卧撑",
+        "手高脚低俯卧撑",
+        "Incline Push-Up",
+        "Incline Push Up"
+      ],
+      "description": "双手撑在跳箱上完成的俯卧撑，比标准俯卧撑更容易，是练成完整自重俯卧撑的入门台阶。"
+    },
+    "incline-push-up-depth-jump": {
+      "name": "下斜跳深俯卧撑",
+      "aliases": [
+        "下斜跳深俯卧撑",
+        "跳深俯卧撑",
+        "下斜爆发式俯卧撑",
+        "脚垫高跳深俯卧撑",
+        "Decline Push-Up Depth Jump"
+      ],
+      "description": "增强式俯卧撑：双脚放在跳箱上，双手在两个矮台之间跳上跳下，每次下落都给胸部加负荷。"
+    },
+    "incline-treadmill-walk": {
+      "name": "跑步机坡度走",
+      "aliases": [
+        "跑步机坡度走",
+        "跑步机爬坡走",
+        "跑步机上坡走",
+        "坡度快走",
+        "Incline Treadmill Walk"
+      ],
+      "description": "利用跑步机坡度提高步行强度，让臀部和股四头肌持续发力。"
+    },
+    "indoor-cycling-spin": {
+      "name": "室内骑行（动感单车）",
+      "aliases": [
+        "室内骑行（动感单车）",
+        "动感单车",
+        "室内单车",
+        "动感单车课",
+        "Spin Bike",
+        "Indoor Cycling",
+        "Indoor Cycling (Spin Bike)"
+      ],
+      "description": "在配重飞轮动感单车上坐姿骑行，是健身房里最容易编排的低冲击有氧动作。"
+    },
+    "inverted-row": {
+      "name": "反向划船",
+      "aliases": [
+        "反向划船",
+        "澳式引体",
+        "斜身引体",
+        "Inverted Row"
+      ],
+      "description": "从固定杠下把胸部拉向杠铃，用自重作为阻力，是练习水平拉的基础动作。"
+    },
+    "jm-press": {
+      "name": "JM推举",
+      "aliases": [
+        "JM推举",
+        "杠铃JM推举",
+        "窄握JM推举",
+        "JM Press"
+      ],
+      "description": "结合窄握卧推和仰卧臂屈伸的杠铃动作，重点训练推举末段锁定所需的肱三头肌力量。"
+    },
+    "jump-rope": {
+      "name": "跳绳",
+      "aliases": [
+        "跳绳",
+        "双脚跳绳",
+        "跳绳训练",
+        "Skipping Rope",
+        "Jump Rope"
+      ],
+      "description": "双脚连续跳绳，双臂摇绳，让绳子从头顶绕过并从脚下穿过。"
+    },
+    "jump-squats": {
+      "name": "深蹲跳",
+      "aliases": [
+        "深蹲跳",
+        "蹲跳",
+        "跳深蹲",
+        "自重深蹲跳",
+        "Squat Jump",
+        "Jump Squats"
+      ],
+      "description": "快速下蹲后爆发起跳，用屈髋屈膝缓冲落地。这个自重增强式动作适合练习下半身爆发力，也常用于 HIIT 和体能训练。"
+    },
+    "jumping-jack": {
+      "name": "开合跳",
+      "aliases": [
+        "开合跳",
+        "星星跳",
+        "开合跳跃",
+        "Jumping Jacks",
+        "Star Jumps",
+        "Jumping Jack"
+      ],
+      "description": "两拍完成的自重跳跃：双腿打开、双臂摆过头顶，再合拢回到站立起始姿势。"
+    },
+    "kettlebell-alternating-curtsy-lunge": {
+      "name": "交替壶铃交叉弓步蹲",
+      "aliases": [
+        "交替壶铃交叉弓步蹲",
+        "壶铃交叉弓步蹲",
+        "壶铃交替交叉弓步蹲",
+        "壶铃屈膝礼弓步蹲",
+        "Kettlebell Alternating Curtsy Lunge"
+      ],
+      "description": "负重交叉弓步蹲，针对臀中肌和腿部内侧的稳定肌群，是臀部重点计划的利器。"
+    },
+    "kettlebell-assisted-bulgarian-split-squat": {
+      "name": "扶杆辅助壶铃保加利亚分腿蹲",
+      "aliases": [
+        "扶杆辅助壶铃保加利亚分腿蹲",
+        "壶铃辅助保加利亚分腿蹲",
+        "壶铃扶杆后脚垫高分腿蹲",
+        "Kettlebell Assisted Bulgarian Split Squat"
+      ],
+      "description": "一手在体侧持壶铃，另一手扶支撑杆保持平衡，做保加利亚分腿蹲，重点训练前腿的臀部和股四头肌。"
+    },
+    "kettlebell-bench-press": {
+      "name": "壶铃卧推",
+      "aliases": [
+        "壶铃卧推",
+        "平板壶铃卧推",
+        "双壶铃卧推",
+        "Kettlebell Bench Press"
+      ],
+      "description": "在平板训练凳上双手持壶铃卧推。偏离握点的重心加大了稳定难度，胸部、肱三头肌和肩部共同发力。"
+    },
+    "kettlebell-calf-raise": {
+      "name": "壶铃提踵",
+      "aliases": [
+        "壶铃提踵",
+        "站姿壶铃提踵",
+        "双壶铃提踵",
+        "KB Calf Raise",
+        "Kettlebell Calf Raise"
+      ],
+      "description": "双手各持一只壶铃完成的站姿提踵，直接孤立训练小腿，适合任何练腿日收尾组。"
+    },
+    "kettlebell-curl": {
+      "name": "壶铃弯举",
+      "aliases": [
+        "壶铃弯举",
+        "站姿壶铃弯举",
+        "双壶铃弯举",
+        "Kettlebell Curl"
+      ],
+      "description": "站姿双手各持一只壶铃，两侧同时屈肘，训练肱二头肌。"
+    },
+    "kettlebell-farmers-carry": {
+      "name": "壶铃农夫行走",
+      "aliases": [
+        "壶铃农夫行走",
+        "壶铃农夫走",
+        "双壶铃负重行走",
+        "KB Farmers Carry",
+        "Kettlebell Farmers Carry"
+      ],
+      "description": "双手各提一只壶铃，稳住躯干向前走，训练握力、肩带稳定和负重行走能力。"
+    },
+    "kettlebell-floor-press": {
+      "name": "双壶铃地板卧推",
+      "aliases": [
+        "双壶铃地板卧推",
+        "壶铃地板卧推",
+        "双壶铃地面卧推",
+        "Double KB Floor Press",
+        "Double Kettlebell Floor Press"
+      ],
+      "description": "仰卧在地板上推起两只壶铃，在可控的幅度内增强胸部、肩部和肱三头肌力量。"
+    },
+    "kettlebell-front-raise": {
+      "name": "壶铃前平举",
+      "aliases": [
+        "壶铃前平举",
+        "双手壶铃前平举",
+        "壶铃前举",
+        "Kettlebell Front Raise"
+      ],
+      "description": "用壶铃受控完成的前平举，直接孤立训练三角肌前束，适合练肩日辅助模块。"
+    },
+    "kettlebell-goblet-curl": {
+      "name": "壶铃高脚杯弯举",
+      "aliases": [
+        "壶铃高脚杯弯举",
+        "双手壶铃弯举",
+        "单壶铃双手弯举",
+        "Kettlebell Goblet Curl"
+      ],
+      "description": "双手握住同一只壶铃做弯举，仅用一件器材即可直接训练肱二头肌。"
+    },
+    "kettlebell-goblet-squat": {
+      "name": "壶铃高脚杯深蹲",
+      "aliases": [
+        "壶铃高脚杯深蹲",
+        "高脚杯深蹲",
+        "壶铃深蹲",
+        "壶铃胸前深蹲",
+        "Kettlebell Goblet Squat"
+      ],
+      "description": "双手握住壶铃把手两侧举在胸前下蹲，躯干保持直立，做不低于平行的部分幅度深蹲。"
+    },
+    "kettlebell-gorilla-row": {
+      "name": "壶铃大猩猩划船",
+      "aliases": [
+        "壶铃大猩猩划船",
+        "大猩猩划船",
+        "宽站距交替壶铃划船",
+        "双壶铃交替划船",
+        "Kettlebell Gorilla Row"
+      ],
+      "description": "宽站距俯身，用两只壶铃交替做划船，逐侧训练背阔肌和肱二头肌。"
+    },
+    "kettlebell-halo": {
+      "name": "壶铃绕头",
+      "aliases": [
+        "壶铃绕头",
+        "壶铃头顶绕环",
+        "壶铃绕头部",
+        "Kettlebell Halo"
+      ],
+      "description": "站姿单只壶铃绕头部画圈的肩部灵活性动作，从胸前开始，壶身朝上，双手握住把手两侧。"
+    },
+    "kettlebell-hip-thrust": {
+      "name": "壶铃臀推",
+      "aliases": [
+        "壶铃臀推",
+        "壶铃负重臀推",
+        "凳上壶铃臀推",
+        "Kettlebell Hip Thrust"
+      ],
+      "description": "上背部靠在训练凳上，将壶铃置于髋部完成臀推。适合家里没有杠铃时练习。"
+    },
+    "kettlebell-incline-bench-press": {
+      "name": "上斜壶铃卧推",
+      "aliases": [
+        "上斜壶铃卧推",
+        "壶铃上斜卧推",
+        "双壶铃上斜推胸",
+        "Incline Kettlebell Press",
+        "Kettlebell Incline Bench Press"
+      ],
+      "description": "在上斜训练凳上用两只壶铃卧推，沿自然的轨迹和较大的幅度训练上胸、三角肌前束与肱三头肌。"
+    },
+    "kettlebell-push-press": {
+      "name": "壶铃借力推举",
+      "aliases": [
+        "壶铃借力推举",
+        "双壶铃借力推举",
+        "壶铃借力肩推",
+        "KB Push Press",
+        "Kettlebell Push Press"
+      ],
+      "description": "将两只壶铃置于肩前，借腿部爆发力将壶铃推过头顶，训练肩部与肱三头肌。"
+    },
+    "kettlebell-renegade-rows": {
+      "name": "壶铃平板支撑划船",
+      "aliases": [
+        "壶铃平板支撑划船",
+        "壶铃叛逆者划船",
+        "壶铃俯撑划船",
+        "KB Renegade Row",
+        "Kettlebell Renegade Rows"
+      ],
+      "description": "撑在两只壶铃上做直臂平板支撑，每次拉起一只壶铃，躯干全程对抗旋转。"
+    },
+    "kettlebell-romanian-deadlift": {
+      "name": "壶铃罗马尼亚硬拉",
+      "aliases": [
+        "壶铃罗马尼亚硬拉",
+        "双手壶铃罗马尼亚硬拉",
+        "单壶铃罗马尼亚式硬拉",
+        "壶铃RDL",
+        "Kettlebell Romanian Deadlift"
+      ],
+      "description": "通过髋铰链缓慢下放壶铃，在拉长位置给腘绳肌和臀部施加负荷，同时训练下背部的稳定能力。"
+    },
+    "kettlebell-row": {
+      "name": "俯身双壶铃划船",
+      "aliases": [
+        "俯身双壶铃划船",
+        "壶铃划船",
+        "俯身壶铃划船",
+        "双壶铃划船",
+        "Kettlebell Row"
+      ],
+      "description": "俯身后用两只壶铃同时做划船，以水平拉动作训练背阔肌和肱二头肌。"
+    },
+    "kettlebell-row-single": {
+      "name": "俯身单臂壶铃划船（单手撑凳）",
+      "aliases": [
+        "俯身单臂壶铃划船（单手撑凳）",
+        "俯身单臂壶铃划船",
+        "单臂壶铃划船",
+        "扶凳单臂壶铃划船",
+        "分腿站姿壶铃划船",
+        "Single-Arm Kettlebell Row",
+        "Kettlebell Row (Single)"
+      ],
+      "description": "前后分腿站立、一手扶凳的单臂壶铃划船，逐侧锻炼背阔肌和肱二头肌。"
+    },
+    "kettlebell-seated-overhead-press": {
+      "name": "坐姿壶铃过头推举",
+      "aliases": [
+        "坐姿壶铃过头推举",
+        "坐姿双壶铃推举",
+        "坐姿壶铃肩推",
+        "Seated Kettlebell Overhead Press",
+        "Kettlebell Seated Overhead Press"
+      ],
+      "description": "坐姿用双壶铃完成严格过头推举，主要训练肩部和肱三头肌，全程不借腿力。"
+    },
+    "kettlebell-shrug": {
+      "name": "壶铃耸肩",
+      "aliases": [
+        "壶铃耸肩",
+        "站姿壶铃耸肩",
+        "双壶铃耸肩",
+        "Kettlebell Shrug"
+      ],
+      "description": "站姿双手各持一只壶铃，双肩垂直上提，集中锻炼斜方肌上束。"
+    },
+    "kettlebell-single-arm-row": {
+      "name": "单臂壶铃划船（前臂撑腿）",
+      "aliases": [
+        "单臂壶铃划船（前臂撑腿）",
+        "单臂壶铃划船",
+        "扶腿壶铃划船",
+        "宽站距单臂壶铃划船",
+        "Kettlebell Single Arm Row"
+      ],
+      "description": "站姿单臂壶铃划船，以干净完整的动作幅度训练背阔肌和肱二头肌。"
+    },
+    "kettlebell-spinal-jefferson-curl": {
+      "name": "壶铃杰斐逊卷曲",
+      "aliases": [
+        "壶铃杰斐逊卷曲",
+        "壶铃杰斐逊前屈",
+        "壶铃站姿脊柱卷曲",
+        "Kettlebell Jefferson Curl",
+        "Kettlebell Spinal Jefferson Curl"
+      ],
+      "description": "双手持轻壶铃缓慢逐段屈曲脊柱，练习在负重下控制背部前屈的末端幅度。"
+    },
+    "kettlebell-suitcase-carry": {
+      "name": "壶铃手提箱行走",
+      "aliases": [
+        "壶铃手提箱行走",
+        "单臂壶铃行走",
+        "壶铃单侧负重走",
+        "壶铃手提箱走",
+        "Kettlebell Suitcase Carry"
+      ],
+      "description": "单侧负重行走，壶铃垂在髋侧，训练躯干抵抗侧屈。"
+    },
+    "kettlebell-sumo-deadlift": {
+      "name": "壶铃相扑硬拉",
+      "aliases": [
+        "壶铃相扑硬拉",
+        "宽站距壶铃硬拉",
+        "双手壶铃相扑硬拉",
+        "单壶铃相扑硬拉",
+        "Kettlebell Sumo Deadlift"
+      ],
+      "description": "用宽站距将壶铃从两脚之间拉起，躯干相对直立，训练臀部、股四头肌和下背部。"
+    },
+    "kettlebell-swing": {
+      "name": "壶铃摆荡",
+      "aliases": [
+        "壶铃摆荡",
+        "壶铃甩摆",
+        "双手壶铃摆荡",
+        "俄式壶铃摆荡",
+        "Kettlebell Swing"
+      ],
+      "description": "通过爆发式髋铰链把壶铃摆到胸口高度，练习髋部爆发力和体能。"
+    },
+    "kettlebell-thruster": {
+      "name": "壶铃深蹲推举",
+      "aliases": [
+        "壶铃深蹲推举",
+        "双壶铃深蹲推举",
+        "壶铃前蹲接推举",
+        "壶铃火箭推举",
+        "Kettlebell Thruster"
+      ],
+      "description": "用两只壶铃做前蹲，借起身的力量连续完成过头推举，同时训练腿部、肩部和心肺耐力。"
+    },
+    "kettlebell-turkish-get-up": {
+      "name": "壶铃土耳其起立（还原后屈肘收铃）",
+      "aliases": [
+        "壶铃土耳其起立（还原后屈肘收铃）",
+        "壶铃土耳其起立",
+        "壶铃土耳其起身",
+        "土耳其起立",
+        "TGU",
+        "Kettlebell Turkish Get-Up"
+      ],
+      "description": "单手举稳壶铃，从仰卧起身至站立，再逐步回到仰卧，最后屈肘收铃。"
+    },
+    "kettlebell-walking-lunges": {
+      "name": "壶铃行进弓步蹲",
+      "aliases": [
+        "壶铃行进弓步蹲",
+        "壶铃箭步走",
+        "双壶铃行进弓步蹲",
+        "KB Walking Lunges",
+        "Kettlebell Walking Lunges"
+      ],
+      "description": "双手各提一只壶铃的行进弓步蹲，向前迈出下一步时主要由前腿股四头肌承重。"
+    },
+    "kettlebell-windmill": {
+      "name": "壶铃风车",
+      "aliases": [
+        "壶铃风车",
+        "单臂壶铃风车",
+        "过头壶铃风车",
+        "Kettlebell Windmill"
+      ],
+      "description": "过头持壶铃的髋铰链动作，一个高难度动作同时训练肩部稳定、腹斜肌力量和髋关节灵活性。"
+    },
+    "kickstand-dumbbell-romanian-deadlift": {
+      "name": "B字站姿哑铃罗马尼亚硬拉",
+      "aliases": [
+        "B字站姿哑铃罗马尼亚硬拉",
+        "支架式哑铃罗马尼亚硬拉",
+        "错步站姿哑铃罗马尼亚硬拉",
+        "Kickstand RDL",
+        "B-Stance Dumbbell RDL",
+        "Kickstand Dumbbell Romanian Deadlift"
+      ],
+      "description": "B字站姿完成的罗马尼亚硬拉，后脚前脚掌着地辅助平衡，大部分负荷落在前腿。"
+    },
+    "knee-flexion-extension-range-of-motion": {
+      "name": "膝关节屈伸活动度练习",
+      "aliases": [
+        "膝关节屈伸活动度练习",
+        "坐姿膝关节屈伸",
+        "坐姿主动伸膝",
+        "膝关节活动度训练",
+        "Knee Flexion Extension ROM",
+        "Knee Flexion / Extension Range of Motion"
+      ],
+      "description": "一个坐姿膝关节练习：单侧伸膝直到腿向前伸出，再屈膝放回地面，让股四头肌在膝关节的活动范围内工作。"
+    },
+    "knee-to-wall-ankle-dorsiflexion-test": {
+      "name": "膝触墙测试（负重踝背屈弓步）",
+      "aliases": [
+        "膝触墙测试（负重踝背屈弓步）",
+        "膝触墙测试",
+        "负重弓步测试",
+        "踝背屈膝触墙测试",
+        "Knee-to-Wall Test",
+        "Weight-Bearing Lunge Test",
+        "Knee-to-Wall Test (weight-bearing ankle dorsiflexion lunge)"
+      ],
+      "description": "半跪姿、脚跟着地的膝触墙测试，用于检查负重下的踝背屈，并比较两侧活动度。"
+    },
+    "kneeling-cable-crunch": {
+      "name": "跪姿绳索卷腹",
+      "aliases": [
+        "跪姿绳索卷腹",
+        "绳索卷腹",
+        "跪姿三头绳卷腹",
+        "高位绳索卷腹",
+        "Kneeling Cable Crunch"
+      ],
+      "description": "跪姿对抗高位绳索做脊柱屈曲，通过有控制的卷腹为腹肌加负荷。"
+    },
+    "l-sit-hold-parallel-bars": {
+      "name": "L字支撑（双杠）",
+      "aliases": [
+        "L字支撑（双杠）",
+        "L字支撑",
+        "双杠L字支撑",
+        "双杠L型支撑",
+        "臂屈伸架L字支撑",
+        "Parallel Bars L-Sit",
+        "L-Sit Hold (parallel bars)"
+      ],
+      "description": "在双杠上保持L字支撑，双腿伸直并拢、与地面平行，增强核心和直臂支撑力量。"
+    },
+    "l-sit-pull-up": {
+      "name": "L字支撑引体向上",
+      "aliases": [
+        "L字支撑引体向上",
+        "L字引体向上",
+        "L型引体向上",
+        "L-Sit Pull-Up"
+      ],
+      "description": "把标准引体向上与直腿 L字支撑结合起来，在一个高级动作中训练背部力量、核心耐力、握力和全身控制。"
+    },
+    "landmine-press": {
+      "name": "双手地雷管推举",
+      "aliases": [
+        "双手地雷管推举",
+        "地雷管推举",
+        "站姿地雷管推举",
+        "地雷架推举",
+        "Landmine Press"
+      ],
+      "description": "站姿双手推举一端固定的杠铃，沿固定弧线向上、向前推出。"
+    },
+    "landmine-t-bar-rows": {
+      "name": "地雷管T杠划船",
+      "aliases": [
+        "地雷管T杠划船",
+        "地雷架T杠划船",
+        "双手地雷管划船",
+        "T杠划船",
+        "Landmine T-Bar Row",
+        "Landmine T Bar Rows"
+      ],
+      "description": "俯身地雷管划船，以可控的双手拉动训练背阔肌和中背部。"
+    },
+    "lat-pulldown": {
+      "name": "绳索高位下拉（拉至下巴下方）",
+      "aliases": [
+        "绳索高位下拉（拉至下巴下方）",
+        "高位下拉",
+        "坐姿高位下拉",
+        "绳索高位下拉",
+        "颈前高位下拉",
+        "Lat Pulldown"
+      ],
+      "description": "坐姿拉动绳索器械的横杆，从头前下拉至略低于下巴的位置，在完整的垂直拉行程中训练背阔肌。"
+    },
+    "lateral-raise-to-front-raise": {
+      "name": "侧平举转前平举",
+      "aliases": [
+        "侧平举转前平举",
+        "侧平举接前平举",
+        "哑铃侧平举转前平举",
+        "侧平举前平举组合",
+        "Lateral Raise to Front Raise",
+        "Side Laterals to Front Raise"
+      ],
+      "description": "站姿组合动作：先把两只哑铃侧平举，再在肩高水平移到身体前方。"
+    },
+    "leaning-cable-lateral-raise": {
+      "name": "侧倾单臂绳索侧平举",
+      "aliases": [
+        "侧倾单臂绳索侧平举",
+        "侧倾绳索侧平举",
+        "斜身绳索侧平举",
+        "低位绳索侧倾侧平举",
+        "Leaning Cable Lateral Raise"
+      ],
+      "description": "身体侧倾离开器械完成的单臂绳索侧平举，在动作底部拉长三角肌中束。"
+    },
+    "leaning-single-arm-dumbbell-lateral-raise": {
+      "name": "侧倾单臂哑铃侧平举",
+      "aliases": [
+        "侧倾单臂哑铃侧平举",
+        "侧倾哑铃侧平举",
+        "斜身单臂侧平举",
+        "扶杆侧倾侧平举",
+        "Leaning Single Arm Lateral Raise"
+      ],
+      "description": "扶着支撑杆身体侧倾完成的单臂哑铃侧平举，让阻力峰值出现在更小的肩部角度。"
+    },
+    "leg-press-calf-raise": {
+      "name": "腿举提踵（顶端停顿）",
+      "aliases": [
+        "腿举提踵（顶端停顿）",
+        "腿举提踵",
+        "倒蹬机提踵",
+        "腿举机提踵",
+        "Calf Raise in the Leg Press",
+        "Leg Press Calf Raise"
+      ],
+      "description": "在腿举机上完成的器械提踵：前脚掌蹬住固定踏板，推动座椅后移，膝关节保持稳定。"
+    },
+    "leg-swings": {
+      "name": "扶墙前后摆腿（正面斜视）",
+      "aliases": [
+        "扶墙前后摆腿（正面斜视）",
+        "摆腿",
+        "站姿摆腿",
+        "扶墙摆腿",
+        "动态摆腿",
+        "Leg Swings"
+      ],
+      "description": "站姿扶墙保持平衡，单腿动态摆动，在跑步或力量训练前打开髋部。"
+    },
+    "leg-swings-front-to-back": {
+      "name": "扶墙前后摆腿（侧视）",
+      "aliases": [
+        "扶墙前后摆腿（侧视）",
+        "摆腿（前后）",
+        "前后摆腿",
+        "扶墙前后摆腿",
+        "矢状面摆腿",
+        "Front-to-Back Leg Swings",
+        "Leg Swings (Front-to-Back)"
+      ],
+      "description": "侧视角的前后摆腿，一只手扶墙，带动工作侧髋关节完成屈曲和伸展。"
+    },
+    "lever-incline-single-arm-chest-press": {
+      "name": "上斜单臂杠杆式器械推胸",
+      "aliases": [
+        "上斜单臂杠杆式器械推胸",
+        "单臂挂片式上斜推胸",
+        "单臂上斜器械推胸",
+        "One-Arm Lever Incline Press",
+        "Lever Incline Single Arm Chest Press"
+      ],
+      "description": "挂片式上斜器械推胸，一只手臂推动杠杆，另一只手留在原位，躯干保持端正。"
+    },
+    "lever-lateral-wide-pulldown": {
+      "name": "分动式宽握高位下拉",
+      "aliases": [
+        "分动式宽握高位下拉",
+        "杠杆式宽握高位下拉",
+        "挂片式宽握高位下拉",
+        "分动式高位下拉",
+        "Lever Lateral Wide Pulldown"
+      ],
+      "description": "在左右独立杠杆臂上完成的坐姿挂片式宽握下拉，从头顶向下拉，锻炼背阔肌。"
+    },
+    "lever-lying-chest-press-plate-loaded": {
+      "name": "杠杆式器械卧推（挂片式）",
+      "aliases": [
+        "杠杆式器械卧推（挂片式）",
+        "挂片式器械卧推",
+        "挂片式平板卧推机",
+        "Lever Lying Chest Press",
+        "Plate-Loaded Lying Chest Press",
+        "Lever Lying Chest Press (plate loaded)"
+      ],
+      "description": "平躺完成的挂片式杠杆推举，把两个把手从胸前向上推起，在躯干有支撑的情况下训练胸部。"
+    },
+    "lever-romanian-deadlift-plate-loaded": {
+      "name": "器械罗马尼亚硬拉（挂片式杠杆）",
+      "aliases": [
+        "器械罗马尼亚硬拉（挂片式杠杆）",
+        "挂片式杠杆罗马尼亚硬拉",
+        "站姿杠杆式器械罗马尼亚硬拉",
+        "杠杆式器械RDL",
+        "Plate-Loaded Lever RDL",
+        "Machine Romanian Deadlift (plate-loaded lever)"
+      ],
+      "description": "在挂片式杠杆器械上完成的站姿髋铰链，沿固定的引导轨迹训练腘绳肌和臀肌。"
+    },
+    "loaded-wrist-extensor-eccentric": {
+      "name": "负重腕伸肌离心训练",
+      "aliases": [
+        "负重腕伸肌离心训练",
+        "哑铃离心伸腕",
+        "网球肘离心训练",
+        "腕伸肌离心训练",
+        "Eccentric Wrist Extension",
+        "Loaded Wrist-Extensor Eccentric"
+      ],
+      "description": "坐姿、掌心朝下手持轻哑铃缓慢下放手腕，用另一只手辅助复位，只让离心阶段受力。"
+    },
+    "loaded-wrist-flexor-eccentric": {
+      "name": "负重腕屈肌离心训练",
+      "aliases": [
+        "负重腕屈肌离心训练",
+        "哑铃离心腕弯举",
+        "高尔夫球肘离心训练",
+        "腕屈肌离心训练",
+        "Eccentric Wrist Flexion",
+        "Loaded Wrist-Flexor Eccentric"
+      ],
+      "description": "坐姿、掌心朝上手持轻哑铃缓慢下放手腕，用另一只手辅助复位，只让离心阶段受力。"
+    },
+    "long-run": {
+      "name": "长距离跑",
+      "aliases": [
+        "长距离跑",
+        "长距离慢跑",
+        "跑步机长距离跑",
+        "LSD",
+        "Long Run"
+      ],
+      "description": "以轻松、可持续的配速在跑步机上持续跑步，是所有耐力计划中的有氧基础课。"
+    },
+    "lunge-sprint": {
+      "name": "冲刺弓步提膝",
+      "aliases": [
+        "冲刺弓步提膝",
+        "短跑弓步",
+        "弓步提膝",
+        "短跑起跑弓步",
+        "Lunge Sprint"
+      ],
+      "description": "从分腿弓步站起，后腿提膝至髋部高度，对侧手臂同步前摆，随后回到同一个弓步，中途不跳换腿。"
+    },
+    "lunge-walking": {
+      "name": "行进弓步蹲",
+      "aliases": [
+        "行进弓步蹲",
+        "行走弓步蹲",
+        "行进箭步蹲",
+        "行走箭步蹲",
+        "Walking Lunge"
+      ],
+      "description": "用自重做行进弓步蹲，逐侧训练臀部和股四头肌，同时练习平衡和步态控制。"
+    },
+    "lying-cambered-barbell-row": {
+      "name": "俯卧弓形杠铃划船",
+      "aliases": [
+        "俯卧弓形杠铃划船",
+        "弓形杠海豹划船",
+        "胸部支撑弓形杠划船",
+        "弧形杠划船",
+        "Cambered Bar Row",
+        "Lying Cambered Barbell Row"
+      ],
+      "description": "使用弓形杠铃的俯卧胸部支撑划船，从地面高度拉起，不给下背部增加负荷。"
+    },
+    "lying-leg-curl": {
+      "name": "俯卧腿弯举",
+      "aliases": [
+        "俯卧腿弯举",
+        "俯卧勾腿",
+        "俯卧腘绳肌弯举",
+        "俯卧腿弯举机",
+        "Lying Leg Curl"
+      ],
+      "description": "在器械上俯卧完成的腿弯举，髋部平贴在垫上，孤立训练屈膝动作。"
+    },
+    "lying-single-arm-lateral-raise": {
+      "name": "侧卧单臂哑铃侧平举",
+      "aliases": [
+        "侧卧单臂哑铃侧平举",
+        "侧卧侧平举",
+        "侧卧单臂侧平举",
+        "地面侧卧哑铃侧平举",
+        "Lying One-Arm Lateral Raise"
+      ],
+      "description": "在地面侧卧，把一只哑铃从大腿外侧举向天花板，孤立训练工作侧三角肌。"
+    },
+    "lying-straight-leg-raise": {
+      "name": "仰卧举腿（直腿）",
+      "aliases": [
+        "仰卧举腿（直腿）",
+        "仰卧直腿举腿",
+        "直腿仰卧举腿",
+        "仰卧举腿",
+        "Lying Straight Leg Raise",
+        "Lying Leg Raise, straight legs"
+      ],
+      "description": "仰卧直腿举腿，缓慢抬到竖直，再下放到悬空位置，训练腹肌控制和髋屈肌力量。"
+    },
+    "machine-45-degree-back-extension": {
+      "name": "45度山羊挺身",
+      "aliases": [
+        "45度山羊挺身",
+        "45度罗马椅挺身",
+        "斜板背伸",
+        "45-Degree Back Extension",
+        "Machine 45 Degree Back Extension"
+      ],
+      "description": "在 45 度罗马椅上以髋铰链完成自重背伸，强化下背部、臀部和腘绳肌。"
+    },
+    "machine-45-degree-single-leg-press": {
+      "name": "45度单腿腿举",
+      "aliases": [
+        "45度单腿腿举",
+        "单腿45度腿举",
+        "45度单腿倒蹬",
+        "单腿斜蹬",
+        "Single-Leg 45° Leg Press"
+      ],
+      "description": "在 45 度倒蹬滑台上用一只脚蹬推，另一条腿离开踏板，增强单腿力量。"
+    },
+    "machine-assisted-pull-up": {
+      "name": "器械辅助引体向上",
+      "aliases": [
+        "器械辅助引体向上",
+        "辅助引体向上器",
+        "配重辅助引体向上",
+        "Gravitron",
+        "Machine Assisted Pull-Up",
+        "Machine Assisted Pull Up"
+      ],
+      "description": "带配重的器械引体向上，抵消部分体重，让你在完整的拉动行程中训练。"
+    },
+    "machine-back-extension": {
+      "name": "坐姿器械背伸",
+      "aliases": [
+        "坐姿器械背伸",
+        "坐姿背伸机",
+        "插片式背伸",
+        "Seated Back Extension Machine",
+        "Machine Back Extension"
+      ],
+      "description": "坐在插片式器械上，向后推压滚垫做背伸，集中训练竖脊肌。"
+    },
+    "machine-cable-v-bar-push-downs": {
+      "name": "V形把下压",
+      "aliases": [
+        "V形把下压",
+        "绳索V把下压",
+        "对握绳索下压",
+        "V-Bar Pushdown",
+        "Machine Cable V Bar Push Downs"
+      ],
+      "description": "在绳索器械上用 V 形把做对握下压，平稳伸肘，孤立训练肱三头肌的三个头。"
+    },
+    "machine-chest-press": {
+      "name": "器械推胸",
+      "aliases": [
+        "器械推胸",
+        "坐姿推胸",
+        "推胸机",
+        "坐姿器械推胸",
+        "Machine Chest Press"
+      ],
+      "description": "坐姿器械推胸，沿固定、对新手友好的推举轨迹锻炼胸部、肱三头肌和三角肌前束。"
+    },
+    "machine-crunch": {
+      "name": "器械卷腹",
+      "aliases": [
+        "器械卷腹",
+        "坐姿器械卷腹",
+        "卷腹机",
+        "腹肌器械卷腹",
+        "Machine Crunch"
+      ],
+      "description": "坐姿负重卷腹，沿固定轨迹屈曲脊柱，孤立刺激上腹。自重卷腹练不动时，这是健身房里可逐步加重的进阶选择。"
+    },
+    "machine-dips": {
+      "name": "坐姿器械下压",
+      "aliases": [
+        "坐姿器械下压",
+        "器械臂屈伸",
+        "坐姿臂屈伸机",
+        "器械双杠臂屈伸",
+        "Machine Dips"
+      ],
+      "description": "坐姿插片式臂屈伸器械，无需承担自身体重即可锻炼胸部和肱三头肌。可用来逐步过渡到双杠臂屈伸。"
+    },
+    "machine-face-pulls": {
+      "name": "站姿三头绳面拉",
+      "aliases": [
+        "站姿三头绳面拉",
+        "三头绳面拉",
+        "绳索面拉",
+        "站姿绳索面拉",
+        "高位绳索面拉",
+        "Cable Rope Face Pull",
+        "Cable Rope Face Pulls"
+      ],
+      "description": "站姿面向高位滑轮，将三头绳拉向面部，训练三角肌后束和上背部。"
+    },
+    "machine-front-military-press": {
+      "name": "坐姿挂片式器械颈前军事推举",
+      "aliases": [
+        "坐姿挂片式器械颈前军事推举",
+        "挂片式器械肩推",
+        "挂片式颈前推举",
+        "Plate-Loaded Shoulder Press",
+        "Machine Plate Loaded Front Military Press"
+      ],
+      "description": "坐靠挂片式器械，沿固定轨迹将把手推过头顶，主要训练三角肌前束。靠垫和导向结构让身体更容易保持稳定。"
+    },
+    "machine-goblet-sissy-squat": {
+      "name": "器械高脚杯西斯深蹲",
+      "aliases": [
+        "器械高脚杯西斯深蹲",
+        "负重西斯深蹲",
+        "哑铃西斯深蹲",
+        "西斯深蹲机",
+        "Machine Goblet Sissy Squat"
+      ],
+      "description": "在西斯深蹲架上做以膝为主导的深蹲，胸前以高脚杯式持握一只哑铃，脚踝保持固定。"
+    },
+    "machine-hack-squat": {
+      "name": "器械哈克深蹲",
+      "aliases": [
+        "器械哈克深蹲",
+        "哈克深蹲",
+        "哈克深蹲机",
+        "45度哈克深蹲",
+        "Hack Squat",
+        "Machine Hack Squat"
+      ],
+      "description": "背部贴在斜向滑台上做器械深蹲，负荷集中在股四头肌，无需顾及平衡。"
+    },
+    "machine-hip-abduction": {
+      "name": "坐姿器械髋外展",
+      "aliases": [
+        "坐姿器械髋外展",
+        "器械髋外展",
+        "坐姿髋外展",
+        "坐姿外展机",
+        "Machine Hip Abduction"
+      ],
+      "description": "坐在髋外展机上，用双腿向外推开挡垫，集中训练髋部外侧肌群。"
+    },
+    "machine-hip-adduction": {
+      "name": "坐姿器械髋内收",
+      "aliases": [
+        "坐姿器械髋内收",
+        "髋内收机",
+        "夹腿机",
+        "大腿内收器械",
+        "Adductor Machine",
+        "Machine Hip Adduction"
+      ],
+      "description": "坐姿器械孤立动作：双腿向内夹紧护垫，通过髋内收给内收肌施加负荷。"
+    },
+    "machine-hip-thrust": {
+      "name": "器械臀推",
+      "aliases": [
+        "器械臀推",
+        "臀推机",
+        "臀桥机",
+        "坐姿器械臀推",
+        "Machine Hip Thrust"
+      ],
+      "description": "坐入臀推器械，通过髋垫承受伸髋负荷，臀部在整个动作过程中持续发力。"
+    },
+    "machine-horizontal-leg-press": {
+      "name": "坐姿水平腿举",
+      "aliases": [
+        "坐姿水平腿举",
+        "水平腿举",
+        "坐姿蹬腿",
+        "水平倒蹬",
+        "Horizontal Leg Press",
+        "Machine Horizontal Leg Press"
+      ],
+      "description": "带滑动座椅的坐姿腿举，在背部有支撑的情况下把身体从固定踏板推开。"
+    },
+    "machine-lat-pullover": {
+      "name": "坐姿器械直臂下拉",
+      "aliases": [
+        "坐姿器械直臂下拉",
+        "器械直臂下拉",
+        "坐姿器械直臂下压",
+        "Machine Pullover",
+        "Machine Lat Pullover"
+      ],
+      "description": "坐在固定器械上，上臂沿器械引导的弧线从头顶上方拉向躯干，训练背阔肌。"
+    },
+    "machine-lateral-raise": {
+      "name": "器械侧平举",
+      "aliases": [
+        "器械侧平举",
+        "站姿器械侧平举",
+        "侧平举机",
+        "侧平举器械",
+        "Machine Lateral Raise"
+      ],
+      "description": "站姿器械侧平举，双手握住器械把手举起双臂，孤立训练三角肌中束。"
+    },
+    "machine-leg-extension": {
+      "name": "坐姿插片式器械腿屈伸",
+      "aliases": [
+        "坐姿插片式器械腿屈伸",
+        "器械腿屈伸",
+        "腿屈伸",
+        "坐姿腿屈伸",
+        "插片式腿屈伸",
+        "Leg Extension",
+        "Machine Leg Extension"
+      ],
+      "description": "坐姿伸膝器械，在固定幅度内孤立训练股四头肌：健身房里最直接的股四头肌训练动作。"
+    },
+    "machine-leg-press": {
+      "name": "坐姿器械腿举（移动踏板）",
+      "aliases": [
+        "坐姿器械腿举（移动踏板）",
+        "器械腿举",
+        "倒蹬",
+        "斜板腿举",
+        "45度腿举",
+        "Leg Press",
+        "Machine Leg Press"
+      ],
+      "description": "坐靠在腿举机上，沿导轨蹬动踏板，训练股四头肌和臀部。需要较大腿部负荷时，可用它替代颈后深蹲。"
+    },
+    "machine-neutral-row": {
+      "name": "器械对握划船",
+      "aliases": [
+        "器械对握划船",
+        "坐姿器械对握划船",
+        "胸部支撑对握划船",
+        "器械锤式握划船",
+        "Machine Neutral Row"
+      ],
+      "description": "胸部支撑的对握划船，沿固定的水平轨迹训练背阔肌和中背部，容易学，也很难借力。"
+    },
+    "machine-pec-fly": {
+      "name": "蝴蝶机夹胸",
+      "aliases": [
+        "蝴蝶机夹胸",
+        "器械夹胸",
+        "坐姿器械夹胸",
+        "Pec Deck",
+        "Machine Pec Fly"
+      ],
+      "description": "坐姿夹胸器械，沿大弧线训练胸肌，三角肌前束协助。"
+    },
+    "machine-plate-loaded-leg-extension": {
+      "name": "坐姿挂片式器械腿屈伸",
+      "aliases": [
+        "坐姿挂片式器械腿屈伸",
+        "挂片式腿屈伸",
+        "挂片腿屈伸",
+        "挂片式腿屈伸机",
+        "杠杆式腿屈伸",
+        "Plate-Loaded Leg Extension",
+        "Machine Plate Loaded Leg Extension"
+      ],
+      "description": "挂片式坐姿腿屈伸，孤立训练股四头肌：比插片式版本手感更重，是健身房的常备动作。"
+    },
+    "machine-plate-loaded-t-bar-row": {
+      "name": "挂片式T杠划船",
+      "aliases": [
+        "挂片式T杠划船",
+        "站姿T杠划船",
+        "器械T杠划船",
+        "T杠划船",
+        "Plate-Loaded T-Bar Row",
+        "Machine Plate Loaded T Bar Row"
+      ],
+      "description": "挂片式T杠划船，以屈髋姿势完成大重量拉动，训练背阔肌和中背部，是健身房经典的增肌动作。"
+    },
+    "machine-preacher-curl": {
+      "name": "坐姿器械牧师凳弯举",
+      "aliases": [
+        "坐姿器械牧师凳弯举",
+        "器械牧师凳弯举",
+        "挂片式牧师凳弯举",
+        "Machine Preacher Curl"
+      ],
+      "description": "坐在固定器械上，上臂贴紧斜垫，用肱二头肌屈肘，沿固定轨迹完成弯举。"
+    },
+    "machine-pulldown": {
+      "name": "绳索高位下拉（拉向上胸）",
+      "aliases": [
+        "绳索高位下拉（拉向上胸）",
+        "器械高位下拉",
+        "坐姿器械下拉",
+        "绳索高位下拉",
+        "Machine Pulldown"
+      ],
+      "description": "坐姿绳索高位下拉，从头顶把宽杆拉向上胸，训练背阔肌和肱二头肌。"
+    },
+    "machine-seated-cable-row": {
+      "name": "坐姿绳索划船",
+      "aliases": [
+        "坐姿绳索划船",
+        "坐姿划船",
+        "坐姿绳索窄握划船",
+        "V形把坐姿划船",
+        "Seated Cable Row",
+        "Machine Seated Cable Row"
+      ],
+      "description": "坐姿绳索划船以干净的水平拉训练背阔肌、中背部和肱二头肌，是各类健身房的标准划船动作。"
+    },
+    "machine-seated-calf-raises": {
+      "name": "坐姿挂片式提踵",
+      "aliases": [
+        "坐姿挂片式提踵",
+        "坐姿提踵机",
+        "挂片式坐姿提踵机",
+        "Seated Machine Calf Raise",
+        "Machine Seated Calf Raises"
+      ],
+      "description": "坐在挂片式器械上，带垫杠杆压在大腿上，抬起脚跟训练小腿，侧重比目鱼肌。"
+    },
+    "machine-tricep-extension": {
+      "name": "坐姿器械臂屈伸",
+      "aliases": [
+        "坐姿器械臂屈伸",
+        "器械三头臂屈伸",
+        "肱三头肌训练机",
+        "Machine Tricep Extension"
+      ],
+      "description": "坐姿将上臂支撑在垫上，沿固定轨迹伸肘，将把手向前推出。"
+    },
+    "machine-underhand-row": {
+      "name": "器械反握划船",
+      "aliases": [
+        "器械反握划船",
+        "胸部支撑器械反握划船",
+        "器械反手划船",
+        "反握坐姿划船机",
+        "Machine Underhand Row"
+      ],
+      "description": "反握的器械划船，重点刺激背阔肌下部和肱二头肌，是胸部支撑划船的反握版本。"
+    },
+    "man-maker": {
+      "name": "哑铃俯卧撑划船接深蹲翻铃推举",
+      "aliases": [
+        "哑铃俯卧撑划船接深蹲翻铃推举",
+        "造人者",
+        "哑铃造人者",
+        "哑铃俯卧撑划船推举组合",
+        "DB Man Maker",
+        "Man Maker"
+      ],
+      "description": "一个哑铃组合动作，依次完成俯卧撑、交替平板支撑划船、深蹲翻铃和站姿过头推举。"
+    },
+    "meadows-row": {
+      "name": "梅多斯划船",
+      "aliases": [
+        "梅多斯划船",
+        "地雷管梅多斯划船",
+        "单臂梅多斯划船",
+        "单臂地雷管划船",
+        "Meadows Row"
+      ],
+      "description": "侧对杠铃、前后错步站立的单侧地雷管划船，每次训练一侧背部。"
+    },
+    "medicine-ball-throw": {
+      "name": "药球过头掷墙",
+      "aliases": [
+        "药球过头掷墙",
+        "过头药球投掷",
+        "药球过头抛",
+        "Medicine Ball Throw",
+        "MB Throw"
+      ],
+      "description": "以前后分腿站姿完成的过头药球投掷，把球快速向前掷向墙面，再接住反弹球。"
+    },
+    "mountain-climber": {
+      "name": "登山跑",
+      "aliases": [
+        "登山跑",
+        "登山者",
+        "平板登山跑",
+        "直臂平板提膝",
+        "Mountain Climber"
+      ],
+      "description": "在直臂平板支撑姿势下快速交替提膝，既练核心又迅速拉高心率，是最常见的 HIIT 收尾动作。"
+    },
+    "muscle-up": {
+      "name": "双力臂",
+      "aliases": [
+        "双力臂",
+        "单杠双力臂",
+        "杠上双力臂",
+        "引体接臂屈伸",
+        "Muscle-up"
+      ],
+      "description": "在单杠上把高位引体向上和杠上臂屈伸连成一个技能动作，从悬垂过渡到锁定的直臂支撑。"
+    },
+    "narrow-pulldown": {
+      "name": "窄握高位下拉",
+      "aliases": [
+        "窄握高位下拉",
+        "窄距高位下拉",
+        "窄握绳索下拉",
+        "Narrow Pulldown"
+      ],
+      "description": "窄握版高位下拉，负荷偏向背阔肌下部和肱二头肌，是经典垂直拉的窄握变式。"
+    },
+    "neck-curl": {
+      "name": "仰卧负重颈部屈曲",
+      "aliases": [
+        "仰卧负重颈部屈曲",
+        "仰卧颈部屈曲",
+        "杠铃片颈部屈曲",
+        "Neck Curl"
+      ],
+      "description": "仰卧在平板训练凳上，用双手将杠铃片稳在前额，做颈部屈曲以训练颈前侧。"
+    },
+    "neck-extension": {
+      "name": "俯卧颈部伸展",
+      "aliases": [
+        "俯卧颈部伸展",
+        "俯卧抬头",
+        "自重颈后伸",
+        "Prone Neck Extension",
+        "Neck Extension"
+      ],
+      "description": "俯卧在训练凳上，以前臂撑稳上半身，缓慢抬头对抗重力，训练颈部伸肌。"
+    },
+    "neutral-grip-dumbbell-bench-press": {
+      "name": "哑铃对握卧推",
+      "aliases": [
+        "哑铃对握卧推",
+        "对握哑铃卧推",
+        "哑铃锤式卧推",
+        "Neutral-Grip Dumbbell Bench Press"
+      ],
+      "description": "平板哑铃卧推的对握变式。双掌相对，手腕保持中立，双肘贴近身体。"
+    },
+    "neutral-grip-lat-pulldown": {
+      "name": "对握高位下拉",
+      "aliases": [
+        "对握高位下拉",
+        "V形把高位下拉",
+        "中立握高位下拉",
+        "对握下拉",
+        "Neutral-Grip Lat Pulldown"
+      ],
+      "description": "双手掌心相对握住 V 形把做绳索高位下拉，让肩部和手腕保持在较中立的位置。"
+    },
+    "neutral-grip-pull-up": {
+      "name": "对握引体向上",
+      "aliases": [
+        "对握引体向上",
+        "平行握引体向上",
+        "锤式握引体向上",
+        "Neutral-Grip Pull-Up"
+      ],
+      "description": "在平行把手上掌心相对完成的自重引体向上，对肩部更友好。"
+    },
+    "nordic-hamstring-curl": {
+      "name": "北欧挺",
+      "aliases": [
+        "北欧挺",
+        "北欧腿弯举",
+        "北欧挺身",
+        "Nordic Curl",
+        "Nordic Hamstring Curl"
+      ],
+      "description": "跪姿固定双踝，肩、髋、膝保持一线，以膝为支点缓慢前倾，由腘绳肌控制下落。"
+    },
+    "open-book-rotation": {
+      "name": "开书式胸椎旋转",
+      "aliases": [
+        "开书式胸椎旋转",
+        "开书式拉伸",
+        "侧卧胸椎旋转",
+        "开书式",
+        "Open Book Rotation"
+      ],
+      "description": "侧卧胸椎旋转，上侧手臂横过身体向后打开，叠放的双膝保持贴地。"
+    },
+    "open-book-rotations": {
+      "name": "开书式胸椎旋转（双手朝镜头起始）",
+      "aliases": [
+        "开书式胸椎旋转（双手朝镜头起始）",
+        "开书式胸椎旋转（毛巾垫头）",
+        "毛巾垫头开书式旋转",
+        "地面开书式胸椎旋转",
+        "开书式旋转",
+        "Open Book Rotations"
+      ],
+      "description": "在地面上完成的侧卧开书式练习，上侧手臂旋转打开，头部有支撑，叠放的双膝保持贴地。"
+    },
+    "overhead-hold-with-load": {
+      "name": "站姿哑铃过头静态支撑",
+      "aliases": [
+        "站姿哑铃过头静态支撑",
+        "双哑铃过顶静力支撑",
+        "哑铃头顶静态支撑",
+        "哑铃负重过头支撑",
+        "Loaded Overhead Hold",
+        "Overhead Hold with Load"
+      ],
+      "description": "站姿双手各握一只哑铃，伸直双臂在头顶静止保持，练习肩关节稳定性。"
+    },
+    "pallof-press": {
+      "name": "弹力带帕洛夫推",
+      "aliases": [
+        "弹力带帕洛夫推",
+        "帕洛夫推",
+        "弹力带抗旋转推",
+        "Pallof推",
+        "Pallof Press"
+      ],
+      "description": "站姿抗旋转练习：双手握住弹力带，侧对固定点站立，向前推出时躯干保持正对前方。"
+    },
+    "parallel-bar-support-hold": {
+      "name": "直臂支撑（椅子或双杠）",
+      "aliases": [
+        "直臂支撑（椅子或双杠）",
+        "双杠直臂支撑",
+        "双杠静态支撑",
+        "椅上直臂支撑",
+        "Parallel Bar Support Hold",
+        "Parallel Support Hold (chairs or parallel bars)"
+      ],
+      "description": "在双杠上伸直双臂支撑自重，肩部下沉，双膝弯曲，双脚离地，保持姿势。"
+    },
+    "parralel-bar-dips": {
+      "name": "双杠臂屈伸",
+      "aliases": [
+        "双杠臂屈伸",
+        "双杠撑",
+        "双杠支撑臂屈伸",
+        "Dips",
+        "Parallel Bar Dips"
+      ],
+      "description": "在双杠上完成的自重臂屈伸，发展胸部和肱三头肌，是最具挑战的纯自重上肢动作之一。"
+    },
+    "pause-squat": {
+      "name": "停顿深蹲",
+      "aliases": [
+        "停顿深蹲",
+        "暂停深蹲",
+        "底部停顿深蹲",
+        "自重停顿深蹲",
+        "Pause Squat"
+      ],
+      "description": "在底部保持静止的自重深蹲，去掉反弹，让双腿从静止状态重新发力。"
+    },
+    "pendlay-row": {
+      "name": "彭德雷划船",
+      "aliases": [
+        "彭德雷划船",
+        "Pendlay划船",
+        "杠铃死停划船",
+        "爆发式杠铃划船",
+        "Pendlay Row"
+      ],
+      "description": "每次都把杠铃放回地面，从完全静止的状态爆发式拉向腹部的杠铃划船。"
+    },
+    "pendulum-squat-v-squat": {
+      "name": "钟摆深蹲",
+      "aliases": [
+        "钟摆深蹲",
+        "钟摆深蹲机",
+        "挂片式钟摆深蹲",
+        "摆式深蹲",
+        "Pendulum Squat"
+      ],
+      "description": "在带配重平衡的弧线轨迹上完成的器械深蹲，躯干有靠垫支撑，股四头肌在大幅度范围内发力。"
+    },
+    "pike-push-up": {
+      "name": "屈体俯卧撑",
+      "aliases": [
+        "屈体俯卧撑",
+        "屈体撑",
+        "倒V俯卧撑",
+        "折髋俯卧撑",
+        "Pike Push-Up"
+      ],
+      "description": "双手和前脚掌撑地，提髋成倒 V 字，再屈肘将头降向双手附近，给肩部施加类似过头推举的负荷。"
+    },
+    "pilates-mermaid": {
+      "name": "美人鱼式",
+      "aliases": [
+        "美人鱼式",
+        "普拉提美人鱼式",
+        "美人鱼侧弯",
+        "坐姿美人鱼拉伸",
+        "Mermaid"
+      ],
+      "description": "普拉提坐姿侧向拉伸，拉长腹斜肌和背阔肌，同时提升脊柱灵活性、肩部上伸能力和骨盆控制。"
+    },
+    "pistol-squat": {
+      "name": "手枪深蹲",
+      "aliases": [
+        "手枪深蹲",
+        "单腿深蹲",
+        "完整手枪深蹲",
+        "手枪蹲",
+        "Pistol Squat"
+      ],
+      "description": "单腿完成的全幅度深蹲，另一条腿向前伸直作为平衡配重。"
+    },
+    "plate-forward-lunge": {
+      "name": "杠铃片前弓步蹲",
+      "aliases": [
+        "杠铃片前弓步蹲",
+        "抱杠铃片弓步蹲",
+        "杠片前弓步蹲",
+        "Weight Plate Lunge",
+        "Plate Forward Lunge"
+      ],
+      "description": "胸前抱杠铃片做前弓步蹲，通过单腿迈步刺激股四头肌和臀部，是健身房里的经典动作。"
+    },
+    "plate-front-raise": {
+      "name": "杠铃片前平举",
+      "aliases": [
+        "杠铃片前平举",
+        "杠片前平举",
+        "配重片前平举",
+        "举杠铃片",
+        "Plate Front Raise"
+      ],
+      "description": "双手握住一片杠铃片的三点和九点钟位置，把它举至面部高度的前平举。"
+    },
+    "plate-pinch": {
+      "name": "单手杠铃片握持",
+      "aliases": [
+        "单手杠铃片握持",
+        "杠铃片捏握",
+        "单手双片静态握持",
+        "Plate Pinch",
+        "One-Hand Plate Hold"
+      ],
+      "description": "静态握力练习：单手捏住两片并拢杠铃片的上沿并保持。"
+    },
+    "plyometric-kettlebell-push-up": {
+      "name": "壶铃爆发式俯卧撑",
+      "aliases": [
+        "壶铃爆发式俯卧撑",
+        "壶铃交替爆发式俯卧撑",
+        "壶铃换手俯卧撑",
+        "壶铃增强式俯卧撑",
+        "Plyometric Kettlebell Push-Up",
+        "Plyo Kettlebell Pushups"
+      ],
+      "description": "围绕一只固定的壶铃左右交替完成的爆发式俯卧撑，每次换边时换另一只手握住壶铃把手。"
+    },
+    "plyometric-push-up-test": {
+      "name": "爆发式俯卧撑测试（双手离地）",
+      "aliases": [
+        "爆发式俯卧撑测试（双手离地）",
+        "爆发式俯卧撑测试",
+        "爆发式俯卧撑",
+        "腾空俯卧撑",
+        "双手离地俯卧撑",
+        "Plyometric Push-Up Test",
+        "Plyometric Push-Up Test (hands off the floor)"
+      ],
+      "description": "每次推到顶端时双手都离开地面的自重爆发式俯卧撑，用作上肢爆发力测试。"
+    },
+    "pogo-hops": {
+      "name": "弹踝跳",
+      "aliases": [
+        "弹踝跳",
+        "原地弹踝跳",
+        "踝关节弹跳",
+        "Pogo Jumps",
+        "Pogo Hops"
+      ],
+      "description": "踝关节保持刚性的低幅快速原地跳，以小腿和跟腱为弹簧，膝关节几乎不弯曲。"
+    },
+    "power-clean": {
+      "name": "膝下悬垂高翻（无过头推举）",
+      "aliases": [
+        "膝下悬垂高翻（无过头推举）",
+        "膝下悬垂高翻",
+        "膝下高翻",
+        "低位悬垂高翻",
+        "Below-Knee Hang Power Clean",
+        "Power Clean - no overhead press"
+      ],
+      "description": "从膝下悬垂位置爆发提拉杠铃，在肩前以前架接杠，站直即完成动作。"
+    },
+    "press-sit-up": {
+      "name": "仰卧起坐推举",
+      "aliases": [
+        "仰卧起坐推举",
+        "杠铃仰卧起坐推举",
+        "仰卧起坐接推举",
+        "负重推举仰卧起坐",
+        "Press Sit-Up"
+      ],
+      "description": "手持杠铃于胸前做地面仰卧起坐，躯干卷起到半后仰位置时，把杠铃向上推起。"
+    },
+    "prone-lateral-raises": {
+      "name": "俯卧哑铃反向飞鸟",
+      "aliases": [
+        "俯卧哑铃反向飞鸟",
+        "俯卧哑铃侧平举",
+        "上斜凳反向飞鸟",
+        "Prone Lateral Raise",
+        "Prone Lateral Raises"
+      ],
+      "description": "俯卧在上斜训练凳上，让凳面托住胸部，用双手将哑铃向两侧抬起，主要训练三角肌后束。"
+    },
+    "prone-press-up-spinal-extension": {
+      "name": "脊柱伸展（俯卧撑起）",
+      "aliases": [
+        "脊柱伸展（俯卧撑起）",
+        "俯卧撑起式腰椎伸展",
+        "麦肯基俯卧撑起",
+        "McKenzie Prone Press-Up",
+        "Spinal Extension Mobility (prone press-up)"
+      ],
+      "description": "俯卧时伸直双臂撑起胸部，髋部贴垫，让下背部进入伸展。"
+    },
+    "prone-y-t-raises": {
+      "name": "俯卧Y字T字上举",
+      "aliases": [
+        "俯卧Y字T字上举",
+        "俯卧YT上举",
+        "俯卧Y字T字抬臂",
+        "Prone Y-T Raises"
+      ],
+      "description": "俯卧在地面上，双臂先抬成 Y 字，再抬成 T 字，练习肩胛骨控制，锻炼斜方肌下束和三角肌后束。"
+    },
+    "prying-goblet-squat": {
+      "name": "壶铃高脚杯深蹲（底部撑膝后起身）",
+      "aliases": [
+        "壶铃高脚杯深蹲（底部撑膝后起身）",
+        "撬膝高脚杯深蹲",
+        "撑膝高脚杯深蹲",
+        "壶铃撬膝深蹲",
+        "底部停顿高脚杯深蹲",
+        "Prying Goblet Squat"
+      ],
+      "description": "壶铃高脚杯深蹲在最低点停留，用双肘轻轻将双膝向外撑开，打开髋关节。"
+    },
+    "pull-ups": {
+      "name": "引体向上",
+      "aliases": [
+        "引体向上",
+        "正手引体向上",
+        "正握引体向上",
+        "标准引体向上",
+        "Pull-Up",
+        "Pull Ups"
+      ],
+      "description": "经典的自重垂直拉，训练背阔肌、肱二头肌和上背部，是衡量上肢拉力的基准动作。"
+    },
+    "push-jerk": {
+      "name": "借力挺",
+      "aliases": [
+        "借力挺",
+        "杠铃借力挺",
+        "屈膝借力上挺",
+        "Barbell Push Jerk",
+        "Push Jerk"
+      ],
+      "description": "先浅屈膝再蹬地，将肩前的杠铃送至头顶上方，以半蹲姿势接稳杠铃。"
+    },
+    "push-up": {
+      "name": "俯卧撑",
+      "aliases": [
+        "俯卧撑",
+        "标准俯卧撑",
+        "直膝俯卧撑",
+        "Push-Up",
+        "Press-Up",
+        "Push Up"
+      ],
+      "description": "最基础的自重推类动作，用一个可灵活调整难度的动作模式训练胸部、肱三头肌和三角肌前束。"
+    },
+    "push-up-plus": {
+      "name": "俯卧撑加肩胛前伸（地面，计次）",
+      "aliases": [
+        "俯卧撑加肩胛前伸（地面，计次）",
+        "俯卧撑加肩胛前伸",
+        "地面俯卧撑加肩胛前伸",
+        "肩胛前伸俯卧撑",
+        "前锯肌俯卧撑",
+        "Push-Up Plus",
+        "Push-Up Plus on the Floor: Repetitions"
+      ],
+      "description": "在地面俯卧撑顶端再多推一次，让肩胛骨向两侧展开，训练胸部和肩部稳定肌群。"
+    },
+    "quadruped-bent-knee-hip-extension": {
+      "name": "四点跪姿屈膝伸髋",
+      "aliases": [
+        "四点跪姿屈膝伸髋",
+        "跪姿屈膝后踢腿",
+        "驴踢",
+        "Donkey Kick",
+        "Quadruped Bent-Knee Hip Extension"
+      ],
+      "description": "双手撑地、双膝跪地，从髋部带动一条屈膝腿向后上方抬起，脊柱保持稳定。"
+    },
+    "quadruped-thoracic-rotation": {
+      "name": "四点跪姿胸椎旋转",
+      "aliases": [
+        "四点跪姿胸椎旋转",
+        "跪姿手抱头胸椎旋转",
+        "四点支撑胸椎转体",
+        "Quadruped T-Spine Rotation",
+        "Quadruped Thoracic Rotation"
+      ],
+      "description": "四点跪姿的灵活性练习：一只手撑地，另一只手扶住后脑，手肘随胸廓转动，练习中背部旋转。"
+    },
+    "reverse-crunch": {
+      "name": "反向卷腹",
+      "aliases": [
+        "反向卷腹",
+        "反卷腹",
+        "仰卧卷臀",
+        "下腹卷腹",
+        "Reverse Crunch"
+      ],
+      "description": "仰卧腹部卷曲练习，髋部卷离地面，弯曲的膝盖向上越过胸口。"
+    },
+    "reverse-grip-barbell-bench-press": {
+      "name": "杠铃反握卧推",
+      "aliases": [
+        "杠铃反握卧推",
+        "反握杠铃卧推",
+        "反握卧推",
+        "Reverse-Grip Barbell Bench Press"
+      ],
+      "description": "在平板训练凳上以反握完成杠铃卧推，让推举更侧重上胸。"
+    },
+    "reverse-grip-barbell-curl": {
+      "name": "杠铃反握弯举",
+      "aliases": [
+        "杠铃反握弯举",
+        "反握弯举",
+        "正握杠铃弯举",
+        "杠铃反向弯举",
+        "Reverse Curl",
+        "Reverse Grip Barbell Curl"
+      ],
+      "description": "掌心朝下握杠的站姿杠铃弯举，重点训练前臂，肱二头肌辅助发力。"
+    },
+    "reverse-grip-incline-push-up": {
+      "name": "上斜反握俯卧撑",
+      "aliases": [
+        "上斜反握俯卧撑",
+        "反握上斜俯卧撑",
+        "单杠反握俯卧撑",
+        "反手上斜俯卧撑",
+        "Reverse-Grip Incline Push-Up",
+        "Incline Push-Up Reverse Grip"
+      ],
+      "description": "双手反握固定横杆完成的上斜俯卧撑，身体下放靠近横杆再推离，主要训练胸部。"
+    },
+    "reverse-grip-tricep-pushdown": {
+      "name": "绳索反握三头下压",
+      "aliases": [
+        "绳索反握三头下压",
+        "反握绳索下压",
+        "掌心向上三头下压",
+        "Reverse-Grip Tricep Pushdown"
+      ],
+      "description": "掌心朝上反握把杆，肘部贴近身体，用肱三头肌完成较大幅度的伸肘下压。"
+    },
+    "reverse-hack-squat": {
+      "name": "反向哈克深蹲",
+      "aliases": [
+        "反向哈克深蹲",
+        "面朝器械哈克深蹲",
+        "反向哈克蹲",
+        "Reverse Hack Squat"
+      ],
+      "description": "面朝哈克深蹲机做深蹲，通过伸髋和伸膝训练臀部和股四头肌。"
+    },
+    "reverse-hyperextension": {
+      "name": "俯卧反向挺身",
+      "aliases": [
+        "俯卧反向挺身",
+        "反向山羊挺身",
+        "凳上俯卧反向挺身",
+        "俯卧后抬腿",
+        "Reverse Hyperextension"
+      ],
+      "description": "俯卧在训练凳边缘，躯干保持稳定，向后抬起双腿，练习臀部和腘绳肌伸髋发力。"
+    },
+    "reverse-pec-deck": {
+      "name": "反向蝴蝶机",
+      "aliases": [
+        "反向蝴蝶机",
+        "蝴蝶机反向飞鸟",
+        "器械三角肌后束飞鸟",
+        "Reverse Pec Deck"
+      ],
+      "description": "面向蝴蝶机坐稳，让胸部贴靠垫，双臂向外、向后打开，主要训练三角肌后束。"
+    },
+    "rkc-plank": {
+      "name": "RKC平板支撑",
+      "aliases": [
+        "RKC平板支撑",
+        "高张力平板支撑",
+        "全身张力平板支撑",
+        "Hardstyle Plank",
+        "RKC Plank"
+      ],
+      "description": "高张力肘撑平板支撑，全身用力收紧，保持时间短，而不是长时间放松地撑着。"
+    },
+    "roman-chair-45-degree-side-bend": {
+      "name": "45度罗马椅体侧屈（侧卧山羊挺身）",
+      "aliases": [
+        "45度罗马椅体侧屈（侧卧山羊挺身）",
+        "45度罗马椅体侧屈",
+        "侧卧山羊挺身",
+        "45度山羊挺身体侧屈",
+        "罗马椅腹斜肌侧屈",
+        "45° Roman Chair Side Bend",
+        "45° Roman Chair Side Bend (oblique hyperextension)"
+      ],
+      "description": "在 45 度罗马椅上做体侧屈，双脚锁定，双手放在脑后，锻炼腹斜肌且不扭转。"
+    },
+    "romanian-deadlift-hamstring-sweeps": {
+      "name": "罗马尼亚硬拉腘绳肌扫地拉伸",
+      "aliases": [
+        "罗马尼亚硬拉腘绳肌扫地拉伸",
+        "腘绳肌扫地拉伸",
+        "RDL扫地拉伸",
+        "站姿腘绳肌扫地",
+        "Hamstring Sweeps",
+        "Romanian Deadlift Hamstring Sweeps"
+      ],
+      "description": "站姿自重髋铰链配合双臂扫地动作，在动态热身中带动腘绳肌完成全幅度活动。"
+    },
+    "rowing-intervals": {
+      "name": "划船机间歇训练",
+      "aliases": [
+        "划船机间歇训练",
+        "划船机间歇",
+        "测功仪间歇训练",
+        "划船HIIT",
+        "Rowing Intervals"
+      ],
+      "description": "在划船机上反复进行高强度划行，中间以轻松划行恢复，疲劳时仍要保持划桨顺序。"
+    },
+    "rowing-machine-steady-state": {
+      "name": "划船机稳态训练",
+      "aliases": [
+        "划船机稳态训练",
+        "稳态划船",
+        "划船机匀速划",
+        "有氧划船",
+        "Steady State Rowing",
+        "Steady-State Rowing Machine"
+      ],
+      "description": "以可持续的稳定配速持续划船，整段训练保持同一节奏和桨频。"
+    },
+    "rowing-sprint": {
+      "name": "划船机冲刺",
+      "aliases": [
+        "划船机冲刺",
+        "划船机全力冲刺",
+        "测功仪冲刺",
+        "全力划船",
+        "Rowing Sprint"
+      ],
+      "description": "短时全力划船，桨频和腿部蹬伸同时达到峰值，技术必须在这种强度下保持不变形。"
+    },
+    "running-cooldown": {
+      "name": "跑后放松慢跑",
+      "aliases": [
+        "跑后放松慢跑",
+        "放松跑",
+        "跑后整理慢跑",
+        "Cooldown Jog",
+        "Running Cooldown"
+      ],
+      "description": "高强度跑步后的轻松慢跑，保持能说话的强度，让心率和呼吸逐渐降下来。"
+    },
+    "running-intervals": {
+      "name": "间歇跑",
+      "aliases": [
+        "间歇跑",
+        "跑步间歇训练",
+        "速度间歇跑",
+        "间歇跑训练",
+        "Running Intervals"
+      ],
+      "description": "反复进行快速跑段并在中间恢复，跑速远高于你能持续保持的配速。"
+    },
+    "scapular-pull-up": {
+      "name": "肩胛引体",
+      "aliases": [
+        "肩胛引体",
+        "肩胛引体向上",
+        "肩胛下沉引体",
+        "Scapular Pull-up"
+      ],
+      "description": "悬垂时肘部保持伸直，只让肩胛向下向后移动的小幅拉动。"
+    },
+    "seal-row": {
+      "name": "海豹划船",
+      "aliases": [
+        "海豹划船",
+        "俯卧杠铃划船",
+        "胸部支撑杠铃划船",
+        "高凳俯卧划船",
+        "Seal Row"
+      ],
+      "description": "俯卧在垫高的训练凳上做严格的杠铃划船，髋部和下背部不参与发力。"
+    },
+    "seated-ankle-circles": {
+      "name": "坐姿踝关节绕环",
+      "aliases": [
+        "坐姿踝关节绕环",
+        "坐姿脚踝绕环",
+        "坐姿脚踝画圈",
+        "踝关节绕环",
+        "Seated Ankle Circles"
+      ],
+      "description": "坐姿练习踝关节灵活性。保持小腿不动，用一只脚缓慢画圈，另一只脚稳踩地面。"
+    },
+    "seated-barbell-military-press": {
+      "name": "坐姿杠铃军事推举",
+      "aliases": [
+        "坐姿杠铃军事推举",
+        "坐姿杠铃过头推举",
+        "坐姿杠铃颈前推举",
+        "Seated Barbell Military Press"
+      ],
+      "description": "坐在直立靠背的训练凳上，将杠铃从下巴高度垂直推过头顶，主要训练肩部。"
+    },
+    "seated-calf-raise": {
+      "name": "坐姿哑铃提踵",
+      "aliases": [
+        "坐姿哑铃提踵",
+        "坐姿提踵",
+        "哑铃坐姿提踵",
+        "坐姿比目鱼肌提踵",
+        "Seated Calf Raise"
+      ],
+      "description": "坐姿提踵，一只哑铃竖放在靠近膝盖的大腿上，屈膝姿势侧重比目鱼肌。"
+    },
+    "seated-chin-tuck-neck-retraction": {
+      "name": "坐姿收下巴",
+      "aliases": [
+        "坐姿收下巴",
+        "坐姿颈部回缩",
+        "颈椎回缩",
+        "Chin Tuck",
+        "Seated Chin Tuck / Neck Retraction"
+      ],
+      "description": "坐直，将头在肩部上方沿水平方向向后轻移，练习颈深屈肌控制。"
+    },
+    "seated-dumbbell-curl": {
+      "name": "坐姿哑铃弯举",
+      "aliases": [
+        "坐姿哑铃弯举",
+        "靠背哑铃弯举",
+        "坐姿哑铃二头弯举",
+        "Seated Dumbbell Curl"
+      ],
+      "description": "背部贴住靠垫做坐姿哑铃弯举，减少借力摆动，让肱二头肌在可控幅度内发力。"
+    },
+    "seated-hip-rotation-range-test": {
+      "name": "坐姿髋旋转（内旋与外旋幅度）",
+      "aliases": [
+        "坐姿髋旋转（内旋与外旋幅度）",
+        "坐姿髋关节内外旋",
+        "坐姿髋关节雨刷",
+        "手撑90/90髋转换",
+        "Seated Hip Windshield Wipers",
+        "Seated Hip Rotation (internal/external rotation range)"
+      ],
+      "description": "坐在地上，让双膝一起向左右两侧交替倒下，一侧髋内旋时，另一侧髋外旋。"
+    },
+    "seated-lateral-neck-flexion-hold": {
+      "name": "坐姿颈部侧屈（保持）",
+      "aliases": [
+        "坐姿颈部侧屈（保持）",
+        "坐姿颈侧拉伸",
+        "斜方肌上束拉伸",
+        "Seated Lateral Neck Flexion",
+        "Seated Lateral Neck Flexion (Hold)"
+      ],
+      "description": "坐姿下让一侧耳朵靠向同侧肩部并保持，拉伸对侧颈部。"
+    },
+    "seated-leg-curl": {
+      "name": "坐姿腿弯举",
+      "aliases": [
+        "坐姿腿弯举",
+        "坐姿勾腿",
+        "坐姿腘绳肌弯举",
+        "坐姿腿弯举机",
+        "Seated Leg Curl"
+      ],
+      "description": "屈髋坐姿完成的器械腿弯举，脚跟对抗滚轴向下向后勾，为腘绳肌提供负荷。"
+    },
+    "seated-pelvic-tilt-anterior-posterior": {
+      "name": "坐姿骨盆倾斜（前倾与后倾）",
+      "aliases": [
+        "坐姿骨盆倾斜（前倾与后倾）",
+        "坐姿骨盆前后倾",
+        "骨盆前后倾",
+        "骨盆倾斜",
+        "坐姿骨盆摇摆",
+        "Seated Pelvic Tilt",
+        "Seated Pelvic Tilt (Anterior / Posterior)"
+      ],
+      "description": "坐在椅子上让骨盆在挺腰坐和卷尾坐之间前后摇动，练习骨盆前倾和后倾的控制。"
+    },
+    "seated-shoulder-rolls-scapular-retraction": {
+      "name": "坐姿肩胛后缩",
+      "aliases": [
+        "坐姿肩胛后缩",
+        "坐姿肩胛骨后缩",
+        "坐姿夹肩胛",
+        "Seated Scapular Retraction"
+      ],
+      "description": "坐直，双肩放松，双侧肩胛骨朝脊柱靠拢，过程中避免耸肩。"
+    },
+    "seated-thoracic-extension-chest-opener": {
+      "name": "坐姿胸椎伸展（开胸）",
+      "aliases": [
+        "坐姿胸椎伸展（开胸）",
+        "椅背胸椎伸展",
+        "坐姿开胸拉伸",
+        "椅背开胸",
+        "Seated Thoracic Extension (Chest Opener)"
+      ],
+      "description": "坐在椅子上，双手托住后脑勺，以上背部抵住椅背上缘做胸椎伸展，打开胸部。"
+    },
+    "seated-wrist-extensor-stretch": {
+      "name": "坐姿腕伸肌拉伸",
+      "aliases": [
+        "坐姿腕伸肌拉伸",
+        "前臂伸肌拉伸",
+        "网球肘拉伸",
+        "掌心向下手腕拉伸",
+        "Wrist Extensor Stretch",
+        "Seated Wrist Extensor Stretch"
+      ],
+      "description": "坐姿前臂拉伸：用另一只手帮助一侧手腕屈曲，拉长前臂背侧。"
+    },
+    "seated-wrist-flexor-stretch": {
+      "name": "坐姿腕屈肌拉伸",
+      "aliases": [
+        "坐姿腕屈肌拉伸",
+        "前臂屈肌拉伸",
+        "掌心向上手腕拉伸",
+        "辅助手腕屈肌拉伸",
+        "Wrist Flexor Stretch",
+        "Seated Wrist Flexor Stretch"
+      ],
+      "description": "坐姿前臂拉伸：用另一只手轻轻把训练侧手指向后拉，拉长前臂掌侧。"
+    },
+    "selectorized-overhead-press-machine": {
+      "name": "坐姿插片式器械过头推举",
+      "aliases": [
+        "坐姿插片式器械过头推举",
+        "插片式器械肩推",
+        "插销配重肩推",
+        "Selectorized Shoulder Press",
+        "Selectorized Overhead Press Machine"
+      ],
+      "description": "坐靠插片式器械，将耳旁的把手沿固定轨迹向上推，直至双臂伸直。"
+    },
+    "selectorized-torso-rotation-machine": {
+      "name": "插片式器械转体",
+      "aliases": [
+        "插片式器械转体",
+        "转体机",
+        "器械转体",
+        "腹斜肌转体机",
+        "Torso Rotation Machine",
+        "Selectorized Torso Rotation Machine"
+      ],
+      "description": "插片式转体器械，双手固定在把手上，下半身转动，为腹斜肌提供负荷。"
+    },
+    "shadow-boxing": {
+      "name": "空击",
+      "aliases": [
+        "空击",
+        "拳击空击",
+        "空手打拳",
+        "影子拳击",
+        "Shadow Boxing"
+      ],
+      "description": "配合步法和转体向空中打组合拳，用计时回合训练，无需沙袋。"
+    },
+    "side-plank-lateral-raise": {
+      "name": "侧平板支撑侧平举",
+      "aliases": [
+        "侧平板支撑侧平举",
+        "侧平板支撑哑铃侧平举",
+        "侧桥侧平举",
+        "侧撑侧平举",
+        "Side Plank Lateral Raise"
+      ],
+      "description": "在前臂支撑的侧平板支撑中，把一只哑铃从髋部举到肩部正上方的竖直线。"
+    },
+    "single-arm-cable-fly": {
+      "name": "站姿单臂绳索夹胸",
+      "aliases": [
+        "站姿单臂绳索夹胸",
+        "单臂绳索夹胸",
+        "单手龙门架夹胸",
+        "Single-Arm Cable Fly"
+      ],
+      "description": "站姿单臂绳索夹胸以单臂水平内收来训练胸部，同时让躯干抵抗绳索的旋转拉力。"
+    },
+    "single-arm-dumbbell-bench-press": {
+      "name": "单臂哑铃卧推（空手屈肘抬起）",
+      "aliases": [
+        "单臂哑铃卧推（空手屈肘抬起）",
+        "单臂哑铃卧推",
+        "单手哑铃卧推",
+        "平板单臂哑铃卧推",
+        "One Arm Dumbbell Bench Press"
+      ],
+      "description": "仰卧平凳，用一只六角哑铃从胸侧向上推，空手屈肘举在躯干上方。"
+    },
+    "single-arm-dumbbell-overhead-press": {
+      "name": "站姿单臂哑铃过头推举（掌心向前）",
+      "aliases": [
+        "站姿单臂哑铃过头推举（掌心向前）",
+        "站姿单臂哑铃过头推举",
+        "正握单臂哑铃推举",
+        "站姿单手哑铃肩推",
+        "Single-Arm Dumbbell Overhead Press"
+      ],
+      "description": "站姿单手把哑铃从肩旁推至头顶上方，分别训练左右肩部，同时练习躯干抗侧屈。"
+    },
+    "single-arm-dumbbell-snatch": {
+      "name": "单臂哑铃抓举",
+      "aliases": [
+        "单臂哑铃抓举",
+        "哑铃单臂抓举",
+        "哑铃抓举",
+        "单侧哑铃抓举",
+        "Single-Arm DB Snatch"
+      ],
+      "description": "单手把哑铃从地面一口气举到头顶接住，再控制放回，训练全身爆发力。"
+    },
+    "single-arm-incline-lateral-raise": {
+      "name": "上斜侧卧单臂哑铃侧平举",
+      "aliases": [
+        "上斜侧卧单臂哑铃侧平举",
+        "侧卧单臂侧平举",
+        "上斜凳单臂侧平举",
+        "One-Arm Incline Lateral Raise"
+      ],
+      "description": "侧卧在上斜训练凳上，用单臂把哑铃从髋旁沿弧线举过头部，主要训练三角肌中束。"
+    },
+    "single-arm-kettlebell-military-press-to-side": {
+      "name": "站姿单臂壶铃军事推举（侧向）",
+      "aliases": [
+        "站姿单臂壶铃军事推举（侧向）",
+        "单臂壶铃军事推举",
+        "站姿单臂壶铃肩推",
+        "单臂壶铃侧向推举",
+        "One-Arm Kettlebell Military Press To Side"
+      ],
+      "description": "站姿单手持壶铃，从前架位向上推举，在头部略外侧的正上方伸直手臂。"
+    },
+    "single-arm-landmine-press": {
+      "name": "单臂地雷管推举",
+      "aliases": [
+        "单臂地雷管推举",
+        "单手地雷管推举",
+        "单臂地雷管肩推",
+        "单侧地雷管推举",
+        "Single-Arm Landmine Press"
+      ],
+      "description": "从肩旁单臂推举一端固定在地雷管上的杠铃，沿杠铃弧线向上、向前推出。"
+    },
+    "single-arm-landmine-row": {
+      "name": "俯身单臂地雷管划船（拉向髋部）",
+      "aliases": [
+        "俯身单臂地雷管划船（拉向髋部）",
+        "俯身单臂地雷管划船",
+        "俯身单手杠铃划船",
+        "单臂长杠划船",
+        "跨杠单臂杠铃划船",
+        "Bent Over One-Arm Long Bar Row"
+      ],
+      "description": "固定杠铃远端，屈髋俯身，单手握住杠铃片内侧，将杠铃拉向髋部。"
+    },
+    "single-arm-lat-pulldown": {
+      "name": "单臂高位下拉",
+      "aliases": [
+        "单臂高位下拉",
+        "单手高位下拉",
+        "单臂绳索高位下拉",
+        "单侧高位下拉",
+        "Single-Arm Lat Pulldown"
+      ],
+      "description": "单臂拉动绳索，逐侧训练背阔肌，让肩胛骨充分活动。"
+    },
+    "single-arm-overhead-cable-extension": {
+      "name": "单臂绳索颈后臂屈伸",
+      "aliases": [
+        "单臂绳索颈后臂屈伸",
+        "单臂绳索过头臂屈伸",
+        "低位绳索单臂颈后臂屈伸",
+        "Single-Arm Overhead Cable Extension"
+      ],
+      "description": "站姿单臂握把举过头顶，对抗绳索阻力做颈后屈肘和伸肘，单侧训练肱三头肌。"
+    },
+    "single-arm-tricep-extension": {
+      "name": "坐姿单臂哑铃颈后臂屈伸",
+      "aliases": [
+        "坐姿单臂哑铃颈后臂屈伸",
+        "坐姿单臂颈后臂屈伸",
+        "单臂哑铃过头臂屈伸",
+        "Single-Arm Dumbbell Overhead Extension",
+        "Single-Arm Tricep Extension"
+      ],
+      "description": "坐姿单臂握哑铃，屈肘将哑铃下放至头后，再向上伸肘至手臂伸直。"
+    },
+    "single-leg-back-extension": {
+      "name": "单腿45度山羊挺身",
+      "aliases": [
+        "单腿45度山羊挺身",
+        "单腿罗马椅挺身",
+        "单腿山羊挺身",
+        "单腿背伸",
+        "Single-Leg Back Extension"
+      ],
+      "description": "在 45 度山羊挺身凳上单腿完成的背伸，一侧脚踝固定在滚垫下，由工作侧髋部发力，脊柱保持中立。"
+    },
+    "single-leg-balance": {
+      "name": "单腿站立平衡（踝关节本体感觉）",
+      "aliases": [
+        "单腿站立平衡（踝关节本体感觉）",
+        "单腿站立",
+        "单脚站立平衡",
+        "提膝单腿平衡",
+        "Single-Leg Balance",
+        "Single-Leg Balance (Ankle Proprioception)"
+      ],
+      "description": "单腿站立，抬起对侧膝盖，通过细微调整练习踝关节和髋关节的稳定性。"
+    },
+    "single-leg-balance-reach": {
+      "name": "单腿平衡触地",
+      "aliases": [
+        "单腿平衡触地",
+        "单腿侧向触地",
+        "单腿交叉点地",
+        "Single-Leg Balance Reach"
+      ],
+      "description": "单脚站稳，让另一脚伸出再收回，同时保持支撑侧髋部和躯干对齐。"
+    },
+    "single-leg-barbell-squat": {
+      "name": "杠铃保加利亚分腿蹲（后脚垫低箱）",
+      "aliases": [
+        "杠铃保加利亚分腿蹲（后脚垫低箱）",
+        "杠铃保加利亚分腿蹲",
+        "后脚垫高杠铃分腿蹲",
+        "杠铃保加利亚蹲",
+        "Barbell Bulgarian Split Squat",
+        "One Leg Barbell Squat"
+      ],
+      "description": "将后脚搭在低跳箱上，杠铃横放在上背部，以前腿为主下蹲至大腿接近水平。"
+    },
+    "single-leg-bound": {
+      "name": "单腿跨步跳",
+      "aliases": [
+        "单腿跨步跳",
+        "单脚连续跨跳",
+        "单足跳",
+        "同侧单腿跨跳",
+        "Single-Leg Bound"
+      ],
+      "description": "同一只脚连续向前跨跳，有明显的腾空阶段，并用同一只脚控制落地。"
+    },
+    "single-leg-dumbbell-romanian-deadlift": {
+      "name": "单腿哑铃罗马尼亚硬拉",
+      "aliases": [
+        "单腿哑铃罗马尼亚硬拉",
+        "哑铃单腿罗马尼亚硬拉",
+        "单腿哑铃RDL",
+        "单腿硬拉",
+        "Single-Leg Dumbbell RDL",
+        "Single-Leg Dumbbell Romanian Deadlift"
+      ],
+      "description": "双手持哑铃的单腿髋铰链，为一侧腘绳肌和臀肌提供负荷，另一条腿向后伸出。"
+    },
+    "single-leg-glute-bridge": {
+      "name": "单腿臀桥",
+      "aliases": [
+        "单腿臀桥",
+        "单脚臀桥",
+        "单腿仰卧臀桥",
+        "Single-Leg Glute Bridge",
+        "Single Leg Glute Bridge"
+      ],
+      "description": "仰卧做单侧伸髋，一脚踩地发力，另一腿抬离地面，着重训练支撑侧臀部。"
+    },
+    "single-leg-hip-thrust": {
+      "name": "单腿臀推",
+      "description": "头和上背部贴地，用一条腿发力抬髋，另一条腿伸直悬空。",
+      "aliases": [
+        "单腿臀推",
+        "地面单腿臀推",
+        "单脚臀推",
+        "Single-Leg Hip Thrust"
+      ]
+    },
+    "single-leg-hop": {
+      "name": "单腿跳",
+      "aliases": [
+        "单腿跳",
+        "单脚跳",
+        "单腿跳跃",
+        "单腿跳稳",
+        "Single-Leg Hop"
+      ],
+      "description": "同一只脚完成的单腿跳，双臂成跑步摆臂姿势，用一条腿起跳、短暂腾空后落地。"
+    },
+    "single-leg-kettlebell-romanian-deadlift-deficit": {
+      "name": "单腿壶铃罗马尼亚硬拉（支撑脚垫高）",
+      "aliases": [
+        "单腿壶铃罗马尼亚硬拉（支撑脚垫高）",
+        "垫高单腿壶铃罗马尼亚硬拉",
+        "双壶铃单腿硬拉（支撑脚垫高）",
+        "垫高单腿壶铃RDL",
+        "Deficit Single-Leg Kettlebell RDL",
+        "Single-Leg Kettlebell Romanian Deadlift (Deficit)"
+      ],
+      "description": "支撑脚踩在低台上，双手各持一只壶铃做单腿罗马尼亚硬拉。"
+    },
+    "single-leg-press": {
+      "name": "坐姿单腿腿举（插片式）",
+      "aliases": [
+        "坐姿单腿腿举（插片式）",
+        "单腿腿举",
+        "器械单腿腿举",
+        "单侧腿举",
+        "单腿蹬腿",
+        "Single-Leg Press"
+      ],
+      "description": "一次用一条腿完成的器械腿举，躯干全程有支撑，负荷集中在股四头肌。"
+    },
+    "single-leg-standing-calf-raise": {
+      "name": "站姿单腿双哑铃提踵（平地）",
+      "aliases": [
+        "站姿单腿双哑铃提踵（平地）",
+        "站姿单腿哑铃提踵",
+        "单腿提踵",
+        "站姿单腿提踵",
+        "单脚提踵",
+        "Single-Leg Standing Calf Raise"
+      ],
+      "description": "双手各持一只哑铃、单腿站在地面上完成的提踵，脚跟抬起和下放时为支撑侧小腿施加负荷。"
+    },
+    "single-leg-step-down": {
+      "name": "单腿下阶",
+      "aliases": [
+        "单腿下阶",
+        "下阶点地",
+        "跳箱下阶点地",
+        "单腿下台阶",
+        "Single-Leg Step-Down"
+      ],
+      "description": "站在低箱上单腿下放，游离脚在箱旁轻点地面，再蹬回箱顶。"
+    },
+    "single-legged-romanian-deadlifts": {
+      "name": "自重单腿罗马尼亚硬拉",
+      "aliases": [
+        "自重单腿罗马尼亚硬拉",
+        "单腿罗马尼亚硬拉",
+        "徒手单腿罗马尼亚硬拉",
+        "自重单腿RDL",
+        "Bodyweight Single-Leg Romanian Deadlift",
+        "Single Legged Romanian Deadlifts"
+      ],
+      "description": "用自重做单腿髋铰链，训练支撑腿一侧的臀部和腘绳肌，同时锻炼平衡。"
+    },
+    "sissy-squat": {
+      "name": "西斯深蹲",
+      "aliases": [
+        "西斯深蹲",
+        "器械西斯深蹲",
+        "自重西斯深蹲",
+        "西斯蹲",
+        "Sissy Squat"
+      ],
+      "description": "借助器械支撑的深蹲，小腿保持固定，屈膝屈髋下降到类似坐姿的位置。"
+    },
+    "sit-up": {
+      "name": "仰卧起坐",
+      "aliases": [
+        "仰卧起坐",
+        "地面仰卧起坐",
+        "完整仰卧起坐",
+        "仰卧坐起",
+        "Sit-Up"
+      ],
+      "description": "仰卧全幅度躯干卷起，屈膝，把躯干从地面坐起。"
+    },
+    "skater-bound": {
+      "name": "滑冰跳",
+      "aliases": [
+        "滑冰跳",
+        "滑冰者跳",
+        "侧向跨步跳",
+        "左右滑冰跳",
+        "Skater Bound"
+      ],
+      "description": "左右侧向跨步跳，一只脚蹬地腾空，以滑冰步伐用另一只脚落地。"
+    },
+    "ski-erg": {
+      "name": "滑雪机",
+      "aliases": [
+        "滑雪机",
+        "滑雪机双杖推撑",
+        "滑雪测功仪",
+        "越野滑雪机",
+        "Ski Erg"
+      ],
+      "description": "站在滑雪机前做双杖推撑，以髋部为轴前屈，把两个把手向下拉到大腿下部两侧。"
+    },
+    "sled-pull": {
+      "name": "拉雪橇",
+      "aliases": [
+        "拉雪橇",
+        "雪橇拉绳",
+        "交替拉绳拉雪橇",
+        "负重雪橇拉",
+        "Sled Pull"
+      ],
+      "description": "保持稳定的半蹲姿势，双手交替拉绳，把雪橇拉向自己。"
+    },
+    "sled-push": {
+      "name": "推雪橇",
+      "aliases": [
+        "推雪橇",
+        "推雪橇车",
+        "负重雪橇推",
+        "Prowler Push",
+        "Sled Push"
+      ],
+      "description": "从前倾的运动站姿出发，通过反复伸髋伸膝推动负重雪橇向前。"
+    },
+    "slider-adductor-slide": {
+      "name": "跪姿滑盘髋内收（滑盘内收测试）",
+      "aliases": [
+        "跪姿滑盘髋内收（滑盘内收测试）",
+        "跪姿滑盘髋内收",
+        "滑盘内收",
+        "滑盘大腿内侧滑动",
+        "Adductor Slide",
+        "Adductor Slide (slider adduction test)"
+      ],
+      "description": "单膝跪姿的滑盘练习：一只脚向侧面滑出再收回，以缓慢可控的滑动给内收肌施加负荷。"
+    },
+    "slider-leg-curl": {
+      "name": "滑盘腿弯举",
+      "aliases": [
+        "滑盘腿弯举",
+        "单腿滑盘腿弯举",
+        "单腿滑盘勾腿",
+        "滑盘腘绳肌弯举",
+        "Slider Leg Curl"
+      ],
+      "description": "单腿臀桥姿势下，一只脚跟踩着小圆滑盘向内收，再向外伸出。"
+    },
+    "smith-machine-bench-press": {
+      "name": "史密斯卧推",
+      "aliases": [
+        "史密斯卧推",
+        "史密斯机卧推",
+        "平板史密斯卧推",
+        "Smith Machine Bench Press"
+      ],
+      "description": "在史密斯机内完成平板卧推，杠铃沿固定的竖直导轨移动。"
+    },
+    "smith-machine-bent-over-row": {
+      "name": "俯身史密斯划船",
+      "aliases": [
+        "俯身史密斯划船",
+        "史密斯俯身划船",
+        "史密斯机划船",
+        "固定轨迹俯身划船",
+        "Smith Machine Bent-Over Row"
+      ],
+      "description": "在史密斯机上完成的俯身划船，固定的杠铃轨迹保持路线稳定，只需专注把杠铃拉向躯干。"
+    },
+    "smith-machine-bulgarian-split-squat": {
+      "name": "史密斯保加利亚分腿蹲（后脚踩凳）",
+      "aliases": [
+        "史密斯保加利亚分腿蹲（后脚踩凳）",
+        "史密斯保加利亚分腿蹲",
+        "史密斯机保加利亚分腿蹲",
+        "史密斯后脚垫高分腿蹲",
+        "Smith Machine Bulgarian Split Squat",
+        "Smith Machine Bulgarian Split Squat (rear foot on bench)"
+      ],
+      "description": "在史密斯机上做的单腿深蹲，后脚踩在训练凳上，沿固定杠铃轨迹给前腿股四头肌和臀部施加负荷。"
+    },
+    "smith-machine-calf-raise": {
+      "name": "史密斯提踵",
+      "aliases": [
+        "史密斯提踵",
+        "史密斯机提踵",
+        "史密斯站姿提踵",
+        "Smith Calf Raise",
+        "Smith Machine Calf Raise"
+      ],
+      "description": "在史密斯机杠铃杆下完成的负重站姿提踵，双脚站在平台上。"
+    },
+    "smith-machine-close-grip-bench-press": {
+      "name": "史密斯窄握卧推",
+      "aliases": [
+        "史密斯窄握卧推",
+        "史密斯机窄握卧推",
+        "史密斯窄距卧推",
+        "Smith Machine Close Grip Bench Press"
+      ],
+      "description": "在史密斯机上做窄握卧推，沿固定轨迹推举，训练重点放在肱三头肌。"
+    },
+    "smith-machine-decline-bench-press": {
+      "name": "下斜史密斯卧推",
+      "aliases": [
+        "下斜史密斯卧推",
+        "史密斯下斜卧推",
+        "史密斯机下斜卧推",
+        "Smith Machine Decline Bench Press"
+      ],
+      "description": "在下斜训练凳上做史密斯卧推。杠铃沿导轨平稳下放，再有控制地推起。"
+    },
+    "smith-machine-front-squat": {
+      "name": "史密斯前蹲",
+      "aliases": [
+        "史密斯前蹲",
+        "史密斯机前蹲",
+        "史密斯颈前深蹲",
+        "Smith Front Squat",
+        "Smith Machine Front Squat"
+      ],
+      "description": "在史密斯机导轨上完成的前架深蹲，躯干保持直立，让股四头肌承担主要工作。"
+    },
+    "smith-machine-incline-bench-press": {
+      "name": "上斜史密斯卧推",
+      "aliases": [
+        "上斜史密斯卧推",
+        "史密斯上斜卧推",
+        "史密斯机上斜推胸",
+        "Smith Machine Incline Bench Press"
+      ],
+      "description": "在史密斯机上沿固定导轨完成上斜卧推，更侧重训练上胸。"
+    },
+    "smith-machine-overhead-press": {
+      "name": "坐姿史密斯过头推举（有靠背）",
+      "aliases": [
+        "坐姿史密斯过头推举（有靠背）",
+        "靠背史密斯肩推",
+        "史密斯机靠背坐姿推举",
+        "Smith Machine Overhead Press"
+      ],
+      "description": "背靠训练凳，用史密斯机将杠铃从眼睛高度沿导轨推至双臂接近伸直。"
+    },
+    "smith-machine-seated-overhead-press": {
+      "name": "坐姿史密斯过头推举（无靠背）",
+      "aliases": [
+        "坐姿史密斯过头推举（无靠背）",
+        "平凳史密斯肩推",
+        "无靠背史密斯坐姿推举",
+        "Seated Smith Machine Overhead Press",
+        "Smith Machine Seated Overhead Press"
+      ],
+      "description": "坐在平板训练凳上，躯干直立，将史密斯机杠铃从下巴高度沿导轨推至双臂接近伸直。"
+    },
+    "smith-machine-single-arm-shoulder-press-seated-side-on": {
+      "name": "坐姿单臂史密斯肩推（侧向）",
+      "aliases": [
+        "坐姿单臂史密斯肩推（侧向）",
+        "单臂史密斯坐姿推举",
+        "侧坐单臂史密斯肩推",
+        "Seated Side-On Single-Arm Smith Shoulder Press",
+        "Single-Arm Smith Machine Shoulder Press (seated, side-on)"
+      ],
+      "description": "侧坐在史密斯机内做单臂过头推举，空闲手搭在大腿上，训练肩部和肱三头肌。"
+    },
+    "smith-machine-squat": {
+      "name": "史密斯深蹲",
+      "aliases": [
+        "史密斯深蹲",
+        "史密斯机深蹲",
+        "史密斯颈后深蹲",
+        "固定轨迹深蹲",
+        "Smith Machine Squat"
+      ],
+      "description": "在史密斯机上把杠铃置于背部做深蹲，固定的杠铃轨迹省去了大部分稳定身体的工作。"
+    },
+    "smith-machine-standing-shrugs": {
+      "name": "站姿史密斯耸肩",
+      "aliases": [
+        "站姿史密斯耸肩",
+        "史密斯耸肩",
+        "史密斯机杠铃耸肩",
+        "Smith Machine Shrug",
+        "Smith Machine Standing Shrugs"
+      ],
+      "description": "在史密斯机上做站姿耸肩，杠沿固定轨迹移动，便于集中锻炼斜方肌上束和逐步增加负荷。"
+    },
+    "smith-machine-sumo-romanian-deadlift": {
+      "name": "史密斯相扑罗马尼亚硬拉",
+      "aliases": [
+        "史密斯相扑罗马尼亚硬拉",
+        "史密斯机相扑罗马尼亚硬拉",
+        "史密斯宽站距罗马尼亚硬拉",
+        "史密斯相扑RDL",
+        "Smith Machine Sumo Romanian Deadlift"
+      ],
+      "description": "在史密斯机上用相扑站姿做罗马尼亚硬拉。杠铃杆沿导轨移动，宽站距让臀部和腘绳肌内侧承担更多负荷。"
+    },
+    "snap-down-landing": {
+      "name": "快速下落缓冲",
+      "aliases": [
+        "快速下落缓冲",
+        "落地缓冲练习",
+        "摆臂下落缓冲",
+        "Snap Down",
+        "Snap-Down Landing"
+      ],
+      "description": "落地缓冲练习：双臂上举过头，再迅速下摆，落成运动员四分之一蹲并保持。"
+    },
+    "snatch-grip-deadlift": {
+      "name": "抓举握硬拉",
+      "aliases": [
+        "抓举握硬拉",
+        "抓举宽握硬拉",
+        "宽握杠铃硬拉",
+        "抓举式硬拉",
+        "Snatch-Grip Deadlift"
+      ],
+      "description": "用抓举时的超宽握距做硬拉，起始位置更低，上背部需要承受更大的负荷。"
+    },
+    "snatch-grip-high-pull": {
+      "name": "抓举握高拉",
+      "aliases": [
+        "抓举握高拉",
+        "抓举高拉",
+        "杠铃宽握高拉",
+        "Snatch High Pull",
+        "Snatch-Grip High Pull"
+      ],
+      "description": "用抓举宽握握住杠铃，爆发伸髋伸膝后快速耸肩，双肘向上、向外提拉。"
+    },
+    "snatch-pull": {
+      "name": "杠铃抓举提拉",
+      "aliases": [
+        "杠铃抓举提拉",
+        "抓举提拉",
+        "抓举拉",
+        "Snatch Pull"
+      ],
+      "description": "用抓举宽握做大重量提拉，练习抓举的蹬伸发力和杠铃轨迹，无需接杠。"
+    },
+    "spider-curl": {
+      "name": "蜘蛛弯举",
+      "aliases": [
+        "蜘蛛弯举",
+        "哑铃蜘蛛弯举",
+        "俯卧哑铃弯举",
+        "上斜凳俯卧蜘蛛弯举",
+        "Spider Curl"
+      ],
+      "description": "俯卧在上斜训练凳上，胸部由凳面支撑，双臂从肩部下方自然垂下做弯举。"
+    },
+    "spiderman-stretch": {
+      "name": "蜘蛛侠拉伸",
+      "aliases": [
+        "蜘蛛侠拉伸",
+        "蜘蛛人拉伸",
+        "蜘蛛侠弓步",
+        "弓步开髋拉伸",
+        "Spiderman Stretch"
+      ],
+      "description": "双手支撑的开髋动作：一只脚迈到同侧手外侧，后膝落到地面。"
+    },
+    "split-jerk": {
+      "name": "箭步挺",
+      "aliases": [
+        "箭步挺",
+        "杠铃箭步挺",
+        "分腿挺举",
+        "箭步挺举",
+        "Split Jerk"
+      ],
+      "description": "一种爆发式过头举，浅预蹲和腿部发力把杠铃送上去，双脚前后分开接住杠铃。"
+    },
+    "split-squat-isometric-hold": {
+      "name": "分腿蹲等长保持",
+      "aliases": [
+        "分腿蹲等长保持",
+        "等长分腿蹲",
+        "静态分腿蹲",
+        "弓步静蹲",
+        "Split Squat Hold",
+        "Split Squat Isometric Hold"
+      ],
+      "description": "在接近弓步最低点的位置保持分腿站姿不动，后膝悬停在离地不远处。"
+    },
+    "squat-thrusts": {
+      "name": "立卧撑",
+      "aliases": [
+        "立卧撑",
+        "深蹲伸腿",
+        "四步立卧撑",
+        "简化波比跳",
+        "Squat Thrust",
+        "Squat Thrusts"
+      ],
+      "description": "自重从地面到站立的连贯动作：下蹲、短暂的直臂平板支撑，再回到站立，结尾不跳。"
+    },
+    "squat-to-calf-raise": {
+      "name": "深蹲接提踵",
+      "aliases": [
+        "深蹲接提踵",
+        "自重深蹲接提踵",
+        "深蹲加提踵",
+        "Bodyweight Squat to Calf Raise",
+        "Squat to Calf Raise"
+      ],
+      "description": "双臂交叉抱于胸前，做一次自重深蹲后接提踵，同时锻炼股四头肌、臀部和小腿。"
+    },
+    "stability-ball-feet-elevated-push-up": {
+      "name": "脚垫高健身球俯卧撑",
+      "aliases": [
+        "脚垫高健身球俯卧撑",
+        "脚踩健身球俯卧撑",
+        "健身球下斜俯卧撑",
+        "瑞士球下斜俯卧撑",
+        "Stability Ball Feet-Elevated Push-Up",
+        "Push-Ups Feet On Exercise Ball"
+      ],
+      "description": "双脚放在健身球上完成的俯卧撑，躯干必须保持稳固，由胸部主导推起。"
+    },
+    "stability-ball-leg-curl": {
+      "name": "健身球腿弯举",
+      "aliases": [
+        "健身球腿弯举",
+        "瑞士球腿弯举",
+        "瑜伽球腿弯举",
+        "健身球勾腿",
+        "Stability Ball Leg Curl"
+      ],
+      "description": "仰卧臀桥，脚跟放在健身球上，把球拉向髋部，骨盆始终保持抬起。"
+    },
+    "stair-climber": {
+      "name": "爬楼机",
+      "aliases": [
+        "爬楼机",
+        "健身房爬楼机",
+        "楼梯机",
+        "登阶机",
+        "Stair Climber"
+      ],
+      "description": "在循环运行的台阶上连续踏步，靠伸髋和伸膝肌群发力，逐级向上。"
+    },
+    "standing-alternating-dumbbell-overhead-press": {
+      "name": "站姿交替哑铃过头推举",
+      "aliases": [
+        "站姿交替哑铃过头推举",
+        "站姿哑铃交替肩推",
+        "双哑铃轮流推举",
+        "Standing Alternating Dumbbell Press"
+      ],
+      "description": "站姿将两只哑铃持于肩旁，每次只推起一侧，另一侧维持原位，放回后换手。"
+    },
+    "standing-cable-chop": {
+      "name": "绳索伐木式转体（斜下拉转脚移重心）",
+      "aliases": [
+        "绳索伐木式转体（斜下拉转脚移重心）",
+        "站姿绳索伐木式转体",
+        "站姿绳索劈砍",
+        "高位到低位绳索伐木",
+        "Standing Cable Chop"
+      ],
+      "description": "沿对角线拉动高位绳索把手，从器械一侧的头部高度拉到远侧髋部外侧，转动躯干训练腹斜肌和腹肌。"
+    },
+    "standing-cable-hip-abduction": {
+      "name": "站姿绳索髋外展（绳索经身前）",
+      "aliases": [
+        "站姿绳索髋外展（绳索经身前）",
+        "站姿绳索髋外展",
+        "站姿龙门架髋外展",
+        "站姿拉力器外展",
+        "Standing Cable Hip Abduction"
+      ],
+      "description": "站姿用一条腿对抗低位绳索的拉力向侧方抬起，集中训练髋外展肌群。"
+    },
+    "standing-calf-raise-machine": {
+      "name": "站姿提踵（器械）",
+      "aliases": [
+        "站姿提踵（器械）",
+        "站姿器械提踵",
+        "站姿提踵机",
+        "Standing Calf Raise Machine",
+        "Machine Standing Calf Raise",
+        "Standing Calf Raise (Machine)"
+      ],
+      "description": "肩部承重的站姿提踵机动作，膝关节伸直，脚跟可自由下沉到平台以下。"
+    },
+    "standing-calf-raise-machine-shrug": {
+      "name": "站姿提踵机耸肩",
+      "aliases": [
+        "站姿提踵机耸肩",
+        "提踵机耸肩",
+        "站姿提踵器械耸肩",
+        "Calf Raise Machine Shrug",
+        "Shrug on a standing calf raise machine"
+      ],
+      "description": "利用站姿提踵机的肩垫施加负荷，双手无需抓握，靠双肩上提锻炼斜方肌。"
+    },
+    "standing-dumbbell-overhead-press": {
+      "name": "站姿哑铃过头推举",
+      "aliases": [
+        "站姿哑铃过头推举",
+        "站姿双哑铃肩推",
+        "站姿正握哑铃推举",
+        "Standing Dumbbell Overhead Press",
+        "Standing Dumbbell Press"
+      ],
+      "description": "站姿持双哑铃，掌心朝前，从肩旁同步推过头顶，再一同放回。"
+    },
+    "standing-neutral-grip-dumbbell-overhead-press": {
+      "name": "站姿哑铃掌心朝内过头推举",
+      "aliases": [
+        "站姿哑铃掌心朝内过头推举",
+        "站姿哑铃对握推举",
+        "站姿哑铃锤式肩推",
+        "Neutral-Grip Standing Dumbbell Press",
+        "Standing Palms-In Dumbbell Press"
+      ],
+      "description": "站姿持双哑铃，掌心大致相对，双肘从身体两侧起动，将两只哑铃同时推过头顶。"
+    },
+    "standing-wall-shoulder-opening-stretch": {
+      "name": "站姿扶墙开肩拉伸",
+      "aliases": [
+        "站姿扶墙开肩拉伸",
+        "直臂扶墙拉伸",
+        "单臂扶墙拉胸",
+        "Wall Shoulder Stretch",
+        "Standing Wall Shoulder Opening Stretch"
+      ],
+      "description": "侧身站在墙旁，单手在肩高处撑墙，转动胸口远离撑墙手，拉伸胸部和肩部前侧。"
+    },
+    "steady-state-ride": {
+      "name": "稳态骑行",
+      "aliases": [
+        "稳态骑行",
+        "匀速骑行",
+        "二区骑行",
+        "耐力骑行",
+        "Steady State Ride"
+      ],
+      "description": "以一个可持续的阻力和踏频持续坐姿踩踏，强度保持在乳酸阈以下。"
+    },
+    "step-down-to-balance": {
+      "name": "下阶平衡",
+      "aliases": [
+        "下阶平衡",
+        "平衡下阶",
+        "单腿下阶平衡",
+        "脚跟悬停下阶",
+        "Step-Down to Balance"
+      ],
+      "description": "从小台子上单腿下放：游离脚脚跟悬停在地面上方，然后由支撑腿站回。"
+    },
+    "step-up": {
+      "name": "自重登阶提膝",
+      "aliases": [
+        "自重登阶提膝",
+        "登阶",
+        "登阶提膝",
+        "上台阶",
+        "登台阶",
+        "Step-Up",
+        "Step Up"
+      ],
+      "description": "前腿踏上低平台，顶端后腿提膝收尾，再可控地走下台阶。"
+    },
+    "straight-arm-lat-pulldown": {
+      "name": "站姿绳索直臂下压",
+      "aliases": [
+        "站姿绳索直臂下压",
+        "绳索直臂下压",
+        "站姿直臂下拉",
+        "龙门架直臂下压",
+        "Straight-Arm Pulldown",
+        "Straight-Arm Lat Pulldown"
+      ],
+      "description": "站姿握住绳索把手，双臂接近伸直，通过肩伸展将把手向下拉，让背阔肌持续受力。"
+    },
+    "straight-arm-rope-pulldown-light": {
+      "name": "三头绳直臂下压（轻重量）",
+      "aliases": [
+        "三头绳直臂下压（轻重量）",
+        "轻重量直臂下压",
+        "绳索直臂下拉",
+        "站姿直臂下拉",
+        "Straight Arm Rope Pulldown",
+        "Straight Arm Rope Pulldown (Light)"
+      ],
+      "description": "站姿三头绳直臂下压：肩关节伸展，双手从高处向大腿方向扫下。"
+    },
+    "straight-bar-bench-mid-row": {
+      "name": "凳上俯身杠铃划船",
+      "aliases": [
+        "凳上俯身杠铃划船",
+        "站凳杠铃划船",
+        "训练凳上杠铃划船",
+        "Straight Bar Bench Mid Rows"
+      ],
+      "description": "站在平板训练凳一端完成的俯身杠铃划船，把杠铃拉向躯干中部。"
+    },
+    "sumo-deadlift": {
+      "name": "相扑硬拉",
+      "aliases": [
+        "相扑硬拉",
+        "杠铃相扑硬拉",
+        "相扑式硬拉",
+        "宽站距杠铃硬拉",
+        "Sumo Deadlift"
+      ],
+      "description": "宽站距杠铃硬拉。臀部在两脚之间下沉，双手在膝内侧握杠，从小腿下段将杠铃拉起至完全站直。"
+    },
+    "supermans": {
+      "name": "超人式",
+      "aliases": [
+        "超人式",
+        "超人飞",
+        "俯卧两头起",
+        "Superman",
+        "Supermans"
+      ],
+      "description": "俯卧时同时抬起胸部、双臂和双腿，以自重强化下背部、臀部和后链。"
+    },
+    "supine-overhead-shoulder-flexion-test": {
+      "name": "仰卧肩屈（双臂过头下放）",
+      "aliases": [
+        "仰卧肩屈（双臂过头下放）",
+        "仰卧肩屈测试",
+        "仰卧双臂过头上举",
+        "仰卧过头上举测试",
+        "Supine Shoulder Flexion (arms overhead to the floor)"
+      ],
+      "description": "屈膝仰卧，将伸直的双臂一起往头后放低，靠近地面后再举回垂直位。"
+    },
+    "suspension-assisted-hip-hinge": {
+      "name": "悬挂带辅助髋铰链",
+      "aliases": [
+        "悬挂带辅助髋铰链",
+        "悬挂带髋铰链",
+        "悬挂带辅助髋铰链练习",
+        "Suspension Assisted Hip Hinge"
+      ],
+      "description": "站姿双手握住悬挂带把手，手臂伸直、带身张紧，借助轻微支撑练习髋铰链。"
+    },
+    "suspension-assisted-jump-squat": {
+      "name": "悬挂带辅助深蹲跳",
+      "aliases": [
+        "悬挂带辅助深蹲跳",
+        "悬挂带深蹲跳",
+        "悬挂带辅助跳跃深蹲",
+        "悬吊带深蹲跳",
+        "Suspension Strap Jump Squat",
+        "Suspension Assisted Jump Squat"
+      ],
+      "description": "双手握住悬挂带把手保持平衡下蹲，然后起跳，轻轻落地并直接进入下一次。"
+    },
+    "suspension-assisted-lateral-lunge": {
+      "name": "悬挂带辅助侧弓步蹲",
+      "aliases": [
+        "悬挂带辅助侧弓步蹲",
+        "悬挂带侧弓步蹲",
+        "悬挂带侧弓步",
+        "悬吊带侧弓步",
+        "Suspension Lateral Lunge",
+        "Suspension Assisted Lateral Lunge"
+      ],
+      "description": "借助悬挂带做侧弓步蹲：双手握把手，向侧面大步迈出，屈一侧膝盖下沉，另一条腿伸直。"
+    },
+    "suspension-assisted-reverse-lunge": {
+      "name": "悬挂带辅助后撤弓步蹲",
+      "aliases": [
+        "悬挂带辅助后撤弓步蹲",
+        "悬挂带后撤弓步蹲",
+        "悬挂带辅助箭步蹲",
+        "悬挂绳后撤弓步",
+        "Suspension Strap Reverse Lunge",
+        "Suspension Assisted Reverse Lunge"
+      ],
+      "description": "双手握住悬挂带把手获得轻度支撑做后撤弓步蹲，一次一条腿训练股四头肌和臀部。"
+    },
+    "suspension-assisted-single-leg-hinge": {
+      "name": "悬挂带辅助单腿髋铰链",
+      "aliases": [
+        "悬挂带辅助单腿髋铰链",
+        "单腿悬挂带辅助髋铰链",
+        "悬挂带辅助单腿硬拉",
+        "悬挂带单腿罗马尼亚硬拉",
+        "Suspension Assisted Single-Leg Hinge"
+      ],
+      "description": "双手握住悬挂带把手借力保持平衡，用支撑腿做髋铰链，训练该侧臀部和腘绳肌。"
+    },
+    "suspension-assisted-single-leg-squat": {
+      "name": "悬挂带辅助单腿深蹲",
+      "aliases": [
+        "悬挂带辅助单腿深蹲",
+        "悬挂带单腿深蹲",
+        "悬挂带辅助手枪深蹲",
+        "悬挂带手枪深蹲",
+        "Suspension Pistol Squat",
+        "Suspension Assisted Single-Leg Squat"
+      ],
+      "description": "用支撑腿完成单腿深蹲，双手握住悬挂带稳定下蹲，并协助站起。"
+    },
+    "suspension-atomic-push-up": {
+      "name": "悬挂带原子俯卧撑",
+      "aliases": [
+        "悬挂带原子俯卧撑",
+        "悬挂带俯卧撑收膝",
+        "悬挂带俯卧撑接收膝",
+        "原子俯卧撑",
+        "Suspension Atomic Push-Up"
+      ],
+      "description": "双脚套入悬挂带脚环完成俯卧撑，再将双膝一起收向胸口，把上肢推力和核心控制连成一次动作。"
+    },
+    "suspension-biceps-curl": {
+      "name": "悬挂带二头弯举",
+      "aliases": [
+        "悬挂带二头弯举",
+        "悬挂带弯举",
+        "悬挂带肱二头肌弯举",
+        "悬吊带二头弯举",
+        "Suspension Biceps Curl"
+      ],
+      "description": "悬挂带弯举，以自重为肱二头肌提供负荷，躯干保持稳定，双脚始终踩稳。"
+    },
+    "suspension-body-saw": {
+      "name": "悬挂带锯式平板支撑",
+      "aliases": [
+        "悬挂带锯式平板支撑",
+        "悬挂带身体锯",
+        "悬挂带前臂平板支撑前后滑",
+        "悬吊带锯式平板支撑",
+        "Suspension Body Saw"
+      ],
+      "description": "双脚套在悬挂带中的前臂平板支撑，身体在前臂上方前后滑动，训练躯干和肩部控制。"
+    },
+    "suspension-burpee": {
+      "name": "悬挂带波比跳",
+      "aliases": [
+        "悬挂带波比跳",
+        "悬挂带单腿波比跳",
+        "单脚悬挂波比跳",
+        "Suspension Burpee"
+      ],
+      "description": "一只脚放在悬挂带脚托中的单腿波比跳：深蹲、跳回平板支撑、俯卧撑，再跳起站立。"
+    },
+    "suspension-chest-fly": {
+      "name": "悬挂带飞鸟",
+      "aliases": [
+        "悬挂带飞鸟",
+        "悬挂带胸部飞鸟",
+        "悬吊带飞鸟",
+        "Suspension Chest Fly"
+      ],
+      "description": "身体前倾并保持一条直线，用悬挂带将双臂由胸前打开成 T 字，集中训练胸大肌。"
+    },
+    "suspension-chest-press": {
+      "name": "悬挂带推胸",
+      "aliases": [
+        "悬挂带推胸",
+        "悬挂带俯卧撑",
+        "悬挂带站姿推胸",
+        "悬吊带推胸",
+        "Suspension Chest Press"
+      ],
+      "description": "背对固定点的站姿悬挂带推胸，胸口下放靠近把手，再推回手臂伸直。"
+    },
+    "suspension-chest-stretch": {
+      "name": "悬挂带胸部拉伸",
+      "aliases": [
+        "悬挂带胸部拉伸",
+        "悬挂带扩胸拉伸",
+        "悬挂带开胸拉伸",
+        "悬挂带胸肌拉伸",
+        "Suspension Chest Stretch"
+      ],
+      "description": "双脚前后分开，背对固定点，握住把手向两侧展臂。重心缓慢移向前脚，拉伸胸部和肩前侧。"
+    },
+    "suspension-clock-press": {
+      "name": "悬挂带时钟推胸",
+      "aliases": [
+        "悬挂带时钟推胸",
+        "悬挂带时钟式推胸",
+        "悬挂带弓箭手推胸",
+        "悬吊带时钟推胸",
+        "Suspension Clock Press"
+      ],
+      "description": "站姿悬挂带推胸，一侧手肘弯曲，另一侧手臂向身体侧面打开，锻炼胸部和躯干。"
+    },
+    "suspension-crossing-balance-lunge": {
+      "name": "悬挂带交叉平衡弓步蹲",
+      "aliases": [
+        "悬挂带交叉平衡弓步蹲",
+        "悬挂带交叉弓步蹲",
+        "悬吊带交叉平衡弓步蹲",
+        "Suspension Crossing Balance Lunge"
+      ],
+      "description": "借助悬挂带完成的单腿弓步，悬空腿斜向交叉到支撑腿后方，训练臀部、股四头肌和平衡。"
+    },
+    "suspension-face-pull": {
+      "name": "悬挂带面拉",
+      "aliases": [
+        "悬挂带面拉",
+        "悬挂带高位面拉",
+        "悬吊带面拉",
+        "Suspension Face Pull"
+      ],
+      "description": "身体后倾靠悬挂带支撑，肘部抬高，把把手拉向额头，训练肩部后侧和上背部。"
+    },
+    "suspension-feet-elevated-push-up": {
+      "name": "脚垫高悬挂带俯卧撑",
+      "aliases": [
+        "脚垫高悬挂带俯卧撑",
+        "悬挂带俯卧撑",
+        "双脚悬挂俯卧撑",
+        "悬吊带俯卧撑",
+        "Suspension Feet-Elevated Push-Up"
+      ],
+      "description": "双脚套在悬挂带脚环中、双手撑地完成的俯卧撑，训练胸部和肱三头肌，躯干保持一条直线。"
+    },
+    "suspension-half-kneeling-hip-flexor-stretch": {
+      "name": "半跪姿悬挂带髋屈肌拉伸",
+      "aliases": [
+        "半跪姿悬挂带髋屈肌拉伸",
+        "悬挂带髋屈肌拉伸",
+        "悬挂带跪姿髋屈肌拉伸",
+        "Suspension Strap Hip Flexor Stretch",
+        "Suspension Half-Kneeling Hip Flexor Stretch"
+      ],
+      "description": "有支撑的半跪姿拉伸，双手握住悬挂带把手，髋部向前移，拉伸跪地侧髋部前方。"
+    },
+    "suspension-hamstring-curl": {
+      "name": "悬挂带腿弯举",
+      "aliases": [
+        "悬挂带腿弯举",
+        "悬挂带腘绳肌弯举",
+        "悬挂带仰卧腿弯举",
+        "悬挂带勾腿",
+        "Suspension Hamstring Curl"
+      ],
+      "description": "悬挂带上的臀桥腿弯举：脚跟套入悬挂带脚套，抬起髋部，屈膝把脚跟拉向身体。"
+    },
+    "suspension-hamstring-stretch": {
+      "name": "悬挂带腘绳肌拉伸",
+      "aliases": [
+        "悬挂带腘绳肌拉伸",
+        "悬挂带站姿腘绳肌拉伸",
+        "悬挂带大腿后侧拉伸",
+        "Suspension Hamstring Stretch"
+      ],
+      "description": "借助悬挂带完成的站姿腘绳肌拉伸：前脚脚跟着地，髋部后移，双手握住把手保持平衡。"
+    },
+    "suspension-high-plank": {
+      "name": "悬挂带直臂平板支撑",
+      "aliases": [
+        "悬挂带直臂平板支撑",
+        "悬挂带平板支撑",
+        "悬挂带脚套平板支撑",
+        "Suspension High Plank"
+      ],
+      "description": "双臂伸直的等长平板支撑，双手撑地，双脚放在悬挂带脚套中，身体固定成一条直线。"
+    },
+    "suspension-hip-press": {
+      "name": "悬挂带臀桥",
+      "aliases": [
+        "悬挂带臀桥",
+        "悬挂带屈膝臀桥",
+        "悬挂带仰卧提髋",
+        "Suspension Hip Press"
+      ],
+      "description": "仰卧屈膝，双脚由悬挂带脚环托住，伸髋抬起骨盆，训练臀部、腘绳肌和躯干控制。"
+    },
+    "suspension-i-raise": {
+      "name": "悬挂带I字上举",
+      "aliases": [
+        "悬挂带I字上举",
+        "悬挂带过头I字上举",
+        "悬挂带I字举",
+        "I字上举",
+        "Suspension I Raise"
+      ],
+      "description": "身体后倾挂在悬挂带上，伸直双臂举过头顶，同时身体回到直立，最后呈窄 I 字形。"
+    },
+    "suspension-inverted-biceps-curl": {
+      "name": "仰卧悬挂带二头弯举",
+      "aliases": [
+        "仰卧悬挂带二头弯举",
+        "悬挂带反向二头弯举",
+        "悬挂带仰卧弯举",
+        "悬吊带仰卧二头弯举",
+        "Suspension Inverted Biceps Curl"
+      ],
+      "description": "仰卧完成的悬挂带弯举，屈肘把胸部向上拉向把手。"
+    },
+    "suspension-inverted-row": {
+      "name": "悬挂带反向划船",
+      "aliases": [
+        "悬挂带反向划船",
+        "悬挂带澳式引体",
+        "悬挂带斜身引体",
+        "悬挂绳反向划船",
+        "Suspension Inverted Row"
+      ],
+      "description": "双手握住悬挂带把手，伸直双腿，身体后倾，再把胸部拉向把手，训练背阔肌和上背部。"
+    },
+    "suspension-inverted-shoulder-press": {
+      "name": "悬挂带倒立肩推",
+      "aliases": [
+        "悬挂带倒立肩推",
+        "悬挂带倒立俯卧撑",
+        "悬挂带倒立推举",
+        "Suspension Inverted Shoulder Press"
+      ],
+      "description": "双脚固定在悬挂带上，双手撑地，从倒立姿势做肩推，在稳定身体的同时练习肩部和肱三头肌力量。"
+    },
+    "suspension-knee-tuck": {
+      "name": "悬挂带收膝",
+      "aliases": [
+        "悬挂带收膝",
+        "悬挂带平板收膝",
+        "悬挂带卷腹",
+        "Suspension Knee Tuck"
+      ],
+      "description": "悬挂带核心练习：双脚放在悬挂带脚套中成平板支撑，膝盖收向胸口，再向后伸出。"
+    },
+    "suspension-kneeling-rollout": {
+      "name": "跪姿悬挂带展腹",
+      "aliases": [
+        "跪姿悬挂带展腹",
+        "悬挂带跪姿展腹",
+        "悬挂带前倾展腹",
+        "Suspension Kneeling Rollout"
+      ],
+      "description": "跪姿悬挂带展腹，双手握把向前上方伸出，再收紧腹部、下压把手回到跪姿。"
+    },
+    "suspension-kneeling-triceps-extension": {
+      "name": "跪姿悬挂带臂屈伸",
+      "aliases": [
+        "跪姿悬挂带臂屈伸",
+        "跪姿悬挂带肱三头肌臂屈伸",
+        "跪姿悬吊带臂屈伸",
+        "Suspension Kneeling Triceps Extension"
+      ],
+      "description": "跪姿使用悬挂带，让膝盖到肩部保持一条直线，通过屈肘和伸肘集中训练肱三头肌。"
+    },
+    "suspension-lunge": {
+      "name": "悬挂带弓步蹲（后脚悬挂）",
+      "aliases": [
+        "悬挂带弓步蹲（后脚悬挂）",
+        "悬挂带弓步蹲",
+        "悬挂带保加利亚分腿蹲",
+        "后脚悬挂弓步蹲",
+        "Suspension Lunge"
+      ],
+      "description": "背对固定点的单腿弓步蹲，后脚脚背放在悬挂带脚托中，由支撑腿完成下蹲和起身。"
+    },
+    "suspension-mountain-climber": {
+      "name": "悬挂带登山跑",
+      "aliases": [
+        "悬挂带登山跑",
+        "悬挂带脚挂登山跑",
+        "悬吊登山跑",
+        "悬挂绳登山跑",
+        "Suspension Mountain Climber"
+      ],
+      "description": "双脚套入悬挂带脚套，在直臂平板支撑下交替提膝，在悬挂带晃动中锻炼核心。"
+    },
+    "suspension-pike": {
+      "name": "悬挂带屈体",
+      "aliases": [
+        "悬挂带屈体",
+        "悬挂带屈体提臀",
+        "悬吊屈体",
+        "悬挂带直腿屈体",
+        "Suspension Pike"
+      ],
+      "description": "从悬空的直臂平板支撑抬髋成倒 V 字，双腿伸直，锻炼核心、髋部控制和肩部稳定。"
+    },
+    "suspension-power-pull": {
+      "name": "单臂悬挂带旋转划船",
+      "aliases": [
+        "单臂悬挂带旋转划船",
+        "悬挂带力量拉",
+        "悬挂带单臂旋转拉",
+        "悬吊带旋转划船",
+        "Suspension Power Pull"
+      ],
+      "description": "单手握住悬挂带，身体后倾时转开胸口，空手向外伸。再向后拉肘，将胸口转回固定点。"
+    },
+    "suspension-resisted-rotation": {
+      "name": "悬挂带抗阻转体",
+      "aliases": [
+        "悬挂带抗阻转体",
+        "悬挂带转体",
+        "站姿悬挂带躯干旋转",
+        "悬吊抗阻转体",
+        "Suspension Resisted Rotation"
+      ],
+      "description": "站姿悬挂带核心练习：双手握住一个把手从胸前向前推出，然后身体外倾，躯干转向固定点。"
+    },
+    "suspension-reverse-biceps-curl": {
+      "name": "悬挂带反握弯举",
+      "aliases": [
+        "悬挂带反握弯举",
+        "悬挂带正握弯举",
+        "悬挂带反握二头弯举",
+        "悬吊带反握弯举",
+        "Suspension Reverse Biceps Curl"
+      ],
+      "description": "掌心朝下的悬挂带弯举，身体保持稳定的倾斜姿势，用可调节的自重阻力增强肱二头肌和前臂力量。"
+    },
+    "suspension-row": {
+      "name": "悬挂带划船",
+      "description": "悬挂带版反向划船：从头顶上方的悬挂带下身体后倾，保持平板支撑般的笔直姿态，把胸部拉向把手。",
+      "aliases": [
+        "悬挂带划船",
+        "悬吊带划船",
+        "悬挂绳划船",
+        "Suspension Row"
+      ]
+    },
+    "suspension-shoulder-scarecrow": {
+      "name": "悬挂带稻草人式肩外旋",
+      "aliases": [
+        "悬挂带稻草人式肩外旋",
+        "悬挂带划船接肩外旋",
+        "悬挂带稻草人",
+        "悬挂带宽肘外旋划船",
+        "Suspension Shoulder Scarecrow"
+      ],
+      "description": "身体后倾，借悬挂带做宽肘划船，再由肩外旋带动前臂转至竖直，训练三角肌后束和肩袖肌群。"
+    },
+    "suspension-side-plank": {
+      "name": "悬挂带侧平板支撑",
+      "aliases": [
+        "悬挂带侧平板支撑",
+        "悬挂带脚挂侧平板支撑",
+        "悬吊侧平板支撑",
+        "悬挂带侧桥",
+        "Suspension Side Plank"
+      ],
+      "description": "双脚套在悬挂带上、下方前臂撑地的等长侧平板支撑，在不稳定条件下锻炼腹斜肌和肩部。"
+    },
+    "suspension-single-arm-biceps-curl": {
+      "name": "单臂悬挂带二头弯举",
+      "aliases": [
+        "单臂悬挂带二头弯举",
+        "悬挂带单臂弯举",
+        "侧身悬挂带弯举",
+        "Suspension Single-Arm Biceps Curl"
+      ],
+      "description": "侧对高位固定点，单手握住悬挂带把手。屈肘将把手拉至同侧肩部的外上方。"
+    },
+    "suspension-single-arm-chest-press": {
+      "name": "单臂悬挂带推胸",
+      "aliases": [
+        "单臂悬挂带推胸",
+        "悬挂带单臂推胸",
+        "悬挂带单手推胸",
+        "悬吊带单臂推胸",
+        "Suspension Single-Arm Chest Press"
+      ],
+      "description": "单臂推动一个悬挂带把手，锻炼胸部、肱三头肌和三角肌前束，躯干同时对抗旋转。"
+    },
+    "suspension-single-arm-row": {
+      "name": "单臂悬挂带划船",
+      "aliases": [
+        "单臂悬挂带划船",
+        "悬挂带单臂划船",
+        "悬挂带单手划船",
+        "悬吊带单臂划船",
+        "Suspension Single-Arm Row"
+      ],
+      "description": "用悬挂带完成的单臂水平拉，训练背部，同时核心保持身体笔直。"
+    },
+    "suspension-single-leg-chest-press": {
+      "name": "单腿悬挂带推胸",
+      "aliases": [
+        "单腿悬挂带推胸",
+        "悬挂带单腿推胸",
+        "悬挂带单脚推胸",
+        "悬吊带单腿推胸",
+        "Suspension Single-Leg Chest Press"
+      ],
+      "description": "单腿站立的悬挂带推胸，锻炼胸部、肩部和肱三头肌，同时挑战平衡和躯干控制。"
+    },
+    "suspension-split-fly": {
+      "name": "悬挂带分臂飞鸟",
+      "aliases": [
+        "悬挂带分臂飞鸟",
+        "悬挂带交替飞鸟",
+        "悬挂带上下分臂飞鸟",
+        "悬挂带鳄鱼拉",
+        "Suspension Split Fly"
+      ],
+      "description": "身体后倾时拉紧悬挂带，起身时一臂扫过头顶，另一臂向下划至髋前，训练肩部和上背部。"
+    },
+    "suspension-sprinter-start": {
+      "name": "悬挂带冲刺起跑",
+      "aliases": [
+        "悬挂带冲刺起跑",
+        "悬挂带后撤弓步提膝",
+        "悬挂带前倾提膝",
+        "Suspension Strap Sprinter Start",
+        "Suspension Sprinter Start"
+      ],
+      "description": "握住悬挂带把手前倾，一脚向后迈成弓步，再将后腿膝盖向前上方提至髋部高度。"
+    },
+    "suspension-squat": {
+      "name": "悬挂带深蹲",
+      "aliases": [
+        "悬挂带深蹲",
+        "悬挂带辅助深蹲",
+        "悬吊带深蹲",
+        "Suspension Squat"
+      ],
+      "description": "面对上方固定点下蹲，双手握住悬挂带手柄，把悬挂带用来保持平衡，而不是借力拉起。"
+    },
+    "suspension-squat-row": {
+      "name": "悬挂带深蹲划船",
+      "aliases": [
+        "悬挂带深蹲划船",
+        "悬挂带深蹲接划船",
+        "悬挂带蹲起划船",
+        "Suspension Squat Row"
+      ],
+      "description": "悬挂带动作，把有支撑的深蹲与双手划船结合在一起，起身的同时把手柄拉向肋部。"
+    },
+    "suspension-standing-triceps-extension": {
+      "name": "站姿悬挂带臂屈伸",
+      "aliases": [
+        "站姿悬挂带臂屈伸",
+        "悬挂带肱三头肌臂屈伸",
+        "站姿悬吊带臂屈伸",
+        "Suspension Standing Triceps Extension"
+      ],
+      "description": "站姿握住悬挂带把手，身体前倾，屈肘让双手靠近额头，再伸肘将身体推回。"
+    },
+    "suspension-t-fly": {
+      "name": "悬挂带T字飞鸟",
+      "aliases": [
+        "悬挂带T字飞鸟",
+        "悬挂带T字反向飞鸟",
+        "悬挂带T字展臂",
+        "悬挂带T字后束飞鸟",
+        "Suspension T Fly"
+      ],
+      "description": "借悬挂带把手将双臂向两侧打开成 T 字，练习三角肌后束和上背部的力量与控制。"
+    },
+    "suspension-w-fly": {
+      "name": "悬挂带W字飞鸟",
+      "aliases": [
+        "悬挂带W字飞鸟",
+        "悬挂带W字反向飞鸟",
+        "悬挂带W字展臂",
+        "Suspension W Fly"
+      ],
+      "description": "站姿握住悬挂带把手，屈肘向两侧打开双臂成 W 字，训练三角肌后束和上背部。"
+    },
+    "suspension-y-raise": {
+      "name": "悬挂带Y字上举",
+      "aliases": [
+        "悬挂带Y字上举",
+        "悬挂带Y字举",
+        "悬挂带Y字飞鸟",
+        "悬挂带Y字展臂",
+        "Suspension Y Raise"
+      ],
+      "description": "握住悬挂带把手做 Y 字上举，训练肩部和斜方肌下束，同时收紧核心，让身体保持一线。"
+    },
+    "swim-kick-drill": {
+      "name": "游泳打腿练习",
+      "aliases": [
+        "游泳打腿练习",
+        "自由泳打腿",
+        "自由泳打腿练习",
+        "交替打腿",
+        "Flutter Kick Drill",
+        "Swim Kick Drill"
+      ],
+      "description": "单独练习自由泳打腿，不用手臂，提升推进力并改善身体姿态。"
+    },
+    "swim-pull-drill": {
+      "name": "游泳划手练习",
+      "aliases": [
+        "游泳划手练习",
+        "自由泳划手练习",
+        "夹板划手",
+        "抱水练习",
+        "Swim Pull Drill"
+      ],
+      "description": "只用手臂的自由泳练习，把抱水和划水单独拿出来练，重建水下划臂动作。"
+    },
+    "swim-sprint-intervals": {
+      "name": "游泳冲刺间歇训练",
+      "aliases": [
+        "游泳冲刺间歇训练",
+        "自由泳冲刺间歇",
+        "游泳冲刺",
+        "冲刺游间歇",
+        "Swim Sprint Intervals"
+      ],
+      "description": "短距离全力自由泳重复游，组间休息固定，划频高到持续游无法维持。"
+    },
+    "tate-press": {
+      "name": "泰特推举",
+      "aliases": [
+        "泰特推举",
+        "哑铃泰特推举",
+        "仰卧哑铃外展肘臂屈伸",
+        "Tate Press"
+      ],
+      "description": "仰卧持两只哑铃，屈肘时让双肘向两侧打开，哑铃内端靠近胸部，再伸肘推回。"
+    },
+    "tempo-run": {
+      "name": "节奏跑",
+      "aliases": [
+        "节奏跑",
+        "乳酸阈跑",
+        "阈值跑",
+        "乳酸阈配速跑",
+        "Tempo Run"
+      ],
+      "description": "以乳酸阈强度持续跑步：快到有些不适，但又慢到可以坚持一段时间。"
+    },
+    "thomas-test-hip-extension": {
+      "name": "伸髋测试（托马斯测试）",
+      "aliases": [
+        "伸髋测试（托马斯测试）",
+        "托马斯测试",
+        "改良托马斯测试",
+        "髋屈肌长度测试",
+        "训练凳髋屈肌测试",
+        "Thomas Test",
+        "Hip Extension Test (Thomas Test)"
+      ],
+      "description": "在训练凳上仰卧完成的伸髋测试：一侧膝盖抱向胸口，另一条腿从凳端自然下垂，检查髋屈肌长度。"
+    },
+    "thoracic-extension-over-foam-roller": {
+      "name": "仰卧泡沫轴胸椎伸展",
+      "aliases": [
+        "仰卧泡沫轴胸椎伸展",
+        "泡沫轴胸椎伸展",
+        "泡沫轴开胸",
+        "筋膜滚轴胸椎伸展",
+        "Thoracic Extension over Foam Roller"
+      ],
+      "description": "仰卧时把泡沫轴横放在肩胛骨下方，臀部贴地，让胸椎沿泡沫轴向后伸展。"
+    },
+    "tibialis-raise": {
+      "name": "提脚尖",
+      "aliases": [
+        "提脚尖",
+        "靠墙抬脚尖",
+        "胫骨前肌训练",
+        "Tib Raise",
+        "Tibialis Raise"
+      ],
+      "description": "背靠墙站立，脚跟踩稳，将脚尖与前脚掌朝小腿抬起，锻炼胫骨前肌。"
+    },
+    "timed-side-hop-test": {
+      "name": "计时侧跳测试",
+      "aliases": [
+        "计时侧跳测试",
+        "单腿侧跳测试",
+        "侧向单腿跳测试",
+        "Side Hop Test",
+        "Timed Side Hop Test"
+      ],
+      "description": "单腿跳跃测试：在规定时间内单腿左右来回跳过两条平行的地面标记，然后比较两条腿的成绩。"
+    },
+    "toes-to-bar": {
+      "name": "悬垂举腿触杠",
+      "aliases": [
+        "悬垂举腿触杠",
+        "脚尖触杠",
+        "举腿触杠",
+        "T2B",
+        "Toes-to-Bar"
+      ],
+      "description": "悬挂在单杠上，屈膝举腿，直到脚尖触碰单杠，再控制下放。"
+    },
+    "towel-doorframe-row": {
+      "name": "门框毛巾划船",
+      "aliases": [
+        "门框毛巾划船",
+        "门上毛巾划船",
+        "毛巾反向划船",
+        "门框划船",
+        "Towel Doorframe Row"
+      ],
+      "description": "双手握住固定在门顶的毛巾，站姿后倾，再把胸部拉向双手。"
+    },
+    "towel-hang": {
+      "name": "毛巾悬垂",
+      "aliases": [
+        "毛巾悬垂",
+        "双毛巾悬垂",
+        "单杠毛巾悬垂",
+        "毛巾直臂悬垂",
+        "Towel Hang"
+      ],
+      "description": "双手各握一条搭在单杠上的毛巾，直臂悬垂并按时长保持，训练握力和前臂耐力。"
+    },
+    "towel-isometric-curls": {
+      "name": "毛巾等长弯举",
+      "aliases": [
+        "毛巾等长弯举",
+        "坐姿毛巾等长弯举",
+        "毛巾二头肌静力训练",
+        "Isometric Towel Curl",
+        "Towel Isometric Curls"
+      ],
+      "description": "坐在地上，用毛巾绕住一只脚的脚底。双手拉住毛巾两端，脚抵住拉力，在固定肘角下练习肱二头肌的等长收缩。"
+    },
+    "towel-slide-leg-curl": {
+      "name": "毛巾滑行腿弯举",
+      "aliases": [
+        "毛巾滑行腿弯举",
+        "毛巾腿弯举",
+        "毛巾勾腿",
+        "仰卧毛巾滑行腿弯举",
+        "Towel Slide Leg Curl"
+      ],
+      "description": "仰卧臀桥，脚跟踩在毛巾上，在腘绳肌控制下将双脚滑向髋部再推出。"
+    },
+    "trail-run": {
+      "name": "跑步",
+      "aliases": [
+        "跑步",
+        "平地跑",
+        "匀速跑",
+        "户外跑步",
+        "Running"
+      ],
+      "description": "在平坦路面上跑步，步幅交替稳定，手臂协调摆动，反复蹬地推进。"
+    },
+    "trap-bar-carry": {
+      "name": "六角杠铃农夫行走",
+      "aliases": [
+        "六角杠铃农夫行走",
+        "六角杠农夫走",
+        "六角杠铃负重行走",
+        "Hex Bar Carry",
+        "Trap Bar Carry"
+      ],
+      "description": "在六角杠铃框内负重行走，训练握力、斜方肌上束和负重时保持躯干直立的能力。"
+    },
+    "trap-bar-deadlift": {
+      "name": "六角杠铃硬拉",
+      "aliases": [
+        "六角杠铃硬拉",
+        "六角杠硬拉",
+        "六角杆硬拉",
+        "六角杠铃高把手硬拉",
+        "Trap Bar Deadlift"
+      ],
+      "description": "站在六角杠铃内，双手对握两侧的高位把手，通过髋铰链拉起负重。"
+    },
+    "trap-bar-shrug": {
+      "name": "六角杠铃耸肩",
+      "aliases": [
+        "六角杠铃耸肩",
+        "六角杠耸肩",
+        "对握六角杠铃耸肩",
+        "Trap Bar Shrug"
+      ],
+      "description": "站在六角杠铃框内，用对握握住两侧把手，借肩胛骨上提锻炼斜方肌上束。"
+    },
+    "treadmill-run": {
+      "name": "跑步机跑步",
+      "aliases": [
+        "跑步机跑步",
+        "跑步机跑",
+        "室内跑步",
+        "跑步机慢跑",
+        "Treadmill Run"
+      ],
+      "description": "在电动跑步机上以设定的速度和坡度跑步，配速由机器控制。"
+    },
+    "tuck-jump": {
+      "name": "收腹跳",
+      "aliases": [
+        "收腹跳",
+        "抱膝跳",
+        "团身跳",
+        "双脚收腹跳",
+        "Tuck Jump",
+        "Tuck Jumps"
+      ],
+      "description": "双脚起跳的增强式跳跃，空中双膝向躯干提起，然后用前脚掌轻柔落地。"
+    },
+    "turkish-get-up": {
+      "name": "壶铃土耳其起立（全程直臂）",
+      "aliases": [
+        "壶铃土耳其起立（全程直臂）",
+        "土耳其起立",
+        "土耳其起身",
+        "壶铃土耳其起立",
+        "TGU",
+        "Turkish Get-Up"
+      ],
+      "description": "单手举稳壶铃，从仰卧经肘撑、手撑和半跪站起，再按原路回到地面。起立和还原时负重手臂保持伸直。"
+    },
+    "two-arm-kettlebell-military-press": {
+      "name": "站姿双壶铃军事推举",
+      "aliases": [
+        "站姿双壶铃军事推举",
+        "双壶铃过头推举",
+        "双壶铃严格推举",
+        "Double Kettlebell Military Press",
+        "Two-Arm Kettlebell Military Press"
+      ],
+      "description": "站姿持双壶铃，从前架将壶铃同时推过头顶，直至双臂伸直，全程保持膝部稳定。"
+    },
+    "underhand-barbell-row": {
+      "name": "俯身杠铃反握划船",
+      "aliases": [
+        "俯身杠铃反握划船",
+        "反握杠铃划船",
+        "杠铃反手划船",
+        "Reverse-Grip Barbell Row",
+        "Underhand Barbell Row"
+      ],
+      "description": "以反握完成的俯身杠铃划船，手肘贴近身体，更侧重背阔肌。"
+    },
+    "v-up": {
+      "name": "V字两头起",
+      "aliases": [
+        "V字两头起",
+        "屈膝V字两头起",
+        "两头起",
+        "V字卷腹",
+        "V-Up"
+      ],
+      "description": "仰卧核心动作：躯干和双腿同时抬起，抬腿时屈膝，身体折叠成 V 字形。"
+    },
+    "versaclimber": {
+      "name": "垂直攀爬机",
+      "aliases": [
+        "垂直攀爬机",
+        "攀爬机",
+        "垂直登山机",
+        "VersaClimber"
+      ],
+      "description": "在固定轨道上垂直攀爬，手臂和腿交替发力，形成连续向上的步幅。"
+    },
+    "vertical-jump": {
+      "name": "原地纵跳",
+      "aliases": [
+        "原地纵跳",
+        "反向纵跳",
+        "下蹲纵跳",
+        "CMJ",
+        "Vertical Jump"
+      ],
+      "description": "全力反向纵跳：快速下蹲的同时双臂后摆，然后髋、膝、踝完全向上伸展。"
+    },
+    "walking-knee-hugs": {
+      "name": "行进抱膝",
+      "aliases": [
+        "行进抱膝",
+        "行进间抱膝",
+        "走路抱膝",
+        "抱膝走",
+        "Walking Knee Hugs"
+      ],
+      "description": "向前走时交替把膝盖抱向胸口，活动髋关节，同时练习单腿平衡。"
+    },
+    "walking-lunge-with-twist": {
+      "name": "行进弓步蹲转体",
+      "aliases": [
+        "行进弓步蹲转体",
+        "行进弓步转体",
+        "箭步走转体",
+        "转体行进弓步蹲",
+        "Walking Lunge with Twist"
+      ],
+      "description": "向前跨出弓步，在最低点把躯干转向前腿，然后后腿跟上站起。"
+    },
+    "wall-ball": {
+      "name": "墙球",
+      "aliases": [
+        "墙球",
+        "药球墙球",
+        "墙球投掷",
+        "Wall Ball Shot",
+        "Wall Ball"
+      ],
+      "description": "前蹲接爆发式过头投球，击中墙面目标后接住反弹球，连续重复。"
+    },
+    "wall-sit": {
+      "name": "靠墙静蹲",
+      "aliases": [
+        "靠墙静蹲",
+        "靠墙蹲",
+        "靠墙马步",
+        "等长靠墙静蹲",
+        "Wall Sit"
+      ],
+      "description": "背部贴墙保持下蹲的等长动作，提升股四头肌耐力和意志力。"
+    },
+    "weighted-parallel-bar-straight-leg-raise": {
+      "name": "负重双杠直腿举腿",
+      "aliases": [
+        "负重双杠直腿举腿",
+        "双杠直腿举腿",
+        "双杠夹哑铃举腿",
+        "Weighted Parallel-Bar Straight-Leg Raise"
+      ],
+      "description": "在双杠上直臂支撑做直腿举腿，双脚夹住一只哑铃作为额外负荷。"
+    },
+    "weighted-pull-ups": {
+      "name": "负重引体向上",
+      "aliases": [
+        "负重引体向上",
+        "腰带负重引体向上",
+        "加重引体向上",
+        "Weighted Pull-Up",
+        "Weighted Pull Ups"
+      ],
+      "description": "在负重腰带上挂额外重量的引体向上，自重次数变轻松后继续增加阻力。"
+    },
+    "wide-grip-barbell-bench-press": {
+      "name": "杠铃宽握卧推",
+      "aliases": [
+        "杠铃宽握卧推",
+        "宽握杠铃卧推",
+        "宽握卧推",
+        "Wide-Grip Barbell Bench Press"
+      ],
+      "description": "在平板训练凳上以明显宽于肩的握距完成杠铃卧推，缩短杠铃行程并加重胸部负荷。"
+    },
+    "wide-grip-barbell-curl": {
+      "name": "杠铃宽握弯举",
+      "aliases": [
+        "杠铃宽握弯举",
+        "宽握杠铃弯举",
+        "宽握弯举",
+        "宽握二头弯举",
+        "Wide-Grip Barbell Curl"
+      ],
+      "description": "双手握距宽于肩的站姿杠铃弯举，重点偏向肱二头肌内侧。"
+    },
+    "wide-grip-lat-pulldown": {
+      "name": "宽握高位下拉",
+      "aliases": [
+        "宽握高位下拉",
+        "宽握下拉",
+        "坐姿宽握高位下拉",
+        "颈前宽握下拉",
+        "Wide-Grip Lat Pulldown"
+      ],
+      "description": "坐姿双手宽于肩握杆，以背阔肌发力把横杆下拉向胸部。"
+    },
+    "wide-grip-pull-up": {
+      "name": "宽握引体向上",
+      "aliases": [
+        "宽握引体向上",
+        "宽距引体向上",
+        "宽握引体",
+        "抓举握引体向上",
+        "Wide-Grip Pull-Up"
+      ],
+      "description": "双手明显宽于肩的自重引体向上，把下巴拉过单杠。"
+    },
+    "wide-grip-seated-cable-row": {
+      "name": "坐姿绳索宽握划船",
+      "aliases": [
+        "坐姿绳索宽握划船",
+        "宽握坐姿划船",
+        "宽握绳索划船",
+        "宽杆坐姿划船",
+        "Wide-Grip Seated Cable Row"
+      ],
+      "description": "使用宽杆完成的坐姿绳索划船，拉向上腹部，手肘远离肋部。"
+    },
+    "wide-incline-push-up": {
+      "name": "上斜宽距俯卧撑",
+      "aliases": [
+        "上斜宽距俯卧撑",
+        "宽距上斜俯卧撑",
+        "凳上宽距俯卧撑",
+        "Wide-Grip Incline Push-Up",
+        "Incline Push-Up Wide"
+      ],
+      "description": "双手在肩宽之外撑在训练凳上完成的上斜俯卧撑，让推起更侧重胸部。"
+    },
+    "wide-push-up": {
+      "name": "宽距俯卧撑",
+      "aliases": [
+        "宽距俯卧撑",
+        "宽手俯卧撑",
+        "宽撑俯卧撑",
+        "Wide Push-Up",
+        "Push-Up Wide"
+      ],
+      "description": "双手宽于肩的地面俯卧撑，胸口下放时手肘向外弯曲。"
+    },
+    "wide-push-ups": {
+      "name": "超宽距俯卧撑",
+      "description": "低位正面视角的地面俯卧撑，双手间距很宽，约为肩宽的 1.5-2 倍。",
+      "aliases": [
+        "超宽距俯卧撑",
+        "大宽距俯卧撑",
+        "Extra-Wide Push-Up",
+        "Wide Push-Ups"
+      ]
+    },
+    "worlds-greatest-stretch": {
+      "name": "世界上最伟大的拉伸",
+      "aliases": [
+        "世界上最伟大的拉伸",
+        "弓步转体拉伸",
+        "世界最伟大拉伸",
+        "蜘蛛侠弓步转体",
+        "World's Greatest Stretch",
+        "Worlds Greatest Stretch"
+      ],
+      "description": "在深弓步中转动上半身，结合髋部拉伸和打开胸部的动作。"
+    },
+    "wrist-roller": {
+      "name": "卷腕器卷绳",
+      "aliases": [
+        "卷腕器卷绳",
+        "卷腕器",
+        "负重卷腕",
+        "卷腕棒",
+        "Wrist Roller"
+      ],
+      "description": "屈肘把挂有杠铃片的卷腕器举在上胸前，只靠手腕转动把绳子卷起。"
+    },
+    "yates-row": {
+      "name": "耶茨划船",
+      "aliases": [
+        "耶茨划船",
+        "耶茨式杠铃划船",
+        "耶茨式划船",
+        "Dorian Yates Row",
+        "Yates Row"
+      ],
+      "description": "由多里安·耶茨带火的正握杠铃划船，躯干前倾略超过 45 度。"
+    },
+    "z-press": {
+      "name": "坐地推举",
+      "aliases": [
+        "坐地推举",
+        "哑铃坐地推举",
+        "直腿坐姿哑铃推举",
+        "Z式推举",
+        "Z Press"
+      ],
+      "description": "双腿伸直坐在地上做过头推举，躯干没有靠背支撑，靠核心稳住坐姿。"
+    },
+    "zercher-squat": {
+      "name": "泽奇深蹲",
+      "aliases": [
+        "泽奇深蹲",
+        "杠铃泽奇深蹲",
+        "肘窝持杠深蹲",
+        "Zercher Squat"
+      ],
+      "description": "把杠铃托在肘窝里完成深蹲，有助于在负重下保持躯干直立。"
+    },
+    "zottman-curl": {
+      "name": "佐特曼弯举",
+      "aliases": [
+        "佐特曼弯举",
+        "哑铃佐特曼弯举",
+        "哑铃旋腕弯举",
+        "Zottman Curl"
+      ],
+      "description": "掌心朝上举起哑铃，接近顶端时将前臂向正握方向转一部分，再控制下放，一次动作兼顾肱二头肌和前臂训练。"
+    }
+  }
+}
