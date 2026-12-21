@@ -158,4 +158,23 @@ struct AppStoreTests {
         _ = WorkoutTabView(store: store)
         _ = ActiveWorkoutView(store: store)
     }
+
+    @Test("Trends range refresh, Settings attribution notice, and RootTabView creation")
+    func testTrendsSettingsAndRootTabView() throws {
+        let db = try AppDatabase.makeInMemory()
+        let store = try AppStore(database: db, healthDataSource: NoOpHealthDataSource())
+        try store.bootstrapCatalogIfNeeded()
+
+        try store.logManualWeight(74.5)
+        try store.logManualSleep(totalMinutes: 460)
+        store.trendsRangeDays = 7
+        try store.reloadTrends()
+        #expect(store.weightTrendPoints.count == 1)
+        #expect(store.sleepTrendLogs.count == 1)
+        #expect(AppStore.moveKitAttributionNotice == "Exercise data by MoveKit (https://movekit.com), licensed under CC BY 4.0.")
+
+        _ = TrendsView(store: store)
+        _ = SettingsView(store: store)
+        _ = RootTabView(store: store)
+    }
 }

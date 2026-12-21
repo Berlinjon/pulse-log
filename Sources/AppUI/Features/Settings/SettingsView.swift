@@ -1,0 +1,209 @@
+import SwiftUI
+import UniformTypeIdentifiers
+import CoreDomain
+
+public struct SettingsView: View {
+    @Bindable public var store: AppStore
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var kcalTarget: Int = 2000
+    @State private var waterTarget: Int = 2000
+    @State private var sleepMinutesTarget: Int = 450
+    @State private var restSeconds: Int = 90
+    @State private var targetWeightText: String = ""
+
+    @State private var showOnboardingSheet = false
+    @State private var showSQLiteImporter = false
+    @State private var showExportAlert = false
+    @State private var statusBanner: String?
+
+    @State private var exportDocument: BinaryBackupDocument?
+    @State private var exportContentType: UTType = .data
+    @State private var exportDefaultFilename: String = "pulselog-backup.sqlite"
+    @State private var isExportingFile = false
+
+    public init(store: AppStore) {
+        self.store = store
+    }
+
+    public var body: some View {
+        NavigationStack {
+            Form {
+                if let banner = statusBanner {
+                    Section {
+                        Text(banner)
+                            .font(.caption)
+                            .foregroundStyle(AppTheme.nutritionGreen)
+                    }
+                }
+
+                Section("每日固定目标") {
+                    Stepper("热量目标：\(kcalTarget) kcal", value: $kcalTarget, in: 1200...5000, step: 50)
+                    Stepper("饮水目标：\(waterTarget) ml", value: $waterTarget, in: 800...5000, step: 100)
+                    Stepper("睡眠目标：\(String(format: "%.1f", Double(sleepMinutesTarget) / 60.0)) 小时", value: $sleepMinutesTarget, in: 240...720, step: 15)
+                    Stepper("默认组间休息：\(restSeconds) 秒", value: $restSeconds, in: 30...300, step: 15)
+                    HStack {
+                        Text("目标体重 (kg)")
+                        Spacer()
+                        TextField("可选", text: $targetWeightText)
+                            .multilineTextAlignment(.trailing)
+                            .frame(width: 90)
+                    }
+                    Button("保存目标设定") {
+                        var updated = store.userProfile
+                        updated.dailyKcalTarget = kcalTarget
+                        updated.dailyWaterMlTarget = waterTarget
+                        updated.dailySleepMinTarget = sleepMinutesTarget
+                        updated.defaultRestSec = restSeconds
+                        updated.targetWeightKg = Double(targetWeightText.trimmingCharacters(in: .whitespaces))
+                        try? store.updateProfile(updated)
+                        statusBanner = "已保存个人目标"
+                    }
+                    .foregroundStyle(AppTheme.coralAccent)
+
+                    Button("重新通过 Mifflin-St Jeor 计算 TDEE") {
+                        showOnboardingSheet = true
+                    }
+                }
+
+                Section("Apple Health 同步") {
+                    HStack {
+                        Text("状态")
+                        Spacer()
+                        Text(store.healthSyncStatusText)
+                            .foregroundStyle(.secondary)
+                    }
+                    Button("连接 / 立即同步 Apple Health") {
+                        Task {
+                            await store.connectAndSyncHealthKit()
+                            statusBanner = store.healthSyncStatusText
+                        }
+                    }
+                }
+
+                Section("数据主权（Local-First SQLite）") {
+                    Button("导出完整 SQLite 数据库备份 (.sqlite)") {
+                        prepareSQLiteExport()
+                    }
+                    Button("从 .sqlite 备份恢复（原子替换）", role: .destructive) {
+                        showSQLiteImporter = true
+                    }
+                    Button("导出人类可读 JSON 归档 (.json)") {
+                        prepareJSONExport()
+                    }
+                }
+
+                Section("关于与开源致谢") {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("轻练健康 (PulseLog) · V1")
+                            .font(.subheadline.weight(.semibold))
+                        Text(AppStore.moveKitAttributionNotice)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Text(AppStore.muscleMapAttributionNotice)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Text("内置中式与健身基础食物营养数据整理自 USDA FoodData Central (CC0) 及公开基础营养参考值。")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 4)
+                }
+            }
+            .navigationTitle("设置与数据")
+            .onAppear {
+                kcalTarget = store.userProfile.dailyKcalTarget
+                waterTarget = store.userProfile.dailyWaterMlTarget
+                sleepMinutesTarget = store.userProfile.dailySleepMinTarget
+                restSeconds = store.userProfile.defaultRestSec
+                targetWeightText = store.userProfile.targetWeightKg.map { String(format: "%.1f", $0) } ?? ""
+            }
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("完成") { dismiss() }
+                }
+            }
+            .sheet(isPresented: $showOnboardingSheet) {
+                OnboardingTargetsSheet(store: store)
+            }
+            .fileExporter(
+                isPresented: $isExportingFile,
+                document: exportDocument,
+                contentType: exportContentType,
+                defaultFilename: exportDefaultFilename
+            ) { result in
+                switch result {
+                case .success:
+                    statusBanner = "导出成功：\(exportDefaultFilename)"
+                case let .failure(error):
+                    statusBanner = "导出失败：\(error.localizedDescription)"
+                }
+            }
+            .fileImporter(
+                isPresented: $showSQLiteImporter,
+                allowedContentTypes: [.data, .database],
+                allowsMultipleSelection: false
+            ) { result in
+                switch result {
+                case let .success(urls):
+                    guard let url = urls.first else { return }
+                    let accessed = url.startAccessingSecurityScopedResource()
+                    defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+                    do {
+                        try store.restoreBackup(from: url)
+                        statusBanner = "已安全校验并恢复 SQLite 备份"
+                    } catch {
+                        statusBanner = "备份文件校验失败，现有数据未被修改：\(error)"
+                    }
+                case let .failure(error):
+                    statusBanner = "读取文件失败：\(error.localizedDescription)"
+                }
+            }
+        }
+    }
+
+    private func prepareSQLiteExport() {
+        let tmpURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("pulselog-export-\(UUID().uuidString).sqlite")
+        defer { try? FileManager.default.removeItem(at: tmpURL) }
+        do {
+            try store.exportSQLiteBackup(to: tmpURL)
+            let data = try Data(contentsOf: tmpURL)
+            exportDocument = BinaryBackupDocument(data: data)
+            exportContentType = .data
+            exportDefaultFilename = "pulselog-\(DateKey.from(Date())).sqlite"
+            isExportingFile = true
+        } catch {
+            statusBanner = "SQLite 备份失败：\(error)"
+        }
+    }
+
+    private func prepareJSONExport() {
+        do {
+            let data = try store.exportJSONArchive()
+            exportDocument = BinaryBackupDocument(data: data)
+            exportContentType = .json
+            exportDefaultFilename = "pulselog-\(DateKey.from(Date())).json"
+            isExportingFile = true
+        } catch {
+            statusBanner = "JSON 导出失败：\(error)"
+        }
+    }
+}
+
+public struct BinaryBackupDocument: FileDocument {
+    public static var readableContentTypes: [UTType] { [.data, .json] }
+    public var data: Data
+
+    public init(data: Data) {
+        self.data = data
+    }
+
+    public init(configuration: ReadConfiguration) throws {
+        self.data = configuration.file.regularFileContents ?? Data()
+    }
+
+    public func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: data)
+    }
+}
