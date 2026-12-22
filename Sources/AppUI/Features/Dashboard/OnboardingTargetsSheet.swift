@@ -7,6 +7,8 @@ public struct OnboardingTargetsSheet: View {
 
     @State private var sex: BiologicalSex = .male
     @State private var birthYear: Int = 1996
+    @State private var birthMonth: Int = 6
+    @State private var isBirthPickerExpanded: Bool = false
     @State private var heightCm: Double = 175
     @State private var weightKg: Double = 72
     @State private var initialWeightKg: Double?
@@ -14,16 +16,26 @@ public struct OnboardingTargetsSheet: View {
     @State private var goal: GoalType = .maintain
     @State private var isConnectingHealth = false
 
+    private let decadePresets: [(label: String, year: Int, range: ClosedRange<Int>)] = [
+        ("70后", 1975, 1970...1979),
+        ("80后", 1985, 1980...1989),
+        ("90后", 1995, 1990...1999),
+        ("00后", 2005, 2000...2009),
+    ]
+
     public init(store: AppStore) {
         self.store = store
     }
 
+    private var exactAge: Int {
+        BodyMetricsCalculator.exactAge(birthYear: birthYear, birthMonth: birthMonth)
+    }
+
     private var previewTargets: NutritionTargets {
-        let currentYear = Calendar(identifier: .gregorian).component(.year, from: Date())
-        let age = max(14, min(100, currentYear - birthYear))
+        let clampedAge = max(14, min(100, exactAge))
         return NutritionCalculator.recommendedTargets(
             sex: sex,
-            age: age,
+            age: clampedAge,
             heightCm: heightCm,
             weightKg: weightKg,
             activity: activity,
@@ -41,11 +53,93 @@ public struct OnboardingTargetsSheet: View {
                     }
                     .pickerStyle(.segmented)
 
-                    Stepper("出生年份：\(birthYear)", value: $birthYear, in: 1940...2012)
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.22)) {
+                            isBirthPickerExpanded.toggle()
+                        }
+                    } label: {
+                        HStack {
+                            Text("出生年月")
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Text(String(format: "%d年%02d月", birthYear, birthMonth))
+                                .font(.subheadline.weight(.medium).monospacedDigit())
+                                .foregroundStyle(.primary)
+                            Text("\(exactAge) 岁")
+                                .font(.caption2.weight(.semibold).monospacedDigit())
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 2)
+                                .background(AppTheme.coralAccent.opacity(0.14))
+                                .foregroundStyle(AppTheme.coralAccent)
+                                .clipShape(Capsule())
+                            Image(systemName: isBirthPickerExpanded ? "chevron.up" : "chevron.down")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+
+                    if isBirthPickerExpanded {
+                        VStack(spacing: 10) {
+                            HStack(spacing: 8) {
+                                ForEach(decadePresets, id: \.label) { preset in
+                                    let isSelected = preset.range.contains(birthYear)
+                                    Button {
+                                        withAnimation(.easeOut(duration: 0.18)) {
+                                            birthYear = preset.year
+                                        }
+                                        Haptics.light()
+                                    } label: {
+                                        Text(preset.label)
+                                            .font(.caption.weight(.semibold))
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.vertical, 6)
+                                            .background(isSelected ? AppTheme.coralAccent : AppTheme.subtleFill)
+                                            .foregroundStyle(isSelected ? .white : .primary)
+                                            .clipShape(Capsule())
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+
+                            HStack(spacing: 0) {
+                                Picker("出生年份", selection: $birthYear) {
+                                    ForEach(1940...2015, id: \.self) { year in
+                                        Text("\(year)年").tag(year)
+                                    }
+                                }
+                                #if os(iOS)
+                                .pickerStyle(.wheel)
+                                #endif
+                                .frame(maxWidth: .infinity)
+
+                                Picker("出生月份", selection: $birthMonth) {
+                                    ForEach(1...12, id: \.self) { month in
+                                        Text("\(month)月").tag(month)
+                                    }
+                                }
+                                #if os(iOS)
+                                .pickerStyle(.wheel)
+                                #endif
+                                .frame(maxWidth: .infinity)
+                            }
+                            .frame(height: 140)
+                            .clipped()
+
+                            Text("当前实岁：\(exactAge) 周岁 · 已实时参与基础代谢计算")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                        .padding(.vertical, 4)
+                    }
+
                     HStack {
                         Text("身高 (cm)")
                         Spacer()
                         TextField("175", value: $heightCm, format: .number)
+                            #if os(iOS)
+                            .keyboardType(.decimalPad)
+                            #endif
                             .multilineTextAlignment(.trailing)
                             .frame(width: 90)
                     }
@@ -53,6 +147,9 @@ public struct OnboardingTargetsSheet: View {
                         Text("当前体重 (kg)")
                         Spacer()
                         TextField("72", value: $weightKg, format: .number)
+                            #if os(iOS)
+                            .keyboardType(.decimalPad)
+                            #endif
                             .multilineTextAlignment(.trailing)
                             .frame(width: 90)
                     }
@@ -87,7 +184,7 @@ public struct OnboardingTargetsSheet: View {
                         .foregroundStyle(.secondary)
                 }
 
-                Section("Apple Health（可选）") {
+                Section("iPhone 运动与健康同步（可选）") {
                     Button {
                         isConnectingHealth = true
                         Task {
@@ -96,7 +193,7 @@ public struct OnboardingTargetsSheet: View {
                         }
                     } label: {
                         HStack {
-                            Label("连接 Apple Health 自动同步体重与睡眠", systemImage: "heart.fill")
+                            Label("立即同步 iPhone 运动数据", systemImage: "heart.fill")
                                 .foregroundStyle(AppTheme.coralAccent)
                             Spacer()
                             if isConnectingHealth {
@@ -114,6 +211,9 @@ public struct OnboardingTargetsSheet: View {
                 let profile = store.userProfile
                 if let savedSex = profile.biologicalSex { sex = savedSex }
                 if let savedBirthYear = profile.birthYear { birthYear = savedBirthYear }
+                if let savedBirthMonth = profile.birthMonth, (1...12).contains(savedBirthMonth) {
+                    birthMonth = savedBirthMonth
+                }
                 if let savedHeight = profile.heightCm { heightCm = savedHeight }
                 if let savedActivity = profile.activityLevel { activity = savedActivity }
                 if let savedGoal = profile.goalType { goal = savedGoal }
@@ -135,6 +235,7 @@ public struct OnboardingTargetsSheet: View {
                         try? store.saveOnboardingTargets(
                             sex: sex,
                             birthYear: birthYear,
+                            birthMonth: birthMonth,
                             heightCm: heightCm,
                             currentWeightKg: weightKg,
                             activity: activity,

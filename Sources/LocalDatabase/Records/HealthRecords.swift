@@ -66,6 +66,7 @@ extension UserProfile {
             id: try row.requiredString("id"),
             biologicalSex: row.string("biological_sex").flatMap(BiologicalSex.init(rawValue:)),
             birthYear: row.int("birth_year"),
+            birthMonth: row.int("birth_month"),
             heightCm: row.double("height_cm"),
             activityLevel: row.string("activity_level").flatMap(ActivityLevel.init(rawValue:)),
             goalType: row.string("goal_type").flatMap(GoalType.init(rawValue:)),

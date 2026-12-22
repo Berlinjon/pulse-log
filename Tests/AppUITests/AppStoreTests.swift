@@ -95,12 +95,15 @@ struct AppStoreTests {
         try store.saveOnboardingTargets(
             sex: .male,
             birthYear: 1996,
+            birthMonth: 11,
             heightCm: 178,
             currentWeightKg: 76,
             activity: .moderate,
             goal: .cut
         )
         #expect(store.userProfile.onboardingDismissed == true)
+        #expect(store.userProfile.birthYear == 1996)
+        #expect(store.userProfile.birthMonth == 11)
         #expect(store.userProfile.dailyKcalTarget > 1800)
         #expect(store.latestWeightKg == 76.0)
 

@@ -267,14 +267,15 @@ public final class AppStore {
     public func saveOnboardingTargets(
         sex: BiologicalSex,
         birthYear: Int,
+        birthMonth: Int? = nil,
         heightCm: Double,
         currentWeightKg: Double,
         activity: ActivityLevel,
         goal: GoalType,
         logWeight: Bool = true
     ) throws {
-        let currentYear = Calendar(identifier: .gregorian).component(.year, from: Date())
-        let age = max(14, min(100, currentYear - birthYear))
+        let computedAge = BodyMetricsCalculator.exactAge(birthYear: birthYear, birthMonth: birthMonth)
+        let age = max(14, min(100, computedAge))
         let targets = NutritionCalculator.recommendedTargets(
             sex: sex,
             age: age,
@@ -287,6 +288,7 @@ public final class AppStore {
         var updated = userProfile
         updated.biologicalSex = sex
         updated.birthYear = birthYear
+        updated.birthMonth = birthMonth
         updated.heightCm = heightCm
         updated.activityLevel = activity
         updated.goalType = goal

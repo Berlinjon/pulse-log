@@ -15,11 +15,11 @@ public struct UserProfileRepository: Sendable {
             try conn.execute(
                 """
                 INSERT OR IGNORE INTO user_profile (
-                    id, biological_sex, birth_year, height_cm, activity_level, goal_type, target_weight_kg,
+                    id, biological_sex, birth_year, birth_month, height_cm, activity_level, goal_type, target_weight_kg,
                     daily_kcal_target, protein_target_g, carbs_target_g, fat_target_g,
                     daily_water_ml_target, daily_sleep_min_target, default_rest_sec,
                     unit_system, onboarding_dismissed, created_at, updated_at, deleted_at, sync_status
-                ) VALUES (?, NULL, NULL, NULL, NULL, NULL, NULL, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, NULL, 'pending');
+                ) VALUES (?, NULL, NULL, NULL, NULL, NULL, NULL, NULL, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, NULL, 'pending');
                 """,
                 arguments: [
                     .text(defaults.id),
@@ -52,14 +52,15 @@ public struct UserProfileRepository: Sendable {
             try conn.execute(
                 """
                 INSERT INTO user_profile (
-                    id, biological_sex, birth_year, height_cm, activity_level, goal_type, target_weight_kg,
+                    id, biological_sex, birth_year, birth_month, height_cm, activity_level, goal_type, target_weight_kg,
                     daily_kcal_target, protein_target_g, carbs_target_g, fat_target_g,
                     daily_water_ml_target, daily_sleep_min_target, default_rest_sec,
                     unit_system, onboarding_dismissed, created_at, updated_at, deleted_at, sync_status
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 'pending')
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 'pending')
                 ON CONFLICT(id) DO UPDATE SET
                     biological_sex = excluded.biological_sex,
                     birth_year = excluded.birth_year,
+                    birth_month = excluded.birth_month,
                     height_cm = excluded.height_cm,
                     activity_level = excluded.activity_level,
                     goal_type = excluded.goal_type,
@@ -81,6 +82,7 @@ public struct UserProfileRepository: Sendable {
                     .text(saved.id),
                     .optionalText(saved.biologicalSex?.rawValue),
                     .optionalInt(saved.birthYear),
+                    .optionalInt(saved.birthMonth),
                     .optionalDouble(saved.heightCm),
                     .optionalText(saved.activityLevel?.rawValue),
                     .optionalText(saved.goalType?.rawValue),

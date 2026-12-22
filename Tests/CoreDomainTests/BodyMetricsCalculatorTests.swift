@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import CoreDomain
 
@@ -40,5 +41,21 @@ struct BodyMetricsCalculatorTests {
         #expect(BodyMetricsCalculator.bmi(weightKg: 0, heightCm: 175) == nil)
         #expect(BodyMetricsCalculator.bmi(weightKg: 70, heightCm: 0) == nil)
         #expect(BodyMetricsCalculator.bmi(weightKg: -65, heightCm: 175) == nil)
+    }
+
+    @Test("exactAge accounts for birthMonth before and after current month")
+    func testExactAgeWithBirthMonth() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0)!
+        let june2026 = cal.date(from: DateComponents(year: 2026, month: 6, day: 15))!
+
+        // Born May 1996 -> already turned 30 by June 2026
+        #expect(BodyMetricsCalculator.exactAge(birthYear: 1996, birthMonth: 5, asOf: june2026, timeZone: cal.timeZone) == 30)
+        // Born June 1996 -> turned 30 in June 2026
+        #expect(BodyMetricsCalculator.exactAge(birthYear: 1996, birthMonth: 6, asOf: june2026, timeZone: cal.timeZone) == 30)
+        // Born December 1996 -> still 29 in June 2026
+        #expect(BodyMetricsCalculator.exactAge(birthYear: 1996, birthMonth: 12, asOf: june2026, timeZone: cal.timeZone) == 29)
+        // Nil month -> year difference
+        #expect(BodyMetricsCalculator.exactAge(birthYear: 1996, birthMonth: nil, asOf: june2026, timeZone: cal.timeZone) == 30)
     }
 }

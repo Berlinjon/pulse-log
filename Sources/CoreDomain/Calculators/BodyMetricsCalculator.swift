@@ -54,4 +54,24 @@ public enum BodyMetricsCalculator {
         }
         return BMIResult(value: rounded, category: category)
     }
+
+    /// Calculates completed age in years using birth year and optional birth month (1...12).
+    public static func exactAge(
+        birthYear: Int,
+        birthMonth: Int?,
+        asOf date: Date = Date(),
+        timeZone: TimeZone = .current
+    ) -> Int {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let comps = calendar.dateComponents([.year, .month], from: date)
+        let currentYear = comps.year ?? 2026
+        let currentMonth = comps.month ?? 1
+
+        var age = currentYear - birthYear
+        if let birthMonth, (1...12).contains(birthMonth), currentMonth < birthMonth {
+            age -= 1
+        }
+        return max(0, age)
+    }
 }

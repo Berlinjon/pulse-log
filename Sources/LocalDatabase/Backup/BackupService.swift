@@ -119,7 +119,7 @@ public struct BackupService: Sendable {
         if let unknown = applied.first(where: { !knownSet.contains($0) }) {
             throw BackupError.incompatibleSchemaVersion(found: unknown, expected: AppDatabase.currentSchemaVersion)
         }
-        guard applied.contains(AppDatabase.currentSchemaVersion) else {
+        guard !applied.isEmpty, applied.contains(AppDatabase.v1SchemaVersion) else {
             throw BackupError.incompatibleSchemaVersion(found: applied.last, expected: AppDatabase.currentSchemaVersion)
         }
 

@@ -2,8 +2,10 @@ import Foundation
 import CoreDomain
 
 public final class AppDatabase: @unchecked Sendable {
-    public static let currentSchemaVersion = "v1_initial"
-    public static let knownMigrations: [String] = [currentSchemaVersion]
+    public static let v1SchemaVersion = "v1_initial"
+    public static let v2BirthMonthVersion = "v2_birth_month"
+    public static let currentSchemaVersion = v2BirthMonthVersion
+    public static let knownMigrations: [String] = [v1SchemaVersion, v2BirthMonthVersion]
 
     public let databasePath: String?
     private let queue = DispatchQueue(label: "com.pulselog.localdatabase.serial")
@@ -109,12 +111,28 @@ public final class AppDatabase: @unchecked Sendable {
                     .compactMap { $0.string("identifier") }
             )
 
-            if !applied.contains(Self.currentSchemaVersion) {
+            if !applied.contains(Self.v1SchemaVersion) {
                 try connection.transaction { conn in
                     try conn.executeScript(Self.v1InitialMigrationSQL)
                     try conn.execute(
                         "INSERT INTO schema_migrations (identifier, applied_at) VALUES (?, ?);",
-                        arguments: [.text(Self.currentSchemaVersion), .int64(DateKey.nowUnixMs())]
+                        arguments: [.text(Self.v1SchemaVersion), .int64(DateKey.nowUnixMs())]
+                    )
+                }
+            }
+
+            if !applied.contains(Self.v2BirthMonthVersion) {
+                try connection.transaction { conn in
+                    let existingCols = Set(
+                        try conn.query("PRAGMA table_info(user_profile);")
+                            .compactMap { $0.string("name") }
+                    )
+                    if !existingCols.contains("birth_month") {
+                        try conn.execute("ALTER TABLE user_profile ADD COLUMN birth_month INTEGER;")
+                    }
+                    try conn.execute(
+                        "INSERT INTO schema_migrations (identifier, applied_at) VALUES (?, ?);",
+                        arguments: [.text(Self.v2BirthMonthVersion), .int64(DateKey.nowUnixMs())]
                     )
                 }
             }

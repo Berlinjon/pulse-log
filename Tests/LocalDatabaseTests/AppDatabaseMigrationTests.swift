@@ -53,7 +53,17 @@ struct AppDatabaseMigrationTests {
             try conn.query("SELECT identifier FROM schema_migrations ORDER BY identifier;")
                 .compactMap { $0.string("identifier") }
         }
-        #expect(appliedMigrations == [AppDatabase.currentSchemaVersion])
+        #expect(appliedMigrations == AppDatabase.knownMigrations)
+
+        // Verify birth_month persists cleanly through UserProfileRepository
+        let profileRepo = UserProfileRepository(db: db)
+        var profile = try profileRepo.fetchOrCreateDefault()
+        profile.birthYear = 1994
+        profile.birthMonth = 11
+        try profileRepo.update(profile)
+        let reloaded = try profileRepo.fetchOrCreateDefault()
+        #expect(reloaded.birthYear == 1994)
+        #expect(reloaded.birthMonth == 11)
     }
 
     @Test("Partial unique index allows multiple manual NULL external_ids but deduplicates HealthKit")

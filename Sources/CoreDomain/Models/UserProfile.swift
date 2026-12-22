@@ -35,6 +35,7 @@ public struct UserProfile: Identifiable, Codable, Sendable, Equatable {
     public let id: String
     public var biologicalSex: BiologicalSex?
     public var birthYear: Int?
+    public var birthMonth: Int?
     public var heightCm: Double?
     public var activityLevel: ActivityLevel?
     public var goalType: GoalType?
@@ -57,6 +58,7 @@ public struct UserProfile: Identifiable, Codable, Sendable, Equatable {
         id: String = UserProfile.singletonId,
         biologicalSex: BiologicalSex? = nil,
         birthYear: Int? = nil,
+        birthMonth: Int? = nil,
         heightCm: Double? = nil,
         activityLevel: ActivityLevel? = nil,
         goalType: GoalType? = nil,
@@ -78,6 +80,7 @@ public struct UserProfile: Identifiable, Codable, Sendable, Equatable {
         self.id = id
         self.biologicalSex = biologicalSex
         self.birthYear = birthYear
+        self.birthMonth = birthMonth
         self.heightCm = heightCm
         self.activityLevel = activityLevel
         self.goalType = goalType
