@@ -30,6 +30,10 @@ public final class HealthKitAdapter: HealthDataSourceProtocol, HealthDataSourceD
 
     public var providerDisplayName: String { "Apple Health 直连" }
 
+    public var authorizationState: HealthAuthorizationState {
+        HKHealthStore.isHealthDataAvailable() ? .notDetermined : .unavailable
+    }
+
     public static var isHealthDataAvailable: Bool {
         HKHealthStore.isHealthDataAvailable()
     }

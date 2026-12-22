@@ -95,9 +95,24 @@ public final class AppStore {
     @ObservationIgnored private var restTimerTask: Task<Void, Never>?
 
     // Health / Activity sync status message
-    public var healthSyncStatusText: String = "未同步（可随时手动记录或快捷指令导入）"
+    public var healthSyncStatusText: String = "未同步（点击「同步」读取步数与活动）"
     public var isHealthAuthorized: Bool = false
+    public private(set) var isSyncingHealth: Bool = false
+    public private(set) var lastHealthSyncAt: Date?
+    public private(set) var healthAuthorizationState: HealthAuthorizationState = .notDetermined
+    public private(set) var healthSyncDidFail: Bool = false
     public var lastShortcutsImportBanner: String?
+
+    public var isMotionPermissionDenied: Bool {
+        healthAuthorizationState == .denied
+    }
+
+    public var lastHealthSyncFormatted: String? {
+        guard let lastHealthSyncAt else { return nil }
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm"
+        return formatter.string(from: lastHealthSyncAt)
+    }
 
     public init(
         database: AppDatabase,
@@ -114,6 +129,7 @@ public final class AppStore {
         self.profileRepo = pRepo
         self.healthDataSource = healthDataSource
         self.mediaProvider = mediaProvider
+        self.healthAuthorizationState = healthDataSource.authorizationState
 
         let profile = try pRepo.fetchOrCreateDefault()
         self.userProfile = profile
@@ -664,27 +680,68 @@ public final class AppStore {
     // MARK: - Health, CoreMotion & Shortcuts Integration
 
     public func connectAndSyncHealthKit() async {
+        guard !isSyncingHealth else { return }
+        isSyncingHealth = true
+        healthSyncDidFail = false
+        defer { isSyncingHealth = false }
+
         do {
             let granted = try await healthDataSource.requestAuthorization()
-            isHealthAuthorized = granted
+            let authState = healthDataSource.authorizationState
+            healthAuthorizationState = authState
+            isHealthAuthorized = granted || authState == .authorized
+
+            if authState == .denied {
+                healthSyncDidFail = true
+                healthSyncStatusText = "「运动与健身」权限已拒绝，请前往系统设置开启"
+                Haptics.light()
+                return
+            }
+
+            if authState == .unavailable {
+                healthSyncDidFail = false
+                healthSyncStatusText = "当前设备无运动协处理器（真机可用，也可通过快捷指令同步）"
+                Haptics.light()
+                return
+            }
+
             if granted {
                 try await healthDataSource.syncRecentBodyMetricsAndSleep(days: 30)
                 todayPedometer = await healthDataSource.fetchTodayPedometerSummary()
-                healthSyncStatusText = "已同步：\(healthDataSource.providerDisplayName)"
+                lastHealthSyncAt = Date()
+                healthSyncDidFail = false
+                healthSyncStatusText = "同步成功"
                 try reloadAll()
+                Haptics.success()
             } else {
                 todayPedometer = await healthDataSource.fetchTodayPedometerSummary()
-                healthSyncStatusText = "当前设备未授权或无协处理器（真机可用，也可通过快捷指令同步）"
+                healthSyncDidFail = true
+                healthSyncStatusText = "未授予权限，暂无法读取运动数据"
+                Haptics.light()
             }
         } catch {
-            healthSyncStatusText = "同步受限（不影响手动记录与快捷指令导入）"
+            healthAuthorizationState = healthDataSource.authorizationState
+            healthSyncDidFail = true
+            healthSyncStatusText = "同步失败：\(error.localizedDescription)"
+            Haptics.light()
         }
     }
 
     public func refreshPedometerIfAvailable() async {
+        healthAuthorizationState = healthDataSource.authorizationState
+        if healthAuthorizationState == .denied {
+            healthSyncDidFail = true
+            healthSyncStatusText = "「运动与健身」权限已拒绝，请前往系统设置开启"
+            return
+        }
         if let summary = await healthDataSource.fetchTodayPedometerSummary() {
             todayPedometer = summary
             isHealthAuthorized = true
+            healthSyncDidFail = false
+            if lastHealthSyncAt == nil {
+                lastHealthSyncAt = Date()
+                healthSyncStatusText = "已自动更新步数"
+            }
         }
     }
 

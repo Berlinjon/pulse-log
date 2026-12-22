@@ -21,8 +21,16 @@ public enum HealthSampleKind: String, Sendable, Equatable {
     case weight
 }
 
+public enum HealthAuthorizationState: String, Sendable, Equatable {
+    case notDetermined
+    case authorized
+    case denied
+    case unavailable
+}
+
 public protocol HealthDataSourceProtocol: Sendable {
     var providerDisplayName: String { get }
+    var authorizationState: HealthAuthorizationState { get }
     func requestAuthorization() async throws -> Bool
     func syncRecentBodyMetricsAndSleep(days: Int) async throws
     func fetchTodayPedometerSummary() async -> DailyPedometerSummary?
@@ -34,6 +42,7 @@ public protocol HealthDataSourceProtocol: Sendable {
 
 public extension HealthDataSourceProtocol {
     var providerDisplayName: String { "Apple Health" }
+    var authorizationState: HealthAuthorizationState { .notDetermined }
     func fetchTodayPedometerSummary() async -> DailyPedometerSummary? { nil }
     func deleteHealthSample(kind: HealthSampleKind, externalId: String) async {}
 }

@@ -1,11 +1,15 @@
 import SwiftUI
 import CoreDomain
+#if canImport(UIKit)
+import UIKit
+#endif
 
 public struct DashboardView: View {
     @Bindable public var store: AppStore
     public var onSwitchToNutrition: () -> Void
     public var onSwitchToWorkout: () -> Void
 
+    @Environment(\.openURL) private var openURL
     @State private var showOnboarding = false
     @State private var showWeightSheet = false
     @State private var showSleepSheet = false
@@ -367,10 +371,21 @@ public struct DashboardView: View {
                 Button {
                     Task { await store.connectAndSyncHealthKit() }
                 } label: {
-                    Label("同步", systemImage: "arrow.clockwise")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(AppTheme.coralAccent)
+                    if store.isSyncingHealth {
+                        HStack(spacing: 5) {
+                            ProgressView()
+                                .controlSize(.small)
+                            Text("同步中")
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(.secondary)
+                        }
+                    } else {
+                        Label("同步", systemImage: "arrow.clockwise")
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(AppTheme.coralAccent)
+                    }
                 }
+                .disabled(store.isSyncingHealth)
                 .buttonStyle(.plain)
             }
 
@@ -408,8 +423,59 @@ public struct DashboardView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+
+            Divider()
+
+            HStack(spacing: 6) {
+                Image(systemName: store.isMotionPermissionDenied || store.healthSyncDidFail
+                      ? "exclamationmark.triangle.fill"
+                      : (store.lastHealthSyncAt != nil ? "checkmark.circle.fill" : "info.circle"))
+                    .font(.caption2)
+                    .foregroundStyle(
+                        store.isMotionPermissionDenied || store.healthSyncDidFail
+                            ? AppTheme.nutritionAmber
+                            : (store.lastHealthSyncAt != nil ? AppTheme.nutritionGreen : .secondary)
+                    )
+                Text(store.healthSyncStatusText)
+                    .font(.caption2)
+                    .foregroundStyle(
+                        store.isMotionPermissionDenied || store.healthSyncDidFail
+                            ? AppTheme.coralAccent
+                            : .secondary
+                    )
+                    .lineLimit(2)
+                Spacer(minLength: 4)
+                if let timeText = store.lastHealthSyncFormatted {
+                    Text("上次同步 \(timeText)")
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            if store.isMotionPermissionDenied {
+                Button {
+                    openSystemAppSettings()
+                } label: {
+                    Label("前往系统设置开启「运动与健身」权限", systemImage: "gearshape.fill")
+                        .font(.caption.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                        .background(AppTheme.coralAccent.opacity(0.14))
+                        .foregroundStyle(AppTheme.coralAccent)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            }
         }
         .pulseCard()
+    }
+
+    private func openSystemAppSettings() {
+        #if canImport(UIKit)
+        if let url = URL(string: UIApplication.openSettingsURLString) {
+            openURL(url)
+        }
+        #endif
     }
 
     private func sleepSourceLabel(_ source: String) -> String {

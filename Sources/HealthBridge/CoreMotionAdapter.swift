@@ -19,6 +19,25 @@ public final class CoreMotionAdapter: HealthDataSourceProtocol, HealthDataSource
         "iPhone 运动协处理器（免费账号直读）"
     }
 
+    public var authorizationState: HealthAuthorizationState {
+        let pedometerAvailable = CMPedometer.isStepCountingAvailable()
+        let activityAvailable = CMMotionActivityManager.isActivityAvailable()
+        guard pedometerAvailable || activityAvailable else {
+            return .unavailable
+        }
+
+        let pedStatus = CMPedometer.authorizationStatus()
+        let actStatus = CMMotionActivityManager.authorizationStatus()
+        if pedStatus == .denied || pedStatus == .restricted
+            || actStatus == .denied || actStatus == .restricted {
+            return .denied
+        }
+        if pedStatus == .authorized || actStatus == .authorized {
+            return .authorized
+        }
+        return .notDetermined
+    }
+
     public init(database: AppDatabase) {
         self.pedometer = CMPedometer()
         self.activityManager = CMMotionActivityManager()

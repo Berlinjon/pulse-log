@@ -273,4 +273,59 @@ struct AppStoreTests {
         #expect(store.todayExternalActivities.first?.activityType == "游泳")
         #expect(store.todayExternalActivities.first?.distanceM == 1500)
     }
+
+    @Test("Health sync updates lastHealthSyncAt on success and flags Motion permission denial cleanly")
+    func testHealthSyncStatesAndPermissionDenial() async throws {
+        struct MockHealthSource: HealthDataSourceProtocol {
+            let state: HealthAuthorizationState
+            let grant: Bool
+            let steps: DailyPedometerSummary?
+            let shouldThrow: Bool
+
+            var authorizationState: HealthAuthorizationState { state }
+            func requestAuthorization() async throws -> Bool { grant }
+            func syncRecentBodyMetricsAndSleep(days: Int) async throws {
+                if shouldThrow {
+                    throw NSError(domain: "PulseLogTest", code: 1, userInfo: [NSLocalizedDescriptionKey: "测试同步异常"])
+                }
+            }
+            func fetchTodayPedometerSummary() async -> DailyPedometerSummary? { steps }
+            func writeWorkoutSession(_ session: WorkoutSession) async throws -> String? { nil }
+            func writeWaterLog(_ log: WaterLog) async throws -> String? { nil }
+            func writeBodyMetric(_ metric: BodyMetric) async throws -> String? { nil }
+        }
+
+        // 1. Authorized sync updates pedometer + lastHealthSyncAt + clears error flag
+        let okSource = MockHealthSource(
+            state: .authorized,
+            grant: true,
+            steps: DailyPedometerSummary(dateKey: DateKey.from(Date()), steps: 6420, distanceM: 4850, floorsAscended: 8),
+            shouldThrow: false
+        )
+        let okStore = try AppStore(database: AppDatabase.makeInMemory(), healthDataSource: okSource)
+        await okStore.connectAndSyncHealthKit()
+        #expect(okStore.isSyncingHealth == false)
+        #expect(okStore.healthSyncDidFail == false)
+        #expect(okStore.isMotionPermissionDenied == false)
+        #expect(okStore.lastHealthSyncAt != nil)
+        #expect(okStore.lastHealthSyncFormatted != nil)
+        #expect(okStore.todayPedometer?.steps == 6420)
+
+        // 2. Denied Motion & Fitness permission exposes isMotionPermissionDenied for Settings redirect CTA
+        let deniedSource = MockHealthSource(state: .denied, grant: false, steps: nil, shouldThrow: false)
+        let deniedStore = try AppStore(database: AppDatabase.makeInMemory(), healthDataSource: deniedSource)
+        await deniedStore.connectAndSyncHealthKit()
+        #expect(deniedStore.isSyncingHealth == false)
+        #expect(deniedStore.isMotionPermissionDenied == true)
+        #expect(deniedStore.healthSyncDidFail == true)
+        #expect(deniedStore.lastHealthSyncAt == nil)
+
+        // 3. Thrown error surfaces status cleanly
+        let errSource = MockHealthSource(state: .authorized, grant: true, steps: nil, shouldThrow: true)
+        let errStore = try AppStore(database: AppDatabase.makeInMemory(), healthDataSource: errSource)
+        await errStore.connectAndSyncHealthKit()
+        #expect(errStore.isSyncingHealth == false)
+        #expect(errStore.healthSyncDidFail == true)
+        #expect(errStore.healthSyncStatusText.contains("测试同步异常"))
+    }
 }

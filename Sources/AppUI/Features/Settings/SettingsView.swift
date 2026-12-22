@@ -1,10 +1,14 @@
 import SwiftUI
 import UniformTypeIdentifiers
 import CoreDomain
+#if canImport(UIKit)
+import UIKit
+#endif
 
 public struct SettingsView: View {
     @Bindable public var store: AppStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
 
     @State private var kcalTarget: Int = 2000
     @State private var waterTarget: Int = 2000
@@ -79,15 +83,43 @@ public struct SettingsView: View {
                     HStack {
                         Text("状态")
                         Spacer()
-                        Text(store.healthSyncStatusText)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.trailing)
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text(store.healthSyncStatusText)
+                                .font(.caption)
+                                .foregroundStyle(store.isMotionPermissionDenied || store.healthSyncDidFail ? AppTheme.coralAccent : .secondary)
+                                .multilineTextAlignment(.trailing)
+                            if let timeText = store.lastHealthSyncFormatted {
+                                Text("上次同步 \(timeText)")
+                                    .font(.caption2.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
                     }
-                    Button("同步 iPhone 运动数据（步数 / 慢跑 / 骑行）") {
+                    Button {
                         Task {
                             await store.connectAndSyncHealthKit()
                             statusBanner = store.healthSyncStatusText
+                        }
+                    } label: {
+                        HStack {
+                            Text(store.isSyncingHealth ? "正在同步 iPhone 运动数据..." : "同步 iPhone 运动数据（步数 / 慢跑 / 骑行）")
+                            Spacer()
+                            if store.isSyncingHealth {
+                                ProgressView()
+                            }
+                        }
+                    }
+                    .disabled(store.isSyncingHealth)
+                    if store.isMotionPermissionDenied {
+                        Button {
+                            #if canImport(UIKit)
+                            if let url = URL(string: UIApplication.openSettingsURLString) {
+                                openURL(url)
+                            }
+                            #endif
+                        } label: {
+                            Label("前往系统设置开启「运动与健身」权限", systemImage: "gearshape.fill")
+                                .foregroundStyle(AppTheme.coralAccent)
                         }
                     }
                     Button("配置 iOS 快捷指令同步（睡眠 / 游泳 / 体能训练）") {
