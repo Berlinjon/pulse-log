@@ -17,7 +17,10 @@ targets:
     sources:
       - path: App
     entitlements:
-      path: App/PulseLog.entitlements
+      # Free Personal Team default (zero HealthKit entitlement required).
+      # To re-enable direct Apple HealthKit with a paid $99 Developer account:
+      # change path to App/PulseLog.entitlements and add ENABLE_HEALTHKIT to SWIFT_ACTIVE_COMPILATION_CONDITIONS.
+      path: App/PulseLog-Personal.entitlements
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.pulselog.app

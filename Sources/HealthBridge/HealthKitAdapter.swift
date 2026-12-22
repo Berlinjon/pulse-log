@@ -28,6 +28,8 @@ public final class HealthKitAdapter: HealthDataSourceProtocol, HealthDataSourceD
     private var _healthRepo: HealthMetricsRepository
     private let ownBundleId: String
 
+    public var providerDisplayName: String { "Apple Health 直连" }
+
     public static var isHealthDataAvailable: Bool {
         HKHealthStore.isHealthDataAvailable()
     }
@@ -345,7 +347,39 @@ public final class HealthKitAdapter: HealthDataSourceProtocol, HealthDataSourceD
         if let fat = HKObjectType.quantityType(forIdentifier: .bodyFatPercentage) { types.insert(fat) }
         if let sleep = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) { types.insert(sleep) }
         if let energy = HKObjectType.quantityType(forIdentifier: .activeEnergyBurned) { types.insert(energy) }
+        if let steps = HKObjectType.quantityType(forIdentifier: .stepCount) { types.insert(steps) }
+        if let dist = HKObjectType.quantityType(forIdentifier: .distanceWalkingRunning) { types.insert(dist) }
         return types
+    }
+
+    public func fetchTodayPedometerSummary() async -> DailyPedometerSummary? {
+        guard HKHealthStore.isHealthDataAvailable() else { return nil }
+        let now = Date()
+        let startOfDay = Calendar.current.startOfDay(for: now)
+        let predicate = HKQuery.predicateForSamples(withStart: startOfDay, end: now, options: .strictStartDate)
+
+        let steps = await fetchCumulativeSum(identifier: .stepCount, unit: .count(), predicate: predicate)
+        let distM = await fetchCumulativeSum(identifier: .distanceWalkingRunning, unit: .meter(), predicate: predicate)
+        guard let steps else { return nil }
+        return DailyPedometerSummary(
+            dateKey: DateKey.from(now),
+            steps: max(0, Int(steps.rounded())),
+            distanceM: max(0, distM ?? 0)
+        )
+    }
+
+    private func fetchCumulativeSum(
+        identifier: HKQuantityTypeIdentifier,
+        unit: HKUnit,
+        predicate: NSPredicate
+    ) async -> Double? {
+        guard let type = HKQuantityType.quantityType(forIdentifier: identifier) else { return nil }
+        return await withCheckedContinuation { continuation in
+            let query = HKStatisticsQuery(quantityType: type, quantitySamplePredicate: predicate, options: .cumulativeSum) { _, stats, _ in
+                continuation.resume(returning: stats?.sumQuantity()?.doubleValue(for: unit))
+            }
+            store.execute(query)
+        }
     }
 
     private static func shareSampleTypes() -> Set<HKSampleType> {

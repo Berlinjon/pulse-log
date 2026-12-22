@@ -13,6 +13,7 @@ public struct SettingsView: View {
     @State private var targetWeightText: String = ""
 
     @State private var showOnboardingSheet = false
+    @State private var showShortcutsGuide = false
     @State private var showSQLiteImporter = false
     @State private var pendingRestoreURL: URL?
     @State private var showRestoreConfirmAlert = false
@@ -67,19 +68,32 @@ public struct SettingsView: View {
                     }
                 }
 
-                Section("Apple Health 同步") {
+                Section("iPhone 运动与健康同步") {
+                    HStack {
+                        Text("当前模式")
+                        Spacer()
+                        Text(store.healthDataSource.providerDisplayName)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     HStack {
                         Text("状态")
                         Spacer()
                         Text(store.healthSyncStatusText)
+                            .font(.caption)
                             .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.trailing)
                     }
-                    Button("连接 / 立即同步 Apple Health") {
+                    Button("同步 iPhone 运动数据（步数 / 慢跑 / 骑行）") {
                         Task {
                             await store.connectAndSyncHealthKit()
                             statusBanner = store.healthSyncStatusText
                         }
                     }
+                    Button("配置 iOS 快捷指令同步（睡眠 / 游泳 / 体能训练）") {
+                        showShortcutsGuide = true
+                    }
+                    .foregroundStyle(AppTheme.coralAccent)
                 }
 
                 Section("数据主权（Local-First SQLite）") {
@@ -125,6 +139,9 @@ public struct SettingsView: View {
             }
             .sheet(isPresented: $showOnboardingSheet) {
                 OnboardingTargetsSheet(store: store)
+            }
+            .sheet(isPresented: $showShortcutsGuide) {
+                ShortcutsSyncGuideSheet(store: store)
             }
             .fileExporter(
                 isPresented: $isExportingFile,

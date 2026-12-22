@@ -247,4 +247,23 @@ struct AppStoreTests {
         #expect(spy.reboundPaths.count == 1)
         #expect(spy.reboundPaths.first == livePath)
     }
+
+    @Test("Shortcuts URL import populates swimming workout, sleep (preferred over manual), and weight")
+    func testShortcutsURLImportIntoAppStore() throws {
+        let db = try AppDatabase.makeInMemory()
+        let store = try AppStore(database: db)
+        let todayKey = DateKey.from(Date())
+
+        try store.logManualSleep(totalMinutes: 360, dateKey: todayKey)
+        let url = try #require(URL(
+            string: "pulselog://sync?date=\(todayKey)&sleep_min=465&deep_min=95&weight_kg=69.5&workout=swimming&duration_min=45&distance_m=1500&kcal=380"
+        ))
+        let result = store.handleIncomingURL(url)
+        #expect(result?.totalImported == 3)
+        #expect(store.latestSleepLog?.source == "shortcuts")
+        #expect(store.latestSleepLog?.totalMinutes == 465)
+        #expect(store.latestWeightKg == 69.5)
+        #expect(store.todayExternalActivities.first?.activityType == "游泳")
+        #expect(store.todayExternalActivities.first?.distanceM == 1500)
+    }
 }

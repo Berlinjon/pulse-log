@@ -22,8 +22,10 @@ public enum HealthSampleKind: String, Sendable, Equatable {
 }
 
 public protocol HealthDataSourceProtocol: Sendable {
+    var providerDisplayName: String { get }
     func requestAuthorization() async throws -> Bool
     func syncRecentBodyMetricsAndSleep(days: Int) async throws
+    func fetchTodayPedometerSummary() async -> DailyPedometerSummary?
     func writeWorkoutSession(_ session: WorkoutSession) async throws -> String?
     func writeWaterLog(_ log: WaterLog) async throws -> String?
     func writeBodyMetric(_ metric: BodyMetric) async throws -> String?
@@ -31,6 +33,8 @@ public protocol HealthDataSourceProtocol: Sendable {
 }
 
 public extension HealthDataSourceProtocol {
+    var providerDisplayName: String { "Apple Health" }
+    func fetchTodayPedometerSummary() async -> DailyPedometerSummary? { nil }
     func deleteHealthSample(kind: HealthSampleKind, externalId: String) async {}
 }
 

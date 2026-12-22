@@ -9,6 +9,7 @@ import AppUI
 struct PulseLogApp: App {
     @State private var store: AppStore?
     @State private var startupError: String?
+    @State private var pendingIncomingURL: URL?
 
     var body: some Scene {
         WindowGroup {
@@ -32,13 +33,24 @@ struct PulseLogApp: App {
                     ProgressView("正在加载 697 个中文动作库...")
                 }
             }
+            .onOpenURL { url in
+                if let store {
+                    _ = store.handleIncomingURL(url)
+                } else {
+                    pendingIncomingURL = url
+                }
+            }
             .task {
                 guard store == nil && startupError == nil else { return }
                 do {
                     let dbURL = try Self.defaultDatabaseURL()
                     let db = try AppDatabase.open(atPath: dbURL.path)
-                    #if canImport(HealthKit) && os(iOS)
+                    // Paid Apple Developer Program ($99/yr): switch CODE_SIGN_ENTITLEMENTS back to
+                    // App/PulseLog.entitlements and add ENABLE_HEALTHKIT to SWIFT_ACTIVE_COMPILATION_CONDITIONS.
+                    #if canImport(HealthKit) && os(iOS) && ENABLE_HEALTHKIT
                     let healthSource: any HealthDataSourceProtocol = HealthKitAdapter(database: db)
+                    #elseif canImport(CoreMotion) && os(iOS)
+                    let healthSource: any HealthDataSourceProtocol = CoreMotionAdapter(database: db)
                     #else
                     let healthSource: any HealthDataSourceProtocol = NoOpHealthDataSource()
                     #endif
@@ -49,6 +61,11 @@ struct PulseLogApp: App {
                     )
                     try appStore.bootstrapCatalogIfNeeded()
                     self.store = appStore
+                    if let pending = pendingIncomingURL {
+                        pendingIncomingURL = nil
+                        _ = appStore.handleIncomingURL(pending)
+                    }
+                    await appStore.refreshPedometerIfAvailable()
                 } catch {
                     self.startupError = String(describing: error)
                 }

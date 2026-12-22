@@ -23,6 +23,25 @@ public struct DashboardView: View {
     public var body: some View {
         ScrollView {
             VStack(spacing: 14) {
+                if let importMsg = store.lastShortcutsImportBanner {
+                    HStack {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(AppTheme.nutritionGreen)
+                        Text(importMsg)
+                            .font(.caption.weight(.medium))
+                        Spacer()
+                        Button {
+                            store.lastShortcutsImportBanner = nil
+                        } label: {
+                            Image(systemName: "xmark")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .pulseCard()
+                }
+
                 if !store.userProfile.onboardingDismissed {
                     onboardingBanner
                 }
@@ -31,6 +50,7 @@ public struct DashboardView: View {
                 quickWaterCard
                 workoutCard
                 vitalsRow
+                pedometerCard
 
                 if !store.todayExternalActivities.isEmpty {
                     externalActivitiesBanner
@@ -307,7 +327,7 @@ public struct DashboardView: View {
                         let mins = sleep.totalMinutes % 60
                         Text("\(hrs)h \(mins)m")
                             .font(.title3.bold().monospacedDigit())
-                        Text(sleep.source == "healthkit" ? "来自 Apple Health" : "手动记录")
+                        Text(sleepSourceLabel(sleep.source))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     } else {
@@ -325,22 +345,109 @@ public struct DashboardView: View {
         }
     }
 
+    private var pedometerCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("今日步数与日常活动", systemImage: "figure.walk")
+                    .font(.headline)
+                    .foregroundStyle(AppTheme.nutritionGreen)
+                Spacer()
+                Button {
+                    Task { await store.connectAndSyncHealthKit() }
+                } label: {
+                    Label("同步", systemImage: "arrow.clockwise")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(AppTheme.coralAccent)
+                }
+                .buttonStyle(.plain)
+            }
+
+            if let ped = store.todayPedometer {
+                HStack(spacing: 16) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(ped.steps)")
+                            .font(.title2.bold().monospacedDigit())
+                        Text("今日步数")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    Divider().frame(height: 28)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(String(format: "%.2f km", ped.distanceM / 1000.0))
+                            .font(.title3.bold().monospacedDigit())
+                        Text("步行/慢跑距离")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    if let floors = ped.floorsAscended {
+                        Divider().frame(height: 28)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(floors) 层")
+                                .font(.title3.bold().monospacedDigit())
+                            Text("已爬楼层")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    Spacer()
+                }
+            } else {
+                Text("连接 iPhone 运动协处理器自动读取步数、距离及步行/慢跑/骑行（免费账号真机可用，也可在设置里用快捷指令同步游泳与睡眠）。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .pulseCard()
+    }
+
+    private func sleepSourceLabel(_ source: String) -> String {
+        switch source {
+        case "healthkit": return "来自 Apple Health"
+        case "shortcuts": return "来自快捷指令 / 健康"
+        default: return "手动记录"
+        }
+    }
+
+    private func activitySourceBadge(_ source: String) -> String {
+        switch source {
+        case "coremotion": return "协处理器"
+        case "shortcuts": return "快捷指令"
+        case "healthkit": return "健康"
+        default: return source
+        }
+    }
+
     private var externalActivitiesBanner: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Label("Apple Health 外部运动参考", systemImage: "figure.run")
+        VStack(alignment: .leading, spacing: 8) {
+            Label("iPhone 运动记录参考", systemImage: "figure.run")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
             ForEach(store.todayExternalActivities) { act in
-                HStack {
+                HStack(spacing: 6) {
                     Text(act.activityType)
                         .font(.subheadline.weight(.medium))
-                    Spacer()
-                    Text("\(act.durationSec / 60) 分钟")
-                        .font(.caption)
+                    Text(activitySourceBadge(act.source))
+                        .font(.caption2)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(AppTheme.subtleFill)
                         .foregroundStyle(.secondary)
+                        .clipShape(Capsule())
+                    Spacer()
+                    Text("\(max(1, act.durationSec / 60)) 分钟")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                    if let dist = act.distanceM, dist > 0 {
+                        let distLabel = dist >= 1000
+                            ? String(format: "%.2f km", dist / 1000.0)
+                            : "\(Int(dist.rounded())) m"
+                        Text("· \(distLabel)")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
                     if let kcal = act.activeKcal {
                         Text("· \(kcal) kcal")
-                            .font(.caption)
+                            .font(.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
                 }

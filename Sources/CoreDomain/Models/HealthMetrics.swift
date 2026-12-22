@@ -148,3 +148,25 @@ public struct WeightTrendPoint: Sendable, Equatable {
         self.source = source
     }
 }
+
+public struct DailyPedometerSummary: Sendable, Equatable {
+    public let dateKey: String
+    public let steps: Int
+    public let distanceM: Double
+    public let floorsAscended: Int?
+    public let averagePaceSecPerKm: Double?
+
+    public init(
+        dateKey: String,
+        steps: Int,
+        distanceM: Double,
+        floorsAscended: Int? = nil,
+        averagePaceSecPerKm: Double? = nil
+    ) {
+        self.dateKey = dateKey
+        self.steps = steps
+        self.distanceM = distanceM
+        self.floorsAscended = floorsAscended
+        self.averagePaceSecPerKm = averagePaceSecPerKm
+    }
+}

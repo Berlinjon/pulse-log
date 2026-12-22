@@ -59,6 +59,7 @@ public final class AppStore {
     public private(set) var selectedDayMeals: [MealEntry] = []
     public private(set) var selectedDayWaterLogs: [WaterLog] = []
     public private(set) var todayWaterMl: Int = 0
+    public private(set) var todayPedometer: DailyPedometerSummary?
     public private(set) var todayExternalActivities: [ExternalActivity] = []
     public private(set) var latestWeightKg: Double?
     public private(set) var previousWeightKg: Double?
@@ -83,9 +84,10 @@ public final class AppStore {
     public private(set) var restTimerEndDate: Date?
     @ObservationIgnored private var restTimerTask: Task<Void, Never>?
 
-    // HealthKit status message
-    public var healthSyncStatusText: String = "未连接（可随时手动记录）"
+    // Health / Activity sync status message
+    public var healthSyncStatusText: String = "未同步（可随时手动记录或快捷指令导入）"
     public var isHealthAuthorized: Bool = false
+    public var lastShortcutsImportBanner: String?
 
     public init(
         database: AppDatabase,
@@ -174,12 +176,19 @@ public final class AppStore {
     }
 
     private static func deduplicateSleepLogsByDateKey(_ logs: [SleepLog]) -> [SleepLog] {
+        func sourceRank(_ source: String) -> Int {
+            switch source {
+            case "healthkit": return 3
+            case "shortcuts": return 2
+            default: return 1
+            }
+        }
         var bestByDay: [String: SleepLog] = [:]
         for log in logs {
             if let existing = bestByDay[log.dateKey] {
-                let newIsHK = (log.source == "healthkit")
-                let oldIsHK = (existing.source == "healthkit")
-                if (newIsHK && !oldIsHK) || (newIsHK == oldIsHK && log.updatedAt >= existing.updatedAt) {
+                let newRank = sourceRank(log.source)
+                let oldRank = sourceRank(existing.source)
+                if newRank > oldRank || (newRank == oldRank && log.updatedAt >= existing.updatedAt) {
                     bestByDay[log.dateKey] = log
                 }
             } else {
@@ -642,7 +651,7 @@ public final class AppStore {
         cancelRestCompletionNotification()
     }
 
-    // MARK: - HealthKit Integration
+    // MARK: - Health, CoreMotion & Shortcuts Integration
 
     public func connectAndSyncHealthKit() async {
         do {
@@ -650,14 +659,50 @@ public final class AppStore {
             isHealthAuthorized = granted
             if granted {
                 try await healthDataSource.syncRecentBodyMetricsAndSleep(days: 30)
-                healthSyncStatusText = "已同步 Apple Health"
+                todayPedometer = await healthDataSource.fetchTodayPedometerSummary()
+                healthSyncStatusText = "已同步：\(healthDataSource.providerDisplayName)"
                 try reloadAll()
             } else {
-                healthSyncStatusText = "未授权（不影响手动记录）"
+                todayPedometer = await healthDataSource.fetchTodayPedometerSummary()
+                healthSyncStatusText = "当前设备未授权或无协处理器（真机可用，也可通过快捷指令同步）"
             }
         } catch {
-            healthSyncStatusText = "同步受限（不影响手动记录）"
+            healthSyncStatusText = "同步受限（不影响手动记录与快捷指令导入）"
         }
+    }
+
+    public func refreshPedometerIfAvailable() async {
+        if let summary = await healthDataSource.fetchTodayPedometerSummary() {
+            todayPedometer = summary
+            isHealthAuthorized = true
+        }
+    }
+
+    @discardableResult
+    public func handleIncomingURL(_ url: URL) -> ShortcutsSyncResult? {
+        do {
+            let batch = try ShortcutsSyncParser.parse(url: url)
+            let result = try ShortcutsSyncParser.apply(batch, to: healthRepo)
+            try reloadAll()
+            lastShortcutsImportBanner = result.zhSummary
+            healthSyncStatusText = result.zhSummary
+            Haptics.success()
+            return result
+        } catch {
+            lastShortcutsImportBanner = "快捷指令数据格式无效，请检查参数"
+            return nil
+        }
+    }
+
+    @discardableResult
+    public func importShortcutsText(_ text: String) throws -> ShortcutsSyncResult {
+        let batch = try ShortcutsSyncParser.parseText(text)
+        let result = try ShortcutsSyncParser.apply(batch, to: healthRepo)
+        try reloadAll()
+        lastShortcutsImportBanner = result.zhSummary
+        healthSyncStatusText = result.zhSummary
+        Haptics.success()
+        return result
     }
 
     // MARK: - Backup & Atomic Restore

@@ -74,6 +74,7 @@ public struct RootTabView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 store.refreshRestTimerFromClock()
+                Task { await store.refreshPedometerIfAvailable() }
             }
         }
         #if os(iOS)
