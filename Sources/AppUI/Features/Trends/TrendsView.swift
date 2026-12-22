@@ -9,6 +9,47 @@ public struct TrendsView: View {
         self.store = store
     }
 
+    private var gregorianCalendar: Calendar {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = .current
+        return cal
+    }
+
+    private var chartDateDomain: ClosedRange<Date> {
+        let cal = gregorianCalendar
+        let todayStart = cal.startOfDay(for: Date())
+        let startDay = cal.date(byAdding: .day, value: -(max(7, store.trendsRangeDays) - 1), to: todayStart) ?? todayStart
+        let endEdge = cal.date(byAdding: .day, value: 1, to: todayStart) ?? todayStart
+        return startDay...endEdge
+    }
+
+    private var xAxisStrideDays: Int {
+        switch store.trendsRangeDays {
+        case ...7: return 1
+        case ...30: return 6
+        default: return 18
+        }
+    }
+
+    private var barMarkWidth: MarkDimension {
+        switch store.trendsRangeDays {
+        case ...7: return .fixed(20)
+        case ...30: return .fixed(7)
+        default: return .fixed(3)
+        }
+    }
+
+    private func dateFromKey(_ key: String) -> Date? {
+        let parts = key.split(separator: "-")
+        guard parts.count == 3,
+              let y = Int(parts[0]),
+              let m = Int(parts[1]),
+              let d = Int(parts[2]) else {
+            return nil
+        }
+        return gregorianCalendar.date(from: DateComponents(year: y, month: m, day: d, hour: 12))
+    }
+
     public var body: some View {
         ScrollView {
             VStack(spacing: 16) {
@@ -129,35 +170,56 @@ public struct TrendsView: View {
                     .foregroundStyle(.secondary)
             }
 
-            if store.weightTrendPoints.isEmpty {
+            let datedWeights: [(date: Date, point: WeightTrendPoint)] = store.weightTrendPoints.compactMap { pt in
+                guard let d = dateFromKey(pt.dateKey) else { return nil }
+                return (d, pt)
+            }
+
+            if datedWeights.isEmpty {
                 Text("暂无体重记录，可在首页手动补录或连接 Apple Health 同步。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 20)
             } else {
                 Chart {
-                    ForEach(store.weightTrendPoints, id: \.dateKey) { point in
-                        LineMark(
-                            x: .value("日期", point.dateKey),
-                            y: .value("体重", point.weightKg),
-                            series: .value("类型", "每日体重")
-                        )
-                        .foregroundStyle(AppTheme.waterBlue.opacity(0.6))
-                        .symbol(Circle())
+                    ForEach(datedWeights, id: \.point.dateKey) { entry in
+                        if datedWeights.count == 1 {
+                            PointMark(
+                                x: .value("日期", entry.date),
+                                y: .value("体重", entry.point.weightKg)
+                            )
+                            .foregroundStyle(AppTheme.coralAccent)
+                            .symbolSize(60)
+                        } else {
+                            LineMark(
+                                x: .value("日期", entry.date),
+                                y: .value("体重", entry.point.weightKg),
+                                series: .value("类型", "每日体重")
+                            )
+                            .foregroundStyle(AppTheme.waterBlue.opacity(0.6))
+                            .symbol(Circle())
 
-                        LineMark(
-                            x: .value("日期", point.dateKey),
-                            y: .value("7日均线", point.movingAverage7dKg),
-                            series: .value("类型", "7日均线")
-                        )
-                        .foregroundStyle(AppTheme.coralAccent)
-                        .lineStyle(StrokeStyle(lineWidth: 2.5))
+                            LineMark(
+                                x: .value("日期", entry.date),
+                                y: .value("7日均线", entry.point.movingAverage7dKg),
+                                series: .value("类型", "7日均线")
+                            )
+                            .foregroundStyle(AppTheme.coralAccent)
+                            .lineStyle(StrokeStyle(lineWidth: 2.5))
+                        }
                     }
 
                     if let target = store.userProfile.targetWeightKg {
                         RuleMark(y: .value("目标体重", target))
                             .foregroundStyle(AppTheme.nutritionGreen)
                             .lineStyle(StrokeStyle(lineWidth: 1.2, dash: [5, 4]))
+                    }
+                }
+                .chartXScale(domain: chartDateDomain)
+                .chartXAxis {
+                    AxisMarks(values: .stride(by: .day, count: xAxisStrideDays)) { value in
+                        AxisGridLine()
+                        AxisValueLabel(format: .dateTime.month(.defaultDigits).day(.defaultDigits))
                     }
                 }
                 .chartYScale(domain: .automatic(includesZero: false))
@@ -168,50 +230,110 @@ public struct TrendsView: View {
     }
 
     private var sleepTrendCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let targetHours = Double(store.userProfile.dailySleepMinTarget) / 60.0
+        let datedSleeps: [(date: Date, log: SleepLog)] = store.sleepTrendLogs.compactMap { log in
+            guard let d = dateFromKey(log.dateKey) else { return nil }
+            return (d, log)
+        }
+        let avgMinutes = datedSleeps.isEmpty
+            ? 0
+            : datedSleeps.reduce(0) { $0 + $1.log.totalMinutes } / datedSleeps.count
+        let metTargetCount = datedSleeps.filter { $0.log.totalMinutes >= store.userProfile.dailySleepMinTarget }.count
+        let maxSleepHours = datedSleeps.map { Double($0.log.totalMinutes) / 60.0 }.max() ?? 0
+        let yMax = max(10.0, ceil(max(targetHours, maxSleepHours)) + 1.0)
+
+        return VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Label("睡眠时长 (小时)", systemImage: "moon.zzz.fill")
                     .font(.headline)
                     .foregroundStyle(AppTheme.sleepIndigo)
                 Spacer()
-                Text(String(format: "目标 %.1fh", Double(store.userProfile.dailySleepMinTarget) / 60.0))
+                Text(String(format: "目标 %.1fh", targetHours))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
 
-            if store.sleepTrendLogs.isEmpty {
-                Text("暂无睡眠记录，支持 Apple Health 自动聚合或手动补录。")
+            if datedSleeps.isEmpty {
+                Text("暂无睡眠记录，支持通过首页手动补录或快捷指令自动同步。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 20)
             } else {
+                HStack(spacing: 10) {
+                    Text("区间平均")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Text("\(avgMinutes / 60)h \(avgMinutes % 60)m")
+                        .font(.subheadline.bold().monospacedDigit())
+                    Spacer()
+                    Text("达标 \(metTargetCount) / \(datedSleeps.count) 晚")
+                        .font(.caption2.weight(.semibold).monospacedDigit())
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(
+                            (metTargetCount == datedSleeps.count ? AppTheme.nutritionGreen : AppTheme.sleepIndigo)
+                                .opacity(0.15)
+                        )
+                        .foregroundStyle(
+                            metTargetCount == datedSleeps.count ? AppTheme.nutritionGreen : AppTheme.sleepIndigo
+                        )
+                        .clipShape(Capsule())
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(AppTheme.subtleFill)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+
                 Chart {
-                    ForEach(store.sleepTrendLogs) { log in
-                        BarMark(
-                            x: .value("日期", log.dateKey),
-                            y: .value("小时", Double(log.totalMinutes) / 60.0)
+                    ForEach(datedSleeps, id: \.log.id) { entry in
+                        let hours = Double(entry.log.totalMinutes) / 60.0
+                        let bar = BarMark(
+                            x: .value("日期", entry.date, unit: .day),
+                            y: .value("小时", hours),
+                            width: barMarkWidth
                         )
                         .foregroundStyle(AppTheme.sleepIndigo.gradient)
                         .cornerRadius(4)
+
+                        if store.trendsRangeDays <= 7 {
+                            bar.annotation(position: .top, spacing: 3) {
+                                Text(String(format: "%.1f", hours))
+                                    .font(.system(size: 10, weight: .medium).monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                            }
+                        } else {
+                            bar
+                        }
                     }
 
-                    RuleMark(y: .value("目标", Double(store.userProfile.dailySleepMinTarget) / 60.0))
+                    RuleMark(y: .value("目标", targetHours))
                         .foregroundStyle(AppTheme.nutritionGreen)
                         .lineStyle(StrokeStyle(lineWidth: 1.2, dash: [5, 4]))
                 }
-                .frame(height: 170)
+                .chartXScale(domain: chartDateDomain)
+                .chartXAxis {
+                    AxisMarks(values: .stride(by: .day, count: xAxisStrideDays)) { value in
+                        AxisGridLine()
+                        AxisValueLabel(format: .dateTime.month(.defaultDigits).day(.defaultDigits))
+                    }
+                }
+                .chartYScale(domain: 0...yMax)
+                .frame(height: 175)
 
                 if let latest = store.latestSleepLog,
                    latest.deepMinutes != nil || latest.remMinutes != nil || latest.coreMinutes != nil {
                     HStack(spacing: 12) {
+                        Text("最近一晚分期：")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
                         if let deep = latest.deepMinutes {
-                            Text("深睡 \(deep)m").font(.caption2).foregroundStyle(.secondary)
+                            Text("深睡 \(deep)m").font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
                         }
                         if let rem = latest.remMinutes {
-                            Text("REM \(rem)m").font(.caption2).foregroundStyle(.secondary)
+                            Text("REM \(rem)m").font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
                         }
                         if let core = latest.coreMinutes {
-                            Text("核心 \(core)m").font(.caption2).foregroundStyle(.secondary)
+                            Text("核心 \(core)m").font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
                         }
                     }
                 }
@@ -221,7 +343,19 @@ public struct TrendsView: View {
     }
 
     private var workoutVolumeCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let volumeByDay: [(dateKey: String, date: Date, volumeKg: Double)] = {
+            var sums: [String: Double] = [:]
+            for sess in store.recentSessions {
+                let key = DateKey.from(Date(timeIntervalSince1970: Double(sess.startedAt) / 1000.0))
+                sums[key, default: 0] += sess.totalVolumeKg
+            }
+            return sums.keys.sorted().compactMap { key in
+                guard let d = dateFromKey(key) else { return nil }
+                return (key, d, sums[key] ?? 0)
+            }
+        }()
+
+        return VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Label("训练总容量趋势 (kg)", systemImage: "chart.bar.fill")
                     .font(.headline)
@@ -232,19 +366,27 @@ public struct TrendsView: View {
                     .foregroundStyle(.secondary)
             }
 
-            if store.recentSessions.isEmpty {
+            if volumeByDay.isEmpty {
                 Text("当前时间范围内暂无力量训练记录。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 16)
             } else {
-                Chart(store.recentSessions.reversed()) { sess in
+                Chart(volumeByDay, id: \.dateKey) { entry in
                     BarMark(
-                        x: .value("训练", DateKey.from(Date(timeIntervalSince1970: Double(sess.startedAt) / 1000.0))),
-                        y: .value("容量", sess.totalVolumeKg)
+                        x: .value("日期", entry.date, unit: .day),
+                        y: .value("容量", entry.volumeKg),
+                        width: barMarkWidth
                     )
                     .foregroundStyle(AppTheme.coralAccent.gradient)
                     .cornerRadius(4)
+                }
+                .chartXScale(domain: chartDateDomain)
+                .chartXAxis {
+                    AxisMarks(values: .stride(by: .day, count: xAxisStrideDays)) { value in
+                        AxisGridLine()
+                        AxisValueLabel(format: .dateTime.month(.defaultDigits).day(.defaultDigits))
+                    }
                 }
                 .frame(height: 160)
             }
