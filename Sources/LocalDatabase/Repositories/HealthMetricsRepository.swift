@@ -225,7 +225,7 @@ public struct HealthMetricsRepository: Sendable {
                   AND deleted_at IS NULL
                   AND date_key >= ?
                   AND date_key <= ?
-                ORDER BY date_key ASC, created_at ASC;
+                ORDER BY date_key ASC, updated_at ASC, created_at ASC;
                 """,
                 arguments: [.text(lookbackStartKey), .text(toDateKey)]
             ).map { try BodyMetric.from(row: $0) }

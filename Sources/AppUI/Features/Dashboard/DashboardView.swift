@@ -292,12 +292,24 @@ public struct DashboardView: View {
                     if let weight = store.latestWeightKg {
                         Text(String(format: "%.1f kg", weight))
                             .font(.title3.bold().monospacedDigit())
+                        if let bmi = store.latestBMI {
+                            HStack(spacing: 5) {
+                                Text("BMI \(bmi.formattedValue)")
+                                    .font(.caption2.weight(.semibold).monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                                BMIStatusPill(category: bmi.category)
+                            }
+                        } else {
+                            Text("补填身高即可算 BMI")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
                         if let prev = store.previousWeightKg {
                             let diff = weight - prev
                             Text(String(format: "%+.1f kg 较上次", diff))
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
-                        } else {
+                        } else if store.latestBMI != nil {
                             Text("点击补录")
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)

@@ -65,6 +65,16 @@ public final class AppStore {
     public private(set) var previousWeightKg: Double?
     public private(set) var latestSleepLog: SleepLog?
 
+    public var latestBMI: BMIResult? {
+        guard let weight = latestWeightKg, let height = userProfile.heightCm else { return nil }
+        return BodyMetricsCalculator.bmi(weightKg: weight, heightCm: height)
+    }
+
+    public var targetBMI: BMIResult? {
+        guard let targetWeight = userProfile.targetWeightKg, let height = userProfile.heightCm else { return nil }
+        return BodyMetricsCalculator.bmi(weightKg: targetWeight, heightCm: height)
+    }
+
     // Trends state (7 / 30 / 90 days)
     public var trendsRangeDays: Int = 30
     public private(set) var sevenDayHeatmap: [MuscleGroup: MuscleHeatScore] = [:]

@@ -263,6 +263,13 @@ struct AppStoreTests {
         #expect(store.latestSleepLog?.source == "shortcuts")
         #expect(store.latestSleepLog?.totalMinutes == 465)
         #expect(store.latestWeightKg == 69.5)
+        #expect(store.latestBMI == nil) // no height set yet
+
+        var profile = store.userProfile
+        profile.heightCm = 175
+        try store.updateProfile(profile)
+        #expect(store.latestBMI?.formattedValue == "22.7")
+        #expect(store.latestBMI?.category == .normal)
         #expect(store.todayExternalActivities.first?.activityType == "游泳")
         #expect(store.todayExternalActivities.first?.distanceM == 1500)
     }

@@ -1,0 +1,57 @@
+import Foundation
+
+/// Chinese adult BMI status classification (WS/T 428-2013).
+public enum BMICategory: String, Codable, Sendable, Equatable, CaseIterable {
+    case underweight
+    case normal
+    case overweight
+    case obese
+
+    public var zhLabel: String {
+        switch self {
+        case .underweight: return "偏瘦"
+        case .normal: return "正常"
+        case .overweight: return "超重"
+        case .obese: return "肥胖"
+        }
+    }
+}
+
+public struct BMIResult: Sendable, Equatable {
+    public let value: Double
+    public let category: BMICategory
+
+    public var formattedValue: String {
+        String(format: "%.1f", value)
+    }
+
+    public init(value: Double, category: BMICategory) {
+        self.value = value
+        self.category = category
+    }
+}
+
+public enum BodyMetricsCalculator {
+    /// Computes BMI using Chinese adult thresholds (`<18.5` 偏瘦, `18.5–23.9` 正常, `24.0–27.9` 超重, `>=28.0` 肥胖).
+    /// Classifies on the 1-decimal rounded value so the displayed number always matches its status badge.
+    public static func bmi(weightKg: Double, heightCm: Double) -> BMIResult? {
+        guard weightKg > 0, heightCm > 0 else { return nil }
+        let heightM = heightCm / 100.0
+        let raw = weightKg / (heightM * heightM)
+        guard raw.isFinite, raw > 0 else { return nil }
+        let rounded = (raw * 10.0).rounded() / 10.0
+
+        let category: BMICategory
+        switch rounded {
+        case ..<18.5:
+            category = .underweight
+        case 18.5..<24.0:
+            category = .normal
+        case 24.0..<28.0:
+            category = .overweight
+        default:
+            category = .obese
+        }
+        return BMIResult(value: rounded, category: category)
+    }
+}

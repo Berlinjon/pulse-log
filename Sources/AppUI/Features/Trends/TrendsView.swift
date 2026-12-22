@@ -100,6 +100,35 @@ public struct TrendsView: View {
                     .foregroundStyle(.secondary)
             }
 
+            if let bmi = store.latestBMI {
+                HStack(spacing: 8) {
+                    Text("当前 BMI")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Text(bmi.formattedValue)
+                        .font(.subheadline.bold().monospacedDigit())
+                    BMIStatusPill(category: bmi.category)
+                    Spacer()
+                    if let targetBMI = store.targetBMI {
+                        Text("目标 BMI \(targetBMI.formattedValue)")
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text("正常 18.5–23.9")
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(AppTheme.subtleFill)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            } else if store.latestWeightKg != nil {
+                Text("填写身高后自动展示 BMI 数值与状态（可在首页体重卡或设置中补填）。")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+
             if store.weightTrendPoints.isEmpty {
                 Text("暂无体重记录，可在首页手动补录或连接 Apple Health 同步。")
                     .font(.caption)
