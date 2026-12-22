@@ -74,4 +74,64 @@ public enum BodyMetricsCalculator {
         }
         return max(0, age)
     }
+
+    /// Splits a `SleepLog` into non-overlapping stacked bar segments whose minutes sum to `totalMinutes`.
+    /// Ordered bottom-to-top for visual comparison: deep -> core -> rem -> other.
+    public static func sleepStageSegments(for log: SleepLog) -> [SleepStageSegment] {
+        let total = max(0, log.totalMinutes)
+        guard total > 0 else { return [] }
+
+        let hasAnyStage = log.deepMinutes != nil || log.coreMinutes != nil || log.remMinutes != nil
+        guard hasAnyStage else {
+            return [SleepStageSegment(stage: .other, minutes: total)]
+        }
+
+        var remaining = total
+        var result: [SleepStageSegment] = []
+
+        func appendStage(_ stage: SleepChartStage, rawMinutes: Int?) {
+            let clamped = min(remaining, max(0, rawMinutes ?? 0))
+            guard clamped > 0 else { return }
+            result.append(SleepStageSegment(stage: stage, minutes: clamped))
+            remaining -= clamped
+        }
+
+        appendStage(.deep, rawMinutes: log.deepMinutes)
+        appendStage(.core, rawMinutes: log.coreMinutes)
+        appendStage(.rem, rawMinutes: log.remMinutes)
+
+        if remaining > 0 {
+            result.append(SleepStageSegment(stage: .other, minutes: remaining))
+        }
+        return result
+    }
+}
+
+public enum SleepChartStage: String, CaseIterable, Sendable, Equatable, Hashable {
+    case deep
+    case core
+    case rem
+    case other
+
+    public var zhLabel: String {
+        switch self {
+        case .deep: return "深睡"
+        case .core: return "核心"
+        case .rem: return "REM"
+        case .other: return "浅睡/未分期"
+        }
+    }
+}
+
+public struct SleepStageSegment: Identifiable, Sendable, Equatable {
+    public let stage: SleepChartStage
+    public let minutes: Int
+
+    public var id: SleepChartStage { stage }
+    public var hours: Double { Double(minutes) / 60.0 }
+
+    public init(stage: SleepChartStage, minutes: Int) {
+        self.stage = stage
+        self.minutes = minutes
+    }
 }

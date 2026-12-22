@@ -13,7 +13,7 @@ public struct ShortcutsSyncGuideSheet: View {
     @State private var feedbackIsError: Bool = false
 
     private static let sampleURLTemplate =
-        "pulselog://sync?sleep_min=450&deep_min=95&rem_min=105&weight_kg=70.5&workout=游泳&duration_min=45&distance_m=1500&kcal=380"
+        "pulselog://sync?sleep_min=450&deep_min=95&core_min=250&rem_min=105&weight_kg=70.5&workout=游泳&duration_min=45&distance_m=1500&kcal=380"
 
     public init(store: AppStore) {
         self.store = store

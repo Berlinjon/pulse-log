@@ -58,4 +58,45 @@ struct BodyMetricsCalculatorTests {
         // Nil month -> year difference
         #expect(BodyMetricsCalculator.exactAge(birthYear: 1996, birthMonth: nil, asOf: june2026, timeZone: cal.timeZone) == 30)
     }
+
+    @Test("sleepStageSegments splits full stages, partial deep-only logs, manual logs, and clamps overflow")
+    func testSleepStageSegments() {
+        // 1. Full 3-stage sleep
+        let full = SleepLog(
+            dateKey: "2026-12-22", startAt: 0, endAt: 1000, totalMinutes: 450,
+            deepMinutes: 95, remMinutes: 105, coreMinutes: 250,
+            source: "shortcuts", createdAt: 0, updatedAt: 0
+        )
+        let fullSegs = BodyMetricsCalculator.sleepStageSegments(for: full)
+        #expect(fullSegs.map(\.stage) == [.deep, .core, .rem])
+        #expect(fullSegs.map(\.minutes) == [95, 250, 105])
+
+        // 2. Partial deep-only sleep (e.g. total=465, deep=95) -> 95m deep + 370m other
+        let partial = SleepLog(
+            dateKey: "2026-12-22", startAt: 0, endAt: 1000, totalMinutes: 465,
+            deepMinutes: 95, remMinutes: nil, coreMinutes: nil,
+            source: "shortcuts", createdAt: 0, updatedAt: 0
+        )
+        let partialSegs = BodyMetricsCalculator.sleepStageSegments(for: partial)
+        #expect(partialSegs.map(\.stage) == [.deep, .other])
+        #expect(partialSegs.map(\.minutes) == [95, 370])
+
+        // 3. Manual unstaged sleep -> single .other segment
+        let manual = SleepLog(
+            dateKey: "2026-12-22", startAt: 0, endAt: 1000, totalMinutes: 420,
+            source: "manual", createdAt: 0, updatedAt: 0
+        )
+        let manualSegs = BodyMetricsCalculator.sleepStageSegments(for: manual)
+        #expect(manualSegs.map(\.stage) == [.other])
+        #expect(manualSegs.map(\.minutes) == [420])
+
+        // 4. Overflowing stage sum clamps cleanly to totalMinutes
+        let overflow = SleepLog(
+            dateKey: "2026-12-22", startAt: 0, endAt: 1000, totalMinutes: 100,
+            deepMinutes: 80, remMinutes: 50, coreMinutes: 50,
+            source: "shortcuts", createdAt: 0, updatedAt: 0
+        )
+        let overflowSegs = BodyMetricsCalculator.sleepStageSegments(for: overflow)
+        #expect(overflowSegs.reduce(0) { $0 + $1.minutes } == 100)
+    }
 }

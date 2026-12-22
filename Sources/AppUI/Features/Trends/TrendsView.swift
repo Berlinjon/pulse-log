@@ -241,6 +241,13 @@ public struct TrendsView: View {
         let metTargetCount = datedSleeps.filter { $0.log.totalMinutes >= store.userProfile.dailySleepMinTarget }.count
         let maxSleepHours = datedSleeps.map { Double($0.log.totalMinutes) / 60.0 }.max() ?? 0
         let yMax = max(10.0, ceil(max(targetHours, maxSleepHours)) + 1.0)
+        let segmentedSleeps: [(date: Date, log: SleepLog, segments: [SleepStageSegment])] = datedSleeps.map { entry in
+            (entry.date, entry.log, BodyMetricsCalculator.sleepStageSegments(for: entry.log))
+        }
+        let visibleStages: [SleepChartStage] = {
+            let present = Set(segmentedSleeps.flatMap { $0.segments.map(\.stage) })
+            return SleepChartStage.allCases.filter { present.contains($0) }
+        }()
 
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
@@ -285,24 +292,27 @@ public struct TrendsView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
 
                 Chart {
-                    ForEach(datedSleeps, id: \.log.id) { entry in
-                        let hours = Double(entry.log.totalMinutes) / 60.0
-                        let bar = BarMark(
-                            x: .value("日期", entry.date, unit: .day),
-                            y: .value("小时", hours),
-                            width: barMarkWidth
-                        )
-                        .foregroundStyle(AppTheme.sleepIndigo.gradient)
-                        .cornerRadius(4)
+                    ForEach(segmentedSleeps, id: \.log.id) { entry in
+                        let totalHours = Double(entry.log.totalMinutes) / 60.0
+                        ForEach(entry.segments) { seg in
+                            let isTop = seg.stage == entry.segments.last?.stage
+                            let bar = BarMark(
+                                x: .value("日期", entry.date, unit: .day),
+                                y: .value("小时", seg.hours),
+                                width: barMarkWidth
+                            )
+                            .foregroundStyle(by: .value("睡眠分期", seg.stage.zhLabel))
+                            .cornerRadius(isTop ? 4 : 0)
 
-                        if store.trendsRangeDays <= 7 {
-                            bar.annotation(position: .top, spacing: 3) {
-                                Text(String(format: "%.1f", hours))
-                                    .font(.system(size: 10, weight: .medium).monospacedDigit())
-                                    .foregroundStyle(.secondary)
+                            if isTop && store.trendsRangeDays <= 7 {
+                                bar.annotation(position: .top, spacing: 3) {
+                                    Text(String(format: "%.1f", totalHours))
+                                        .font(.system(size: 10, weight: .medium).monospacedDigit())
+                                        .foregroundStyle(.secondary)
+                                }
+                            } else {
+                                bar
                             }
-                        } else {
-                            bar
                         }
                     }
 
@@ -310,6 +320,13 @@ public struct TrendsView: View {
                         .foregroundStyle(AppTheme.nutritionGreen)
                         .lineStyle(StrokeStyle(lineWidth: 1.2, dash: [5, 4]))
                 }
+                .chartForegroundStyleScale([
+                    SleepChartStage.deep.zhLabel: Self.sleepStageColor(.deep),
+                    SleepChartStage.core.zhLabel: Self.sleepStageColor(.core),
+                    SleepChartStage.rem.zhLabel: Self.sleepStageColor(.rem),
+                    SleepChartStage.other.zhLabel: Self.sleepStageColor(.other),
+                ])
+                .chartLegend(.hidden)
                 .chartXScale(domain: chartDateDomain)
                 .chartXAxis {
                     AxisMarks(values: .stride(by: .day, count: xAxisStrideDays)) { value in
@@ -320,26 +337,62 @@ public struct TrendsView: View {
                 .chartYScale(domain: 0...yMax)
                 .frame(height: 175)
 
+                // Color legend matching the stacked bars
+                HStack(spacing: 12) {
+                    ForEach(visibleStages, id: \.self) { stage in
+                        HStack(spacing: 4) {
+                            RoundedRectangle(cornerRadius: 2)
+                                .fill(Self.sleepStageColor(stage))
+                                .frame(width: 8, height: 8)
+                            Text(stage.zhLabel)
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    Spacer()
+                }
+
                 if let latest = store.latestSleepLog,
                    latest.deepMinutes != nil || latest.remMinutes != nil || latest.coreMinutes != nil {
-                    HStack(spacing: 12) {
-                        Text("最近一晚分期：")
+                    let denom = max(1, latest.totalMinutes)
+                    HStack(spacing: 10) {
+                        Text("最近一晚：")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                         if let deep = latest.deepMinutes {
-                            Text("深睡 \(deep)m").font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
-                        }
-                        if let rem = latest.remMinutes {
-                            Text("REM \(rem)m").font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+                            let pct = Int((Double(deep) / Double(denom) * 100.0).rounded())
+                            Text("深睡 \(deep)m (\(pct)%)")
+                                .font(.caption2.weight(.semibold).monospacedDigit())
+                                .foregroundStyle(Self.sleepStageColor(.deep))
                         }
                         if let core = latest.coreMinutes {
-                            Text("核心 \(core)m").font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+                            Text("核心 \(core)m")
+                                .font(.caption2.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
+                        if let rem = latest.remMinutes {
+                            Text("REM \(rem)m")
+                                .font(.caption2.monospacedDigit())
+                                .foregroundStyle(.secondary)
                         }
                     }
                 }
             }
         }
         .pulseCard()
+    }
+
+    private static func sleepStageColor(_ stage: SleepChartStage) -> Color {
+        switch stage {
+        case .deep:
+            return Color(red: 0.22, green: 0.21, blue: 0.72)
+        case .core:
+            return AppTheme.sleepIndigo
+        case .rem:
+            return Color(red: 0.34, green: 0.70, blue: 0.98)
+        case .other:
+            return AppTheme.sleepIndigo.opacity(0.42)
+        }
     }
 
     private var workoutVolumeCard: some View {
