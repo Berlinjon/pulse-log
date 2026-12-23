@@ -65,7 +65,7 @@ struct PulseLogApp: App {
                     let appStore = try AppStore(
                         database: db,
                         healthDataSource: healthSource,
-                        mediaProvider: VectorAnatomyMediaProvider()
+                        mediaProvider: FreeExerciseDBMediaProvider()
                     )
                     try appStore.bootstrapCatalogIfNeeded()
                     self.store = appStore

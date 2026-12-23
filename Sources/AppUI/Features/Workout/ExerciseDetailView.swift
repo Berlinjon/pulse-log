@@ -21,6 +21,11 @@ public struct ExerciseDetailView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
+                    if case let .remoteImageSequence(urls) = store.mediaProvider.media(for: exercise),
+                       !urls.isEmpty {
+                        ExercisePhotoSequenceCard(urls: urls)
+                    }
+
                     if let map = store.muscleMap {
                         VStack(spacing: 8) {
                             MuscleMapView(
@@ -132,6 +137,99 @@ extension ExercisePR {
             return "最长坚持 \(sec) 秒"
         case let .cardio(dist, dur):
             return dist > 0 ? String(format: "最远 %.0f 米 · 最长 %d 分钟", dist, dur / 60) : "最长 \(dur / 60) 分钟"
+        }
+    }
+}
+
+private struct ExercisePhotoSequenceCard: View {
+    let urls: [URL]
+    @State private var currentIndex: Int = 0
+    @State private var isPlaying: Bool = true
+
+    private var safeIndex: Int {
+        guard !urls.isEmpty else { return 0 }
+        return currentIndex % urls.count
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("真人动作示范", systemImage: "figure.strengthtraining.traditional")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(AppTheme.coralAccent)
+                Spacer()
+                if urls.count >= 2 {
+                    Button {
+                        isPlaying.toggle()
+                    } label: {
+                        Label(isPlaying ? "暂停轮播" : "播放轮播", systemImage: isPlaying ? "pause.circle.fill" : "play.circle.fill")
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            ZStack(alignment: .bottomTrailing) {
+                AsyncImage(url: urls[safeIndex]) { phase in
+                    switch phase {
+                    case .empty:
+                        ZStack {
+                            AppTheme.subtleFill
+                            ProgressView()
+                        }
+                    case let .success(image):
+                        image
+                            .resizable()
+                            .scaledToFill()
+                    case .failure:
+                        ZStack {
+                            AppTheme.subtleFill
+                            VStack(spacing: 6) {
+                                Image(systemName: "photo")
+                                    .font(.title3)
+                                    .foregroundStyle(.secondary)
+                                Text("示范图加载失败（离线时自动显示下方肌群图）")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .padding(12)
+                        }
+                    @unknown default:
+                        AppTheme.subtleFill
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .frame(height: 210)
+                .clipped()
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .animation(.easeInOut(duration: 0.25), value: safeIndex)
+
+                if urls.count >= 2 {
+                    Button {
+                        isPlaying = false
+                        currentIndex = (safeIndex + 1) % urls.count
+                    } label: {
+                        Text(safeIndex == 0 ? "起始姿势 (1/2) · 点击切换" : "终点姿势 (2/2) · 点击切换")
+                            .font(.caption2.weight(.semibold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(.ultraThinMaterial)
+                            .clipShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(10)
+                }
+            }
+        }
+        .pulseCard()
+        .task(id: isPlaying) {
+            guard isPlaying, urls.count >= 2 else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(1300))
+                guard !Task.isCancelled, isPlaying else { break }
+                currentIndex = (currentIndex + 1) % urls.count
+            }
         }
     }
 }

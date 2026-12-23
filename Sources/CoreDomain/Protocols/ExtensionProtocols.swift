@@ -2,6 +2,7 @@ import Foundation
 
 public enum ExerciseMediaAsset: Equatable, Sendable {
     case vectorAnatomyOnly
+    case remoteImageSequence(urls: [URL])
     case localVideo(url: URL, posterURL: URL?)
     case debugRemotePreview(url: URL, posterURL: URL?)
 }

@@ -11,3 +11,6 @@ Interactive anatomical front/back muscle map vector paths derived from `movekit-
 
 ## Built-in Chinese & Fitness Food Seed
 Compiled from USDA FoodData Central (CC0 Public Domain) and generic public nutritional reference values.
+
+## Exercise Demonstration Photos (Public Domain / Unlicense)
+Optional two-frame exercise demonstration photos are sourced from `yuhonas/free-exercise-db` (Unlicense / Public Domain).
