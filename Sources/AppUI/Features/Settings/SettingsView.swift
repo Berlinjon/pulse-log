@@ -142,8 +142,13 @@ public struct SettingsView: View {
 
                 Section("关于与开源致谢") {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("轻练健康 (PulseLog) · V1")
-                            .font(.subheadline.weight(.semibold))
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text("Pulse Log")
+                                .font(.subheadline.weight(.semibold))
+                            Text("极简健身 · V1")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                         Text(AppStore.moveKitAttributionNotice)
                             .font(.caption)
                             .foregroundStyle(.secondary)

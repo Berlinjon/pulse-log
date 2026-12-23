@@ -30,7 +30,15 @@ struct PulseLogApp: App {
                     }
                     .padding(24)
                 } else {
-                    ProgressView("正在加载 697 个中文动作库...")
+                    VStack(spacing: 10) {
+                        Text("Pulse Log")
+                            .font(.title2.bold())
+                        Text("极简健身")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        ProgressView("正在加载 697 个中文动作库...")
+                            .padding(.top, 8)
+                    }
                 }
             }
             .onOpenURL { url in
