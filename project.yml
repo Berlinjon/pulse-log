@@ -2,7 +2,7 @@ name: PulseLog
 options:
   bundleIdPrefix: com.pulselog
   deploymentTarget:
-    iOS: "17.0"
+    iOS: "18.0"
   xcodeVersion: "16.0"
 
 packages:
@@ -13,9 +13,14 @@ targets:
   PulseLog:
     type: application
     platform: iOS
-    deploymentTarget: "17.0"
+    deploymentTarget: "18.0"
     sources:
       - path: App
+        excludes:
+          - "Resources/Exercise3DData"
+      - path: App/Resources/Exercise3DData
+        type: folder
+        buildPhase: resources
     entitlements:
       # Free Personal Team default (zero HealthKit entitlement required).
       # To re-enable direct Apple HealthKit with a paid $99 Developer account:

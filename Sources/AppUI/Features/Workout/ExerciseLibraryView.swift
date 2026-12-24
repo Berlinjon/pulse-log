@@ -123,6 +123,15 @@ public struct ExerciseLibraryView: View {
                                 Text(ex.nameZh)
                                     .font(.subheadline.weight(.semibold))
                                     .foregroundStyle(.primary)
+                                if case .local3DModel = store.mediaProvider.media(for: ex) {
+                                    Text("3D")
+                                        .font(.caption2.bold())
+                                        .padding(.horizontal, 5)
+                                        .padding(.vertical, 1)
+                                        .background(AppTheme.coralAccent.opacity(0.14))
+                                        .foregroundStyle(AppTheme.coralAccent)
+                                        .clipShape(Capsule())
+                                }
                                 if ex.isCustom {
                                     Text("自定义")
                                         .font(.caption2)
@@ -142,6 +151,8 @@ public struct ExerciseLibraryView: View {
                             .font(.caption)
                             .foregroundStyle(onSelectForActiveSession != nil ? AppTheme.coralAccent : .secondary)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }

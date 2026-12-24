@@ -3,80 +3,102 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 56;
+	objectVersion = 77;
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A10000010000000000000001 /* PulseLogApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000001 /* PulseLogApp.swift */; };
-		A10000020000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000020000000000000001 /* Assets.xcassets */; };
-		A10000030000000000000001 /* CoreDomain in Frameworks */ = {isa = PBXBuildFile; productRef = A70000010000000000000001 /* CoreDomain */; };
-		A10000040000000000000001 /* LocalDatabase in Frameworks */ = {isa = PBXBuildFile; productRef = A70000020000000000000001 /* LocalDatabase */; };
-		A10000050000000000000001 /* MoveKitCatalog in Frameworks */ = {isa = PBXBuildFile; productRef = A70000030000000000000001 /* MoveKitCatalog */; };
-		A10000060000000000000001 /* HealthBridge in Frameworks */ = {isa = PBXBuildFile; productRef = A70000040000000000000001 /* HealthBridge */; };
-		A10000070000000000000001 /* AppUI in Frameworks */ = {isa = PBXBuildFile; productRef = A70000050000000000000001 /* AppUI */; };
+		0941264BF50F36FD297F9422 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9784625A2E0E08CA2BC69F23 /* Assets.xcassets */; };
+		241DE6E81235B92C18A788EA /* LocalDatabase in Frameworks */ = {isa = PBXBuildFile; productRef = C7BFEE3C9D1FCADAF9210FA3 /* LocalDatabase */; };
+		3365F712F4898CD94D4EB3C2 /* CoreDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 8BD1F75DACD6CCA4746F848D /* CoreDomain */; };
+		440FC0187E972E84AF8B5672 /* Exercise3DData in Resources */ = {isa = PBXBuildFile; fileRef = 596156EA009B966C678A514F /* Exercise3DData */; };
+		8727881D68E1B85D3E719EC4 /* HealthBridge in Frameworks */ = {isa = PBXBuildFile; productRef = 535BBBE38374A4CEAF27919A /* HealthBridge */; };
+		BD478B1BB4B01EA8716B57D1 /* AppUI in Frameworks */ = {isa = PBXBuildFile; productRef = 25F2CF92EF8C5206131DC4AB /* AppUI */; };
+		E5EBDBDF5E7C7E1BBA74A70F /* PulseLogApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F08EFEEC4123F56314E78F43 /* PulseLogApp.swift */; };
+		E877DF1651E09AEFD71B2A1B /* MoveKitCatalog in Frameworks */ = {isa = PBXBuildFile; productRef = AFB680DE53C725BC236256BA /* MoveKitCatalog */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		A20000010000000000000001 /* PulseLogApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseLogApp.swift; sourceTree = "<group>"; };
-		A20000020000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		A20000030000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		A20000040000000000000001 /* PulseLog.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PulseLog.entitlements; sourceTree = "<group>"; };
-		A20000050000000000000001 /* PulseLog.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PulseLog.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		596156EA009B966C678A514F /* Exercise3DData */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Exercise3DData; path = App/Resources/Exercise3DData; sourceTree = SOURCE_ROOT; };
+		5CD154FCB4E306A21AE0CD80 /* PulseLog-Personal.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "PulseLog-Personal.entitlements"; sourceTree = "<group>"; };
+		96042C29017613E835BF5E60 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		9784625A2E0E08CA2BC69F23 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B9B63EED7804A03702DB8472 /* 健身app */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "健身app"; path = .; sourceTree = SOURCE_ROOT; };
+		CD9700185336D8598FE46694 /* PulseLog.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PulseLog.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E83DECB540DDE6A2634BE7A1 /* PulseLog.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PulseLog.entitlements; sourceTree = "<group>"; };
+		F08EFEEC4123F56314E78F43 /* PulseLogApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseLogApp.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		A30000010000000000000001 /* Frameworks */ = {
+		728D86FAD81AA3D2911BB1B1 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A10000030000000000000001 /* CoreDomain in Frameworks */,
-				A10000040000000000000001 /* LocalDatabase in Frameworks */,
-				A10000050000000000000001 /* MoveKitCatalog in Frameworks */,
-				A10000060000000000000001 /* HealthBridge in Frameworks */,
-				A10000070000000000000001 /* AppUI in Frameworks */,
+				3365F712F4898CD94D4EB3C2 /* CoreDomain in Frameworks */,
+				241DE6E81235B92C18A788EA /* LocalDatabase in Frameworks */,
+				E877DF1651E09AEFD71B2A1B /* MoveKitCatalog in Frameworks */,
+				8727881D68E1B85D3E719EC4 /* HealthBridge in Frameworks */,
+				BD478B1BB4B01EA8716B57D1 /* AppUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		A40000010000000000000001 = {
+		52F36A3E766C5268A25E0E53 = {
 			isa = PBXGroup;
 			children = (
-				A40000020000000000000001 /* App */,
-				A40000030000000000000001 /* Products */,
+				596156EA009B966C678A514F /* Exercise3DData */,
+				7079D2C7A527FC23F9DB27A3 /* App */,
+				7905D1D799F508169B20CC27 /* Packages */,
+				DE69AF8C0309A9242B1C1DC2 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		A40000020000000000000001 /* App */ = {
+		7079D2C7A527FC23F9DB27A3 /* App */ = {
 			isa = PBXGroup;
 			children = (
-				A20000010000000000000001 /* PulseLogApp.swift */,
-				A20000020000000000000001 /* Assets.xcassets */,
-				A20000030000000000000001 /* Info.plist */,
-				A20000040000000000000001 /* PulseLog.entitlements */,
+				9784625A2E0E08CA2BC69F23 /* Assets.xcassets */,
+				96042C29017613E835BF5E60 /* Info.plist */,
+				5CD154FCB4E306A21AE0CD80 /* PulseLog-Personal.entitlements */,
+				E83DECB540DDE6A2634BE7A1 /* PulseLog.entitlements */,
+				F08EFEEC4123F56314E78F43 /* PulseLogApp.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
 		};
-		A40000030000000000000001 /* Products */ = {
+		7905D1D799F508169B20CC27 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
-				A20000050000000000000001 /* PulseLog.app */,
+				B9B63EED7804A03702DB8472 /* 健身app */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		DE69AF8C0309A9242B1C1DC2 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				CD9700185336D8598FE46694 /* PulseLog.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		"TEMP_9CC8FE24-2439-44E0-9904-0A14FAC375FD" /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Resources;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		A50000010000000000000001 /* PulseLog */ = {
+		40CBDB2C19EDE312FAECB927 /* PulseLog */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A90000020000000000000001 /* Build configuration list for PBXNativeTarget "PulseLog" */;
+			buildConfigurationList = 0CEDEC020735716A5618AFC3 /* Build configuration list for PBXNativeTarget "PulseLog" */;
 			buildPhases = (
-				A60000010000000000000001 /* Sources */,
-				A30000010000000000000001 /* Frameworks */,
-				A60000020000000000000001 /* Resources */,
+				794E906C5B7852005453EB93 /* Sources */,
+				793EAC19F1A6C46E4A26620D /* Resources */,
+				728D86FAD81AA3D2911BB1B1 /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -84,174 +106,249 @@
 			);
 			name = PulseLog;
 			packageProductDependencies = (
-				A70000010000000000000001 /* CoreDomain */,
-				A70000020000000000000001 /* LocalDatabase */,
-				A70000030000000000000001 /* MoveKitCatalog */,
-				A70000040000000000000001 /* HealthBridge */,
-				A70000050000000000000001 /* AppUI */,
+				8BD1F75DACD6CCA4746F848D /* CoreDomain */,
+				C7BFEE3C9D1FCADAF9210FA3 /* LocalDatabase */,
+				AFB680DE53C725BC236256BA /* MoveKitCatalog */,
+				535BBBE38374A4CEAF27919A /* HealthBridge */,
+				25F2CF92EF8C5206131DC4AB /* AppUI */,
 			);
 			productName = PulseLog;
-			productReference = A20000050000000000000001 /* PulseLog.app */;
+			productReference = CD9700185336D8598FE46694 /* PulseLog.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		A50000020000000000000001 /* Project object */ = {
+		A1C5B15AFD56025D65C85F9B /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
-				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 1600;
+				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
 			};
-			buildConfigurationList = A90000010000000000000001 /* Build configuration list for PBXProject "PulseLog" */;
-			compatibilityVersion = "Xcode 14.0";
-			developmentRegion = zh_CN;
+			buildConfigurationList = B182788AD63F5436A92A648C /* Build configuration list for PBXProject "PulseLog" */;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				zh-Hans,
-				en,
 				Base,
+				en,
 			);
-			mainGroup = A40000010000000000000001;
+			mainGroup = 52F36A3E766C5268A25E0E53;
+			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				A80000010000000000000001 /* XCLocalSwiftPackageReference "." */,
+				B3FE12B257844C5680951CD4 /* XCLocalSwiftPackageReference "." */,
 			);
-			productRefGroup = A40000030000000000000001 /* Products */;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = DE69AF8C0309A9242B1C1DC2 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				A50000010000000000000001 /* PulseLog */,
+				40CBDB2C19EDE312FAECB927 /* PulseLog */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		A60000020000000000000001 /* Resources */ = {
+		793EAC19F1A6C46E4A26620D /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A10000020000000000000001 /* Assets.xcassets in Resources */,
+				0941264BF50F36FD297F9422 /* Assets.xcassets in Resources */,
+				440FC0187E972E84AF8B5672 /* Exercise3DData in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		A60000010000000000000001 /* Sources */ = {
+		794E906C5B7852005453EB93 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A10000010000000000000001 /* PulseLogApp.swift in Sources */,
+				E5EBDBDF5E7C7E1BBA74A70F /* PulseLogApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
-		AA0000010000000000000001 /* Debug */ = {
+		0968D44918C8232769243A8B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "App/PulseLog-Personal.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = App/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.pulselog.app;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		0FEAFE819DA6C24CB92AD017 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "App/PulseLog-Personal.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = App/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.pulselog.app;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		68EC606E0A08D5B3BC329AEF /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 6.0;
+				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
 		};
-		AA0000020000000000000001 /* Release */ = {
+		C7A13CABC23AF2C5B92BE3C0 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
-				SWIFT_VERSION = 6.0;
-				VALIDATE_PRODUCT = YES;
-			};
-			name = Release;
-		};
-		AA0000030000000000000001 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = App/PulseLog-Personal.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = App/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pulselog.app;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
-		AA0000040000000000000001 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = App/PulseLog-Personal.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = App/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pulselog.app;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		A90000010000000000000001 /* Build configuration list for PBXProject "PulseLog" */ = {
+		0CEDEC020735716A5618AFC3 /* Build configuration list for PBXNativeTarget "PulseLog" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				AA0000010000000000000001 /* Debug */,
-				AA0000020000000000000001 /* Release */,
+				0FEAFE819DA6C24CB92AD017 /* Debug */,
+				0968D44918C8232769243A8B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
-		A90000020000000000000001 /* Build configuration list for PBXNativeTarget "PulseLog" */ = {
+		B182788AD63F5436A92A648C /* Build configuration list for PBXProject "PulseLog" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				AA0000030000000000000001 /* Debug */,
-				AA0000040000000000000001 /* Release */,
+				68EC606E0A08D5B3BC329AEF /* Debug */,
+				C7A13CABC23AF2C5B92BE3C0 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
@@ -259,39 +356,34 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		A80000010000000000000001 /* XCLocalSwiftPackageReference "." */ = {
+		B3FE12B257844C5680951CD4 /* XCLocalSwiftPackageReference "." */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = .;
 		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		A70000010000000000000001 /* CoreDomain */ = {
+		25F2CF92EF8C5206131DC4AB /* AppUI */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = A80000010000000000000001 /* XCLocalSwiftPackageReference "." */;
-			productName = CoreDomain;
+			productName = AppUI;
 		};
-		A70000020000000000000001 /* LocalDatabase */ = {
+		535BBBE38374A4CEAF27919A /* HealthBridge */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = A80000010000000000000001 /* XCLocalSwiftPackageReference "." */;
-			productName = LocalDatabase;
-		};
-		A70000030000000000000001 /* MoveKitCatalog */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = A80000010000000000000001 /* XCLocalSwiftPackageReference "." */;
-			productName = MoveKitCatalog;
-		};
-		A70000040000000000000001 /* HealthBridge */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = A80000010000000000000001 /* XCLocalSwiftPackageReference "." */;
 			productName = HealthBridge;
 		};
-		A70000050000000000000001 /* AppUI */ = {
+		8BD1F75DACD6CCA4746F848D /* CoreDomain */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = A80000010000000000000001 /* XCLocalSwiftPackageReference "." */;
-			productName = AppUI;
+			productName = CoreDomain;
+		};
+		AFB680DE53C725BC236256BA /* MoveKitCatalog */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MoveKitCatalog;
+		};
+		C7BFEE3C9D1FCADAF9210FA3 /* LocalDatabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LocalDatabase;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
-	rootObject = A50000020000000000000001 /* Project object */;
+	rootObject = A1C5B15AFD56025D65C85F9B /* Project object */;
 }

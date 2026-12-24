@@ -62,10 +62,16 @@ struct PulseLogApp: App {
                     #else
                     let healthSource: any HealthDataSourceProtocol = NoOpHealthDataSource()
                     #endif
+                    let mediaProvider: any ExerciseMediaProvider
+                    if let folderURL = Bundle.main.url(forResource: "Exercise3DData", withExtension: nil) {
+                        mediaProvider = Bundled3DExerciseMediaProvider(dataFolderURL: folderURL)
+                    } else {
+                        mediaProvider = VectorAnatomyMediaProvider()
+                    }
                     let appStore = try AppStore(
                         database: db,
                         healthDataSource: healthSource,
-                        mediaProvider: FreeExerciseDBMediaProvider()
+                        mediaProvider: mediaProvider
                     )
                     try appStore.bootstrapCatalogIfNeeded()
                     self.store = appStore

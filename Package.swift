@@ -5,7 +5,7 @@ let package = Package(
     name: "PulseLogCore",
     defaultLocalization: "zh-Hans",
     platforms: [
-        .iOS(.v17),
+        .iOS(.v18),
         .macOS(.v14),
     ],
     products: [
@@ -15,7 +15,9 @@ let package = Package(
         .library(name: "HealthBridge", targets: ["HealthBridge"]),
         .library(name: "AppUI", targets: ["AppUI"]),
     ],
-    dependencies: [],
+    dependencies: [
+        .package(path: "Packages/ExercisePlayer"),
+    ],
     targets: [
         .target(
             name: "CoreDomain",
@@ -52,6 +54,11 @@ let package = Package(
                 "LocalDatabase",
                 "MoveKitCatalog",
                 "HealthBridge",
+                .product(
+                    name: "ExercisePlayer",
+                    package: "ExercisePlayer",
+                    condition: .when(platforms: [.iOS])
+                ),
             ]
         ),
         .testTarget(

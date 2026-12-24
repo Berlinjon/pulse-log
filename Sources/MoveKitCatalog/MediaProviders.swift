@@ -11,6 +11,52 @@ public struct VectorAnatomyMediaProvider: ExerciseMediaProvider, Sendable {
     }
 }
 
+/// Offline MIT-licensed 3D RealityKit exercise animation provider backed by vendored local clips/rigs/skins/equipment.
+/// Maps MoveKit slugs to 3D exercise IDs via `exercise_3d_map.json` (plus optional exact-slug lookup in `catalog.json`),
+/// and falls back cleanly to `.vectorAnatomyOnly` for unbundled or custom exercises.
+public struct Bundled3DExerciseMediaProvider: ExerciseMediaProvider, Sendable {
+    private let dataFolderURL: URL
+    private let slugTo3DId: [String: String]
+    private let available3DIds: Set<String>
+
+    public init(dataFolderURL: URL, bundle: Bundle? = nil) {
+        self.dataFolderURL = dataFolderURL
+        let resolvedBundle = bundle ?? .module
+
+        // 1. Load MoveKit slug -> 3D exercise ID map (handles both exact matches and approved slug overrides).
+        if let mapURL = resolvedBundle.url(forResource: "exercise_3d_map", withExtension: "json"),
+           let data = try? Data(contentsOf: mapURL),
+           let decoded = try? JSONDecoder().decode([String: String].self, from: data) {
+            self.slugTo3DId = decoded
+        } else {
+            self.slugTo3DId = [:]
+        }
+
+        // 2. Verify which 3D IDs actually exist in the vendored `catalog.json` inside `dataFolderURL`.
+        struct CatalogEntry: Decodable { let id: String }
+        let catalogURL = dataFolderURL.appendingPathComponent("catalog.json")
+        if let data = try? Data(contentsOf: catalogURL),
+           let entries = try? JSONDecoder().decode([CatalogEntry].self, from: data) {
+            self.available3DIds = Set(entries.map(\.id))
+        } else {
+            self.available3DIds = []
+        }
+    }
+
+    public var availableExerciseCount: Int {
+        available3DIds.count
+    }
+
+    public func media(for exercise: Exercise) -> ExerciseMediaAsset {
+        guard !exercise.isCustom else { return .vectorAnatomyOnly }
+        let candidateId = slugTo3DId[exercise.slug] ?? exercise.slug
+        guard available3DIds.contains(candidateId) else {
+            return .vectorAnatomyOnly
+        }
+        return .local3DModel(exercise3DId: candidateId, dataFolderURL: dataFolderURL)
+    }
+}
+
 /// Public-domain (Unlicense) two-frame human demonstration photo provider backed by `yuhonas/free-exercise-db`
 /// via jsDelivr CDN, with automatic fallback to `.vectorAnatomyOnly` for unmapped or custom exercises.
 public struct FreeExerciseDBMediaProvider: ExerciseMediaProvider, Sendable {

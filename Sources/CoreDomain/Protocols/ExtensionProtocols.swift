@@ -2,6 +2,7 @@ import Foundation
 
 public enum ExerciseMediaAsset: Equatable, Sendable {
     case vectorAnatomyOnly
+    case local3DModel(exercise3DId: String, dataFolderURL: URL)
     case remoteImageSequence(urls: [URL])
     case localVideo(url: URL, posterURL: URL?)
     case debugRemotePreview(url: URL, posterURL: URL?)

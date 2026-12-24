@@ -21,6 +21,16 @@ public struct ExerciseDetailView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
+                    #if os(iOS) && canImport(ExercisePlayer)
+                    if case let .local3DModel(exercise3DId, dataFolderURL) = store.mediaProvider.media(for: exercise) {
+                        Exercise3DPlayerCard(
+                            exercise3DId: exercise3DId,
+                            dataFolderURL: dataFolderURL,
+                            exerciseNameZh: exercise.nameZh
+                        )
+                    }
+                    #endif
+
                     if case let .remoteImageSequence(urls) = store.mediaProvider.media(for: exercise),
                        !urls.isEmpty {
                         ExercisePhotoSequenceCard(urls: urls)

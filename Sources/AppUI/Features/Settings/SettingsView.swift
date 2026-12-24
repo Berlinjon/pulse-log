@@ -15,6 +15,7 @@ public struct SettingsView: View {
     @State private var sleepMinutesTarget: Int = 450
     @State private var restSeconds: Int = 90
     @State private var targetWeightText: String = ""
+    @AppStorage("pulselog.preferred3DModelSex") private var preferred3DModelSex: String = "male"
 
     @State private var showOnboardingSheet = false
     @State private var showShortcutsGuide = false
@@ -70,6 +71,14 @@ public struct SettingsView: View {
                     Button("重新通过 Mifflin-St Jeor 计算 TDEE") {
                         showOnboardingSheet = true
                     }
+                }
+
+                Section("3D 动作演示") {
+                    Picker("默认 3D 人体模型", selection: $preferred3DModelSex) {
+                        Text("男").tag("male")
+                        Text("女").tag("female")
+                    }
+                    .pickerStyle(.segmented)
                 }
 
                 Section("iPhone 运动与健康同步") {
@@ -154,6 +163,9 @@ public struct SettingsView: View {
                             .foregroundStyle(.secondary)
                         Text(AppStore.muscleMapAttributionNotice)
                             .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Text("3D 动作播放器与人体动画数据采用 MIT 许可证（Copyright © 2026 Mustafa Cihat Aykaş）；部分 3D 健身器械模型来自 gym3d，采用 MIT 许可证（Copyright © 2026 devteamdrew）。")
+                            .font(.caption2)
                             .foregroundStyle(.secondary)
                         Text("内置中式与健身基础食物营养数据整理自 USDA FoodData Central (CC0) 及公开基础营养参考值。")
                             .font(.caption2)

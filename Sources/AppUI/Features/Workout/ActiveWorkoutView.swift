@@ -24,6 +24,7 @@ public enum WorkoutTrackingColumns {
 public struct ActiveWorkoutView: View {
     @Bindable public var store: AppStore
     @State private var showAddExerciseSheet = false
+    @State private var detailExercise: Exercise?
     @State private var notes: String = ""
 
     public init(store: AppStore) {
@@ -94,6 +95,9 @@ public struct ActiveWorkoutView: View {
                     }
                 }
             }
+            .sheet(item: $detailExercise) { ex in
+                ExerciseDetailView(store: store, exercise: ex)
+            }
         }
     }
 
@@ -128,19 +132,44 @@ public struct ActiveWorkoutView: View {
     private func exerciseCard(_ group: ActiveWorkoutExerciseGroup) -> some View {
         let cols = WorkoutTrackingColumns.spec(for: group.exercise.trackingType)
         return VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(group.exercise.nameZh)
-                        .font(.headline)
-                    Text(group.exercise.primaryMuscles.map(\.zhName).joined(separator: " · "))
-                        .font(.caption)
-                        .foregroundStyle(AppTheme.coralAccent)
+            Button {
+                detailExercise = group.exercise
+                Haptics.light()
+            } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 6) {
+                            Text(group.exercise.nameZh)
+                                .font(.headline)
+                                .foregroundStyle(.primary)
+                            if case .local3DModel = store.mediaProvider.media(for: group.exercise) {
+                                Text("3D")
+                                    .font(.caption2.bold())
+                                    .padding(.horizontal, 5)
+                                    .padding(.vertical, 1)
+                                    .background(AppTheme.coralAccent.opacity(0.14))
+                                    .foregroundStyle(AppTheme.coralAccent)
+                                    .clipShape(Capsule())
+                            }
+                        }
+                        Text(group.exercise.primaryMuscles.map(\.zhName).joined(separator: " · "))
+                            .font(.caption)
+                            .foregroundStyle(AppTheme.coralAccent)
+                    }
+                    Spacer()
+                    HStack(spacing: 4) {
+                        Text(group.exercise.trackingType.zhLabel)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                        Image(systemName: "chevron.right")
+                            .font(.caption2)
+                            .foregroundStyle(.tertiary)
+                    }
                 }
-                Spacer()
-                Text(group.exercise.trackingType.zhLabel)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
 
             HStack {
                 Text("组").frame(width: 34, alignment: .leading)
