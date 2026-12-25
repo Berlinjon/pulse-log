@@ -218,6 +218,52 @@
     "set": "a_squat"
   },
   {
+    "id": "kettlebell-thruster",
+    "name": "Kettlebell Thruster",
+    "muscles": [
+      {
+        "name": "Quads",
+        "share": 1.0
+      },
+      {
+        "name": "Glutes",
+        "share": 0.8
+      },
+      {
+        "name": "Front Delts",
+        "share": 0.8
+      },
+      {
+        "name": "Triceps",
+        "share": 0.6
+      },
+      {
+        "name": "Core",
+        "share": 0.4
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "knees",
+        "label": "Knees cave in",
+        "region": "knees"
+      },
+      {
+        "id": "back",
+        "label": "Back rounds",
+        "region": "back"
+      },
+      {
+        "id": "half",
+        "label": "Squat is too shallow",
+        "region": "hips"
+      }
+    ],
+    "frames": 120,
+    "fps": 30,
+    "set": "a_squat"
+  },
+  {
     "id": "forward-lunge",
     "name": "Forward Lunge",
     "muscles": [
@@ -979,6 +1025,94 @@
     "set": "d_hinge"
   },
   {
+    "id": "band-good-morning",
+    "name": "Band Good Morning",
+    "muscles": [
+      {
+        "name": "Hamstrings",
+        "share": 1.0
+      },
+      {
+        "name": "Glutes",
+        "share": 0.8
+      },
+      {
+        "name": "Lower Back",
+        "share": 0.8
+      },
+      {
+        "name": "Upper Back",
+        "share": 0.3
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "back",
+        "label": "Back rounds",
+        "region": "back"
+      },
+      {
+        "id": "squat",
+        "label": "Squatting instead of hinging",
+        "region": "knees"
+      },
+      {
+        "id": "over",
+        "label": "Leaning back at the top",
+        "region": "back"
+      }
+    ],
+    "frames": 120,
+    "fps": 30,
+    "set": "d_hinge"
+  },
+  {
+    "id": "kettlebell-sumo-deadlift",
+    "name": "Kettlebell Sumo Deadlift",
+    "muscles": [
+      {
+        "name": "Glutes",
+        "share": 1.0
+      },
+      {
+        "name": "Adductors",
+        "share": 0.9
+      },
+      {
+        "name": "Quads",
+        "share": 0.8
+      },
+      {
+        "name": "Hamstrings",
+        "share": 0.6
+      },
+      {
+        "name": "Lower Back",
+        "share": 0.5
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "back",
+        "label": "Back rounds",
+        "region": "back"
+      },
+      {
+        "id": "squat",
+        "label": "Hips start too low",
+        "region": "hips"
+      },
+      {
+        "id": "over",
+        "label": "Leaning back at the top",
+        "region": "back"
+      }
+    ],
+    "frames": 114,
+    "fps": 30,
+    "set": "d_hinge"
+  },
+  {
     "id": "kettlebell-swing",
     "name": "Kettlebell Swing",
     "muscles": [
@@ -1025,6 +1159,132 @@
       }
     ],
     "frames": 60,
+    "fps": 30,
+    "set": "d_hinge"
+  },
+  {
+    "id": "kettlebell-farmers-carry",
+    "name": "Kettlebell Farmers Carry",
+    "muscles": [
+      {
+        "name": "Forearms",
+        "share": 1.0
+      },
+      {
+        "name": "Traps",
+        "share": 0.8
+      },
+      {
+        "name": "Core",
+        "share": 0.7
+      },
+      {
+        "name": "Glutes",
+        "share": 0.4
+      },
+      {
+        "name": "Quads",
+        "share": 0.4
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "side",
+        "label": "Body tips to one side",
+        "region": "torso"
+      },
+      {
+        "id": "slouch",
+        "label": "Upper back slouches",
+        "region": "back"
+      },
+      {
+        "id": "shrug",
+        "label": "Shoulders creep up to the ears",
+        "region": "shoulders"
+      }
+    ],
+    "frames": 84,
+    "fps": 30,
+    "set": "d_hinge"
+  },
+  {
+    "id": "kettlebell-suitcase-carry",
+    "name": "Kettlebell Suitcase Carry",
+    "muscles": [
+      {
+        "name": "Obliques",
+        "share": 1.0
+      },
+      {
+        "name": "Forearms",
+        "share": 0.9
+      },
+      {
+        "name": "Core",
+        "share": 0.8
+      },
+      {
+        "name": "Traps",
+        "share": 0.5
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "side",
+        "label": "Body tips to one side",
+        "region": "torso"
+      },
+      {
+        "id": "slouch",
+        "label": "Upper back slouches",
+        "region": "back"
+      },
+      {
+        "id": "shrug",
+        "label": "Shoulders creep up to the ears",
+        "region": "shoulders"
+      }
+    ],
+    "frames": 84,
+    "fps": 30,
+    "set": "d_hinge"
+  },
+  {
+    "id": "band-pull-through",
+    "name": "Band Pull Through",
+    "muscles": [
+      {
+        "name": "Glutes",
+        "share": 1.0
+      },
+      {
+        "name": "Hamstrings",
+        "share": 0.9
+      },
+      {
+        "name": "Lower Back",
+        "share": 0.5
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "back",
+        "label": "Back rounds",
+        "region": "back"
+      },
+      {
+        "id": "squat",
+        "label": "Squatting instead of hinging",
+        "region": "knees"
+      },
+      {
+        "id": "over",
+        "label": "Leaning back at the top",
+        "region": "back"
+      }
+    ],
+    "frames": 108,
     "fps": 30,
     "set": "d_hinge"
   },
@@ -1151,6 +1411,40 @@
     "set": "e_glutes"
   },
   {
+    "id": "banded-clamshell",
+    "name": "Banded Clamshell",
+    "muscles": [
+      {
+        "name": "Abductors",
+        "share": 1.0
+      },
+      {
+        "name": "Glutes",
+        "share": 0.9
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "half",
+        "label": "Legs open only halfway",
+        "region": "knees"
+      },
+      {
+        "id": "roll",
+        "label": "Hips roll back",
+        "region": "hips"
+      },
+      {
+        "id": "tempo",
+        "label": "Rushing the reps",
+        "region": "torso"
+      }
+    ],
+    "frames": 90,
+    "fps": 30,
+    "set": "e_glutes"
+  },
+  {
     "id": "cable-kickback",
     "name": "Cable Kickback",
     "muscles": [
@@ -1181,6 +1475,44 @@
       }
     ],
     "frames": 90,
+    "fps": 30,
+    "set": "e_glutes"
+  },
+  {
+    "id": "banded-monster-walk",
+    "name": "Banded Monster Walk",
+    "muscles": [
+      {
+        "name": "Abductors",
+        "share": 1.0
+      },
+      {
+        "name": "Glutes",
+        "share": 0.9
+      },
+      {
+        "name": "Quads",
+        "share": 0.5
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "side",
+        "label": "Body leans away",
+        "region": "torso"
+      },
+      {
+        "id": "slouch",
+        "label": "Upper back slouches",
+        "region": "back"
+      },
+      {
+        "id": "tempo",
+        "label": "Rushing the reps",
+        "region": "torso"
+      }
+    ],
+    "frames": 78,
     "fps": 30,
     "set": "e_glutes"
   },
@@ -2353,6 +2685,86 @@
     "set": "i_raise"
   },
   {
+    "id": "band-external-rotation",
+    "name": "Band External Rotation",
+    "muscles": [
+      {
+        "name": "Rear Delts",
+        "share": 1.0
+      },
+      {
+        "name": "Upper Back",
+        "share": 0.5
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "away",
+        "label": "Elbow leaves the side",
+        "region": "elbows"
+      },
+      {
+        "id": "half",
+        "label": "Only half of the way",
+        "region": "arms"
+      },
+      {
+        "id": "tempo",
+        "label": "Rushing the reps",
+        "region": "torso"
+      }
+    ],
+    "frames": 90,
+    "fps": 30,
+    "set": "i_raise"
+  },
+  {
+    "id": "kettlebell-halo",
+    "name": "Kettlebell Halo",
+    "muscles": [
+      {
+        "name": "Front Delts",
+        "share": 1.0
+      },
+      {
+        "name": "Side Delts",
+        "share": 0.7
+      },
+      {
+        "name": "Core",
+        "share": 0.6
+      },
+      {
+        "name": "Triceps",
+        "share": 0.4
+      },
+      {
+        "name": "Upper Back",
+        "share": 0.4
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "arch",
+        "label": "Lower back arches",
+        "region": "back"
+      },
+      {
+        "id": "neck",
+        "label": "Head drops forward",
+        "region": "neck"
+      },
+      {
+        "id": "tempo",
+        "label": "Rushing the reps",
+        "region": "torso"
+      }
+    ],
+    "frames": 114,
+    "fps": 30,
+    "set": "i_raise"
+  },
+  {
     "id": "barbell-curl",
     "name": "Barbell Curl",
     "muscles": [
@@ -2831,6 +3243,60 @@
     "set": "k_rows"
   },
   {
+    "id": "kettlebell-gorilla-row",
+    "name": "Kettlebell Gorilla Row",
+    "muscles": [
+      {
+        "name": "Upper Back",
+        "share": 1.0
+      },
+      {
+        "name": "Lats",
+        "share": 0.9
+      },
+      {
+        "name": "Rear Delts",
+        "share": 0.6
+      },
+      {
+        "name": "Biceps",
+        "share": 0.6
+      },
+      {
+        "name": "Traps",
+        "share": 0.5
+      },
+      {
+        "name": "Lower Back",
+        "share": 0.4
+      },
+      {
+        "name": "Core",
+        "share": 0.4
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "back",
+        "label": "Back rounds",
+        "region": "back"
+      },
+      {
+        "id": "swing",
+        "label": "Body jerks up",
+        "region": "back"
+      },
+      {
+        "id": "half",
+        "label": "Elbows stop too early",
+        "region": "elbows"
+      }
+    ],
+    "frames": 138,
+    "fps": 30,
+    "set": "k_rows"
+  },
+  {
     "id": "dumbbell-single-arm-row",
     "name": "Dumbbell Single Arm Row",
     "muscles": [
@@ -3071,6 +3537,48 @@
   {
     "id": "cable-seated-rope-face-pull",
     "name": "Cable Seated Rope Face Pull",
+    "muscles": [
+      {
+        "name": "Rear Delts",
+        "share": 1.0
+      },
+      {
+        "name": "Upper Back",
+        "share": 0.8
+      },
+      {
+        "name": "Traps",
+        "share": 0.7
+      },
+      {
+        "name": "Biceps",
+        "share": 0.3
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "low",
+        "label": "Elbows drop",
+        "region": "elbows"
+      },
+      {
+        "id": "swing",
+        "label": "Leaning back to pull",
+        "region": "back"
+      },
+      {
+        "id": "shrug",
+        "label": "Shoulders creep up to the ears",
+        "region": "shoulders"
+      }
+    ],
+    "frames": 96,
+    "fps": 30,
+    "set": "k_rows"
+  },
+  {
+    "id": "band-high-face-pull",
+    "name": "Band High Face Pull",
     "muscles": [
       {
         "name": "Rear Delts",
@@ -3919,6 +4427,101 @@
     "set": "n_power"
   },
   {
+    "id": "kettlebell-turkish-get-up",
+    "name": "Kettlebell Turkish Get-Up",
+    "muscles": [
+      {
+        "name": "Side Delts",
+        "share": 1.0
+      },
+      {
+        "name": "Core",
+        "share": 0.9
+      },
+      {
+        "name": "Glutes",
+        "share": 0.8
+      },
+      {
+        "name": "Quads",
+        "share": 0.7
+      },
+      {
+        "name": "Front Delts",
+        "share": 0.7
+      },
+      {
+        "name": "Obliques",
+        "share": 0.7
+      },
+      {
+        "name": "Triceps",
+        "share": 0.4
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "look",
+        "label": "Eyes leave the weight",
+        "region": "neck"
+      },
+      {
+        "id": "tempo",
+        "label": "Rushing the reps",
+        "region": "torso"
+      }
+    ],
+    "frames": 420,
+    "fps": 30,
+    "set": "n_power"
+  },
+  {
+    "id": "kettlebell-windmill",
+    "name": "Kettlebell Windmill",
+    "muscles": [
+      {
+        "name": "Obliques",
+        "share": 1.0
+      },
+      {
+        "name": "Glutes",
+        "share": 0.7
+      },
+      {
+        "name": "Hamstrings",
+        "share": 0.7
+      },
+      {
+        "name": "Side Delts",
+        "share": 0.6
+      },
+      {
+        "name": "Core",
+        "share": 0.7
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "knees",
+        "label": "Knees bend too much",
+        "region": "knees"
+      },
+      {
+        "id": "back",
+        "label": "Back rounds",
+        "region": "back"
+      },
+      {
+        "id": "tempo",
+        "label": "Rushing the reps",
+        "region": "torso"
+      }
+    ],
+    "frames": 156,
+    "fps": 30,
+    "set": "n_power"
+  },
+  {
     "id": "jumping-jack",
     "name": "Jumping Jack",
     "muscles": [
@@ -3965,6 +4568,86 @@
     "set": "n_power"
   },
   {
+    "id": "90-90-hip-switches",
+    "name": "90/90 Hip Switches",
+    "muscles": [
+      {
+        "name": "Glutes",
+        "share": 1.0
+      },
+      {
+        "name": "Abductors",
+        "share": 0.7
+      },
+      {
+        "name": "Adductors",
+        "share": 0.7
+      },
+      {
+        "name": "Hip Flexors",
+        "share": 0.5
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "slouch",
+        "label": "Upper back slouches",
+        "region": "back"
+      },
+      {
+        "id": "half",
+        "label": "Not far enough",
+        "region": "hips"
+      },
+      {
+        "id": "tempo",
+        "label": "Rushing the reps",
+        "region": "torso"
+      }
+    ],
+    "frames": 180,
+    "fps": 30,
+    "set": "q_mobility"
+  },
+  {
+    "id": "open-book-rotation",
+    "name": "Open Book Rotation",
+    "muscles": [
+      {
+        "name": "Obliques",
+        "share": 1.0
+      },
+      {
+        "name": "Upper Back",
+        "share": 0.6
+      },
+      {
+        "name": "Chest",
+        "share": 0.5
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "hips",
+        "label": "Hips roll back with the chest",
+        "region": "hips"
+      },
+      {
+        "id": "half",
+        "label": "Not far enough",
+        "region": "torso"
+      },
+      {
+        "id": "tempo",
+        "label": "Rushing the reps",
+        "region": "torso"
+      }
+    ],
+    "frames": 192,
+    "fps": 30,
+    "set": "q_mobility"
+  },
+  {
     "id": "cat-camel",
     "name": "Cat Camel",
     "muscles": [
@@ -3994,6 +4677,170 @@
       }
     ],
     "frames": 150,
+    "fps": 30,
+    "set": "q_mobility"
+  },
+  {
+    "id": "frog-rock-backs",
+    "name": "Frog Rock Backs",
+    "muscles": [
+      {
+        "name": "Adductors",
+        "share": 1.0
+      },
+      {
+        "name": "Glutes",
+        "share": 0.7
+      },
+      {
+        "name": "Hip Flexors",
+        "share": 0.5
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "slouch",
+        "label": "Upper back slouches",
+        "region": "back"
+      },
+      {
+        "id": "half",
+        "label": "Not far enough",
+        "region": "hips"
+      },
+      {
+        "id": "tempo",
+        "label": "Rushing the reps",
+        "region": "torso"
+      }
+    ],
+    "frames": 138,
+    "fps": 30,
+    "set": "q_mobility"
+  },
+  {
+    "id": "half-kneeling-hip-flexor-rock",
+    "name": "Half Kneeling Hip Flexor Rock",
+    "muscles": [
+      {
+        "name": "Hip Flexors",
+        "share": 1.0
+      },
+      {
+        "name": "Quads",
+        "share": 0.7
+      },
+      {
+        "name": "Glutes",
+        "share": 0.4
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "slouch",
+        "label": "Upper back slouches",
+        "region": "back"
+      },
+      {
+        "id": "half",
+        "label": "Not far enough",
+        "region": "hips"
+      },
+      {
+        "id": "tempo",
+        "label": "Rushing the reps",
+        "region": "torso"
+      }
+    ],
+    "frames": 108,
+    "fps": 30,
+    "set": "q_mobility"
+  },
+  {
+    "id": "standing-wall-shoulder-opening-stretch",
+    "name": "Standing Wall Shoulder Opening Stretch",
+    "muscles": [
+      {
+        "name": "Chest",
+        "share": 1.0
+      },
+      {
+        "name": "Front Delts",
+        "share": 0.8
+      },
+      {
+        "name": "Biceps",
+        "share": 0.5
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "shrug",
+        "label": "Shoulders creep up to the ears",
+        "region": "shoulders"
+      },
+      {
+        "id": "half",
+        "label": "Not far enough",
+        "region": "torso"
+      },
+      {
+        "id": "tempo",
+        "label": "Rushing the reps",
+        "region": "torso"
+      }
+    ],
+    "frames": 180,
+    "fps": 30,
+    "set": "q_mobility"
+  },
+  {
+    "id": "worlds-greatest-stretch",
+    "name": "World’s Greatest Stretch",
+    "muscles": [
+      {
+        "name": "Hip Flexors",
+        "share": 1.0
+      },
+      {
+        "name": "Adductors",
+        "share": 0.8
+      },
+      {
+        "name": "Glutes",
+        "share": 0.7
+      },
+      {
+        "name": "Core",
+        "share": 0.5
+      },
+      {
+        "name": "Obliques",
+        "share": 0.8
+      },
+      {
+        "name": "Upper Back",
+        "share": 0.5
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "slouch",
+        "label": "Upper back slouches",
+        "region": "back"
+      },
+      {
+        "id": "half",
+        "label": "Not far enough",
+        "region": "torso"
+      },
+      {
+        "id": "tempo",
+        "label": "Rushing the reps",
+        "region": "torso"
+      }
+    ],
+    "frames": 240,
     "fps": 30,
     "set": "q_mobility"
   },

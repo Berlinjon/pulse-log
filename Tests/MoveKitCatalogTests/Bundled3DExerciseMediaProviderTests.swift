@@ -6,8 +6,8 @@ import Testing
 @Suite("Bundled3DExerciseMediaProvider Tests")
 struct Bundled3DExerciseMediaProviderTests {
 
-    @Test("All 100 mapped MoveKit slugs resolve to valid bundled 3D entries and unbundled/custom fall back cleanly")
-    func resolvesAll100CuratedExercisesAndFallsBack() throws {
+    @Test("All 120 mapped MoveKit slugs resolve to valid bundled 3D entries and unbundled/custom fall back cleanly")
+    func resolvesAll120CuratedExercisesAndFallsBack() throws {
         let loader = MoveKitCatalogLoader()
         let exercises = try loader.loadBundledExercises()
         let bySlug = Dictionary(uniqueKeysWithValues: exercises.map { ($0.slug, $0) })
@@ -21,7 +21,7 @@ struct Bundled3DExerciseMediaProviderTests {
         #expect(FileManager.default.fileExists(atPath: dataFolder.appendingPathComponent("catalog.json").path))
 
         let provider = Bundled3DExerciseMediaProvider(dataFolderURL: dataFolder)
-        #expect(provider.availableExerciseCount == 100)
+        #expect(provider.availableExerciseCount == 120)
 
         var resolvedCount = 0
         for ex in exercises {
@@ -29,7 +29,7 @@ struct Bundled3DExerciseMediaProviderTests {
                 resolvedCount += 1
             }
         }
-        #expect(resolvedCount == 100)
+        #expect(resolvedCount == 120)
 
         // Verify the 3 approved slug-diff overrides explicitly.
         let expectedOverrides: [(String, String)] = [
