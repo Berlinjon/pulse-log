@@ -75,6 +75,9 @@ struct PulseLogApp: App {
                     )
                     try appStore.bootstrapCatalogIfNeeded()
                     self.store = appStore
+                    #if os(iOS) && canImport(WatchConnectivity)
+                    PhoneWatchBridge.shared.attach(store: appStore)
+                    #endif
                     if let pending = pendingIncomingURL {
                         pendingIncomingURL = nil
                         _ = appStore.handleIncomingURL(pending)

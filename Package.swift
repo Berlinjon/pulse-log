@@ -7,6 +7,7 @@ let package = Package(
     platforms: [
         .iOS(.v18),
         .macOS(.v14),
+        .watchOS(.v11),
     ],
     products: [
         .library(name: "CoreDomain", targets: ["CoreDomain"]),
