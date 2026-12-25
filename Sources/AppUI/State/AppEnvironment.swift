@@ -81,6 +81,7 @@ public final class AppStore {
     public private(set) var weightTrendPoints: [WeightTrendPoint] = []
     public private(set) var sleepTrendLogs: [SleepLog] = []
     public private(set) var recentSessions: [WorkoutSession] = []
+    public private(set) var currentStreakDays: Int = 0
 
     // Active Workout Runner State
     public private(set) var activeSession: WorkoutSession?
@@ -186,6 +187,37 @@ public final class AppStore {
         let allRecentWeights = try healthRepo.fetchWeightTrend(fromDateKey: vitalsStartKey, toDateKey: todayKey)
         latestWeightKg = allRecentWeights.last?.weightKg
         previousWeightKg = allRecentWeights.count >= 2 ? allRecentWeights[allRecentWeights.count - 2].weightKg : nil
+
+        // Compute offline consecutive check-in streak (workout, water, meal, or weight) up to 60 days back.
+        let streakStart = cal.date(byAdding: .day, value: -60, to: now) ?? now
+        let streakSessions = try workoutRepo.fetchSessions(
+            fromMs: Int64(streakStart.timeIntervalSince1970 * 1000),
+            toMs: Int64(now.timeIntervalSince1970 * 1000) + 86_400_000
+        )
+        var activeDays = Set<String>()
+        for sess in streakSessions {
+            activeDays.insert(DateKey.from(Date(timeIntervalSince1970: Double(sess.startedAt) / 1000.0)))
+        }
+        for pt in allRecentWeights {
+            activeDays.insert(pt.dateKey)
+        }
+        var streak = 0
+        for offset in 0..<60 {
+            guard let dayDate = cal.date(byAdding: .day, value: -offset, to: now) else { break }
+            let key = DateKey.from(dayDate)
+            let hasActivity = activeDays.contains(key)
+                || ((try? waterRepo.fetchWaterLogs(dateKey: key).isEmpty == false) ?? false)
+                || ((try? nutritionRepo.fetchMealEntries(dateKey: key).isEmpty == false) ?? false)
+            if hasActivity {
+                streak += 1
+            } else if offset == 0 {
+                // Morning grace period: keep yesterday's streak alive until the day is over.
+                continue
+            } else {
+                break
+            }
+        }
+        currentStreakDays = streak
 
         let allRecentSleep = Self.deduplicateSleepLogsByDateKey(
             try healthRepo.fetchSleepLogs(fromDateKey: vitalsStartKey, toDateKey: todayKey)

@@ -17,6 +17,11 @@ public struct SettingsView: View {
     @State private var targetWeightText: String = ""
     @AppStorage("pulselog.preferred3DModelSex") private var preferred3DModelSex: String = "male"
 
+    @State private var aiConfig: AICoachConfiguration = AICoachConfigStore.load()
+    @State private var aiAPIKey: String = AICoachKeychainStore.loadAPIKey()
+    @State private var isTestingAI: Bool = false
+    @State private var aiTestResult: String?
+
     @State private var showOnboardingSheet = false
     @State private var showShortcutsGuide = false
     @State private var showSQLiteImporter = false
@@ -79,6 +84,106 @@ public struct SettingsView: View {
                         Text("女").tag("female")
                     }
                     .pickerStyle(.segmented)
+                }
+
+                Section {
+                    Toggle("启用 AI 教练（默认关闭）", isOn: $aiConfig.isEnabled)
+                        .tint(AppTheme.coralAccent)
+                        .onChange(of: aiConfig.isEnabled) { _, _ in
+                            AICoachConfigStore.save(aiConfig)
+                        }
+
+                    if aiConfig.isEnabled {
+                        Picker("模型服务", selection: $aiConfig.preset) {
+                            ForEach(AICoachPreset.allCases) { p in
+                                Text(p.displayName).tag(p)
+                            }
+                        }
+                        .onChange(of: aiConfig.preset) { _, next in
+                            if next != .custom {
+                                aiConfig.baseURL = next.defaultBaseURL
+                                aiConfig.model = next.defaultModel
+                            }
+                            AICoachConfigStore.save(aiConfig)
+                        }
+
+                        HStack {
+                            Text("Base URL")
+                            Spacer()
+                            TextField("https://api.deepseek.com/v1", text: $aiConfig.baseURL)
+                                .multilineTextAlignment(.trailing)
+                                #if os(iOS)
+                                .textInputAutocapitalization(.never)
+                                #endif
+                                .autocorrectionDisabled()
+                                .onChange(of: aiConfig.baseURL) { _, _ in
+                                    AICoachConfigStore.save(aiConfig)
+                                }
+                        }
+
+                        HStack {
+                            Text("模型名")
+                            Spacer()
+                            TextField("deepseek-chat", text: $aiConfig.model)
+                                .multilineTextAlignment(.trailing)
+                                #if os(iOS)
+                                .textInputAutocapitalization(.never)
+                                #endif
+                                .autocorrectionDisabled()
+                                .onChange(of: aiConfig.model) { _, _ in
+                                    AICoachConfigStore.save(aiConfig)
+                                }
+                        }
+
+                        if aiConfig.preset.requiresAPIKey {
+                            HStack {
+                                Text("API Key")
+                                Spacer()
+                                SecureField("仅保存在系统 Keychain", text: $aiAPIKey)
+                                    .multilineTextAlignment(.trailing)
+                                    #if os(iOS)
+                                    .textInputAutocapitalization(.never)
+                                    #endif
+                                    .autocorrectionDisabled()
+                                    .onChange(of: aiAPIKey) { _, next in
+                                        AICoachKeychainStore.saveAPIKey(next)
+                                    }
+                            }
+                        }
+
+                        Button {
+                            Task { await testAIConnection() }
+                        } label: {
+                            HStack {
+                                Text(isTestingAI ? "正在测试连接..." : "测试接口连接")
+                                Spacer()
+                                if isTestingAI {
+                                    ProgressView()
+                                }
+                            }
+                        }
+                        .disabled(isTestingAI)
+                        .foregroundStyle(AppTheme.coralAccent)
+
+                        if let aiTestResult {
+                            Text(aiTestResult)
+                                .font(.caption)
+                                .foregroundStyle(aiTestResult.contains("成功") ? AppTheme.nutritionGreen : AppTheme.coralAccent)
+                        }
+                    }
+                } header: {
+                    HStack(spacing: 6) {
+                        Text("AI 教练（BYOK · OpenAI 兼容）")
+                        Text("NEW")
+                            .font(.system(size: 9, weight: .bold))
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1)
+                            .background(AppTheme.coralAccent)
+                            .foregroundStyle(.white)
+                            .clipShape(Capsule())
+                    }
+                } footer: {
+                    Text("密钥仅存本机系统 Keychain，不写入 SQLite 也不随备份导出。AI 仅起草建议，确认后才会保存。")
                 }
 
                 Section("iPhone 运动与健康同步") {
@@ -151,12 +256,20 @@ public struct SettingsView: View {
 
                 Section("关于与开源致谢") {
                     VStack(alignment: .leading, spacing: 6) {
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        HStack(alignment: .center, spacing: 6) {
                             Text("Pulse Log")
                                 .font(.subheadline.weight(.semibold))
-                            Text("极简健身 · V1")
+                            Text("极简健身")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
+                            Spacer()
+                            Text("\(Self.appVersionLabel) · ✨ AI")
+                                .font(.caption2.bold().monospacedDigit())
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 3)
+                                .background(AppTheme.coralAccent.opacity(0.14))
+                                .foregroundStyle(AppTheme.coralAccent)
+                                .clipShape(Capsule())
                         }
                         Text(AppStore.moveKitAttributionNotice)
                             .font(.caption)
@@ -256,6 +369,12 @@ public struct SettingsView: View {
         }
     }
 
+    private static var appVersionLabel: String {
+        let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.2.0"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "4"
+        return "v\(short) (\(build))"
+    }
+
     private func syncFieldsFromProfile() {
         kcalTarget = store.userProfile.dailyKcalTarget
         waterTarget = store.userProfile.dailyWaterMlTarget
@@ -289,6 +408,22 @@ public struct SettingsView: View {
             isExportingFile = true
         } catch {
             statusBanner = "JSON 导出失败：\(error)"
+        }
+    }
+
+    private func testAIConnection() async {
+        AICoachConfigStore.save(aiConfig)
+        AICoachKeychainStore.saveAPIKey(aiAPIKey)
+        isTestingAI = true
+        aiTestResult = nil
+        defer { isTestingAI = false }
+        let client = OpenAICompatibleAICoachClient()
+        do {
+            let reply = try await client.testConnection(config: aiConfig, apiKey: aiAPIKey)
+            aiTestResult = "连接成功：\(reply)"
+            Haptics.success()
+        } catch {
+            aiTestResult = error.localizedDescription
         }
     }
 }

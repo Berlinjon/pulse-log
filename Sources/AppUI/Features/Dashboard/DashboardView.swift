@@ -8,6 +8,7 @@ public struct DashboardView: View {
     @Bindable public var store: AppStore
     public var onSwitchToNutrition: () -> Void
     public var onSwitchToWorkout: () -> Void
+    public var onOpenSettings: (() -> Void)?
 
     @Environment(\.openURL) private var openURL
     @State private var showOnboarding = false
@@ -17,16 +18,27 @@ public struct DashboardView: View {
     public init(
         store: AppStore,
         onSwitchToNutrition: @escaping () -> Void,
-        onSwitchToWorkout: @escaping () -> Void
+        onSwitchToWorkout: @escaping () -> Void,
+        onOpenSettings: (() -> Void)? = nil
     ) {
         self.store = store
         self.onSwitchToNutrition = onSwitchToNutrition
         self.onSwitchToWorkout = onSwitchToWorkout
+        self.onOpenSettings = onOpenSettings
+    }
+
+    private var todayHeaderDateText: String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "zh_CN")
+        formatter.dateFormat = "M月d日 · EEEE"
+        return formatter.string(from: Date())
     }
 
     public var body: some View {
         ScrollView {
             VStack(spacing: 14) {
+                todayHeaderRow
+
                 if let importMsg = store.lastShortcutsImportBanner {
                     HStack {
                         Image(systemName: "checkmark.circle.fill")
@@ -73,6 +85,49 @@ public struct DashboardView: View {
         .sheet(isPresented: $showSleepSheet) {
             QuickSleepSheet(store: store)
         }
+    }
+
+    private var todayHeaderRow: some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("今日")
+                    .font(.largeTitle.bold())
+                Text(todayHeaderDateText)
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.secondary)
+            }
+
+            Spacer()
+
+            HStack(spacing: 5) {
+                Image(systemName: store.currentStreakDays > 0 ? "flame.fill" : "flame")
+                    .font(.caption.bold())
+                Text(store.currentStreakDays > 0 ? "连续 \(store.currentStreakDays) 天" : "开启打卡")
+                    .font(.caption.weight(.semibold).monospacedDigit())
+            }
+            .padding(.horizontal, 11)
+            .padding(.vertical, 6)
+            .background(store.currentStreakDays > 0 ? AppTheme.coralAccent.opacity(0.14) : AppTheme.subtleFill)
+            .foregroundStyle(store.currentStreakDays > 0 ? AppTheme.coralAccent : .secondary)
+            .clipShape(Capsule())
+
+            if let onOpenSettings {
+                Button {
+                    onOpenSettings()
+                    Haptics.light()
+                } label: {
+                    Image(systemName: "gearshape.fill")
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                        .frame(width: 34, height: 34)
+                        .background(AppTheme.cardBackground)
+                        .clipShape(Circle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.top, 4)
+        .padding(.bottom, 2)
     }
 
     private var onboardingBanner: some View {

@@ -11,6 +11,8 @@ public struct WorkoutTabView: View {
 
     @State private var subTab: SubTab = .plans
     @State private var showTemplateEditor = false
+    @State private var showAICoachSheet = false
+    @State private var aiCoachEnabled = AICoachConfigStore.load().isEnabled
 
     public init(store: AppStore) {
         self.store = store
@@ -35,8 +37,14 @@ public struct WorkoutTabView: View {
             }
         }
         .background(AppTheme.pageBackground)
+        .onAppear {
+            aiCoachEnabled = AICoachConfigStore.load().isEnabled
+        }
         .sheet(isPresented: $showTemplateEditor) {
             TemplateEditorSheet(store: store)
+        }
+        .sheet(isPresented: $showAICoachSheet) {
+            AICoachWorkoutSheet(store: store)
         }
     }
 
@@ -88,6 +96,21 @@ public struct WorkoutTabView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
                             .background(AppTheme.cardBackground)
+                            .foregroundStyle(AppTheme.coralAccent)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                if aiCoachEnabled {
+                    Button {
+                        showAICoachSheet = true
+                    } label: {
+                        Label("AI 智能生成训练计划草稿", systemImage: "sparkles")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(AppTheme.coralAccent.opacity(0.12))
                             .foregroundStyle(AppTheme.coralAccent)
                             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }

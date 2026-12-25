@@ -4,6 +4,10 @@ import CoreDomain
 
 public struct TrendsView: View {
     @Bindable public var store: AppStore
+    @State private var aiCoachEnabled = AICoachConfigStore.load().isEnabled
+    @State private var isGeneratingDigest = false
+    @State private var digest: AICoachWeeklyDigest?
+    @State private var digestError: String?
 
     public init(store: AppStore) {
         self.store = store
@@ -67,10 +71,16 @@ public struct TrendsView: View {
                 weightTrendCard
                 sleepTrendCard
                 workoutVolumeCard
+                if aiCoachEnabled {
+                    aiDigestCard
+                }
             }
             .padding(16)
         }
         .background(AppTheme.pageBackground)
+        .onAppear {
+            aiCoachEnabled = AICoachConfigStore.load().isEnabled
+        }
     }
 
     private var muscleHeatmapCard: some View {
@@ -445,5 +455,129 @@ public struct TrendsView: View {
             }
         }
         .pulseCard()
+    }
+
+    private var aiDigestCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("AI 趋势小结", systemImage: "sparkles")
+                    .font(.headline)
+                    .foregroundStyle(AppTheme.coralAccent)
+                Spacer()
+                Button {
+                    Task { await generateDigest() }
+                } label: {
+                    if isGeneratingDigest {
+                        ProgressView()
+                    } else {
+                        Text(digest == nil ? "生成小结" : "重新生成")
+                            .font(.caption.weight(.semibold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(AppTheme.coralAccent.opacity(0.14))
+                            .foregroundStyle(AppTheme.coralAccent)
+                            .clipShape(Capsule())
+                    }
+                }
+                .buttonStyle(.plain)
+                .disabled(isGeneratingDigest)
+            }
+
+            if let digestError {
+                Text(digestError)
+                    .font(.caption)
+                    .foregroundStyle(AppTheme.coralAccent)
+            } else if let digest {
+                Text(digest.headline)
+                    .font(.subheadline.weight(.semibold))
+                if !digest.highlights.isEmpty {
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach(digest.highlights, id: \.self) { item in
+                            Label(item, systemImage: "checkmark.circle.fill")
+                                .font(.caption)
+                                .foregroundStyle(AppTheme.nutritionGreen)
+                        }
+                    }
+                }
+                if !digest.suggestions.isEmpty {
+                    Divider()
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach(digest.suggestions, id: \.self) { item in
+                            Label(item, systemImage: "lightbulb.fill")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            } else {
+                Text("仅将本周期的脱敏统计汇总发送给你配置的模型接口，生成精简中文建议。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .pulseCard()
+    }
+
+    private func generateDigest() async {
+        let config = AICoachConfigStore.load()
+        let apiKey = AICoachKeychainStore.loadAPIKey()
+        isGeneratingDigest = true
+        digestError = nil
+        defer { isGeneratingDigest = false }
+
+        let totalVolume = store.recentSessions.reduce(0.0) { $0 + $1.totalVolumeKg }
+        let sleepValues = store.sleepTrendLogs.map(\.totalMinutes)
+        let avgSleep: Int? = sleepValues.isEmpty ? nil : Int((Double(sleepValues.reduce(0, +)) / Double(sleepValues.count)).rounded())
+        let deepPairs = store.sleepTrendLogs.compactMap { m -> (Int, Int)? in
+            guard m.totalMinutes > 0, let d = m.deepMinutes else { return nil }
+            return (m.totalMinutes, d)
+        }
+        let deepPct: Int? = {
+            guard !deepPairs.isEmpty else { return nil }
+            let totalT = deepPairs.reduce(0) { $0 + $1.0 }
+            let totalD = deepPairs.reduce(0) { $0 + $1.1 }
+            guard totalT > 0 else { return nil }
+            return Int((Double(totalD) / Double(totalT) * 100.0).rounded())
+        }()
+
+        let weights = store.weightTrendPoints.map(\.weightKg)
+        let latestWeight = weights.last
+        let weightDelta: Double? = (weights.count >= 2) ? (weights.last! - weights.first!) : nil
+        let bmiSummary: String? = {
+            guard let w = latestWeight,
+                  let h = store.userProfile.heightCm,
+                  let bmi = BodyMetricsCalculator.bmi(weightKg: w, heightCm: h) else {
+                return nil
+            }
+            return String(format: "%.1f（%@）", bmi.value, bmi.category.zhLabel)
+        }()
+
+        let activeMuscles = MuscleGroup.allCases
+            .compactMap { m -> String? in
+                guard let s = store.sevenDayHeatmap[m], s.effectiveSets > 0 else { return nil }
+                return "\(m.zhName)\(String(format: "%.1f", s.effectiveSets))组"
+            }
+            .joined(separator: "、")
+
+        let input = AICoachWeeklyDigestInput(
+            rangeDays: store.trendsRangeDays,
+            workoutSessionCount: store.recentSessions.count,
+            totalVolumeKg: totalVolume,
+            averageSleepMinutes: avgSleep,
+            deepSleepPercent: deepPct,
+            latestWeightKg: latestWeight,
+            weightDeltaKg: weightDelta,
+            bmiSummary: bmiSummary,
+            dailyKcalTarget: store.userProfile.dailyKcalTarget,
+            activeMusclesSummary: activeMuscles.isEmpty ? "暂无" : activeMuscles
+        )
+
+        do {
+            let client = OpenAICompatibleAICoachClient()
+            digest = try await client.generateWeeklyDigest(config: config, apiKey: apiKey, input: input)
+            Haptics.success()
+        } catch {
+            digestError = error.localizedDescription
+        }
     }
 }

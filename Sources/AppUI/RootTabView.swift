@@ -24,10 +24,12 @@ public struct RootTabView: View {
                 DashboardView(
                     store: store,
                     onSwitchToNutrition: { selectedTab = .nutrition },
-                    onSwitchToWorkout: { selectedTab = .workout }
+                    onSwitchToWorkout: { selectedTab = .workout },
+                    onOpenSettings: { showSettings = true }
                 )
-                .navigationTitle("今日")
-                .toolbar { settingsToolbarItem }
+                #if os(iOS)
+                .toolbar(.hidden, for: .navigationBar)
+                #endif
             }
             .tabItem {
                 Label("今日", systemImage: "sun.max.fill")
