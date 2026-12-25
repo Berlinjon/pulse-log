@@ -751,6 +751,59 @@ public final class AppStore {
         )
     }
 
+    /// Returns the most recent partially completed template progress across all templates.
+    public func latestPartialProgress(
+        now: Date = Date()
+    ) -> (template: WorkoutTemplate, items: [WorkoutTemplateItem], progress: TemplatePartialProgress)? {
+        var best: (template: WorkoutTemplate, items: [WorkoutTemplateItem], progress: TemplatePartialProgress)?
+        for (template, items) in templates {
+            guard let progress = recentPartialProgress(for: template, items: items, now: now) else { continue }
+            let refMs = progress.session.endedAt ?? progress.session.startedAt
+            if let currentBest = best {
+                let bestRefMs = currentBest.progress.session.endedAt ?? currentBest.progress.session.startedAt
+                if refMs > bestRefMs {
+                    best = (template, items, progress)
+                }
+            } else {
+                best = (template, items, progress)
+            }
+        }
+        return best
+    }
+
+    /// Resumes the current workout or the most recent partial template progress.
+    /// If an active session has 0 completed sets while the same template has a recent partial session,
+    /// discards the empty duplicate and resumes the partial session instead.
+    public func resumeActiveOrLatestPartialWorkout(now: Date = Date()) throws {
+        if let active = activeSession {
+            let hasCompletedSets = activeExerciseGroups.contains { group in
+                group.sets.contains(\.isCompleted)
+            }
+            if !hasCompletedSets,
+               let templateId = active.templateId,
+               let match = templates.first(where: { $0.0.id == templateId }),
+               let partial = recentPartialProgress(for: match.0, items: match.1, now: now) {
+                try discardActiveWorkout()
+                try resumePartialTemplateWorkout(
+                    session: partial.session,
+                    template: match.0,
+                    items: match.1
+                )
+                return
+            }
+            isShowingActiveWorkout = true
+            return
+        }
+
+        if let latest = latestPartialProgress(now: now) {
+            try resumePartialTemplateWorkout(
+                session: latest.progress.session,
+                template: latest.template,
+                items: latest.items
+            )
+        }
+    }
+
     /// Reopens a partially completed template session, preserving completed sets and restoring remaining unfinished template sets.
     public func resumePartialTemplateWorkout(
         session: WorkoutSession,

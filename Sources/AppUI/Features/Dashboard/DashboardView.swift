@@ -293,13 +293,35 @@ public struct DashboardView: View {
 
             if let active = store.activeSession {
                 Button {
-                    store.isShowingActiveWorkout = true
+                    try? store.resumeActiveOrLatestPartialWorkout()
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("正在进行：\(active.title)")
                                 .font(.subheadline.weight(.semibold))
                             Text("点击返回记录组数与计时")
+                                .font(.caption)
+                                .foregroundStyle(.white.opacity(0.85))
+                        }
+                        Spacer()
+                        Image(systemName: "play.circle.fill")
+                            .font(.title2)
+                    }
+                    .padding(12)
+                    .background(AppTheme.coralAccent)
+                    .foregroundStyle(.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            } else if let latestPartial = store.latestPartialProgress() {
+                Button {
+                    try? store.resumeActiveOrLatestPartialWorkout()
+                } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("继续训练：\(latestPartial.template.name)")
+                                .font(.subheadline.weight(.semibold))
+                            Text("已完成 \(latestPartial.progress.completedSets)/\(latestPartial.progress.plannedSets) 组 · 点击接着上次继续")
                                 .font(.caption)
                                 .foregroundStyle(.white.opacity(0.85))
                         }

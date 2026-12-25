@@ -498,4 +498,54 @@ struct AppStoreTests {
         try store.finishActiveWorkout()
         #expect(store.recentPartialProgress(for: tpl.0, items: tpl.1) == nil)
     }
+
+    @Test("Red resume banners continue partial progress and recover when an empty duplicate active session exists")
+    func testRedBannerResumesPartialAndRecoversFromEmptyDuplicateActiveSession() throws {
+        let db = try AppDatabase.makeInMemory()
+        let store = try AppStore(database: db, healthDataSource: NoOpHealthDataSource())
+        try store.bootstrapCatalogIfNeeded()
+
+        let tpl = try #require(store.templates.first)
+        let plannedTotal = tpl.1.reduce(0) { $0 + max(1, $1.defaultSets) }
+
+        // 1. Complete 1 set and finish early
+        try store.startWorkout(from: tpl.0, items: tpl.1)
+        let partialSessionId = try #require(store.activeSession?.id)
+        var set0 = try #require(store.activeExerciseGroups.first?.sets.first)
+        set0.weightKg = 20
+        set0.reps = 10
+        set0.isCompleted = true
+        try store.updateActiveSet(set0, triggerRestTimerIfCompleted: false)
+        try store.finishActiveWorkout(notes: "先练一组")
+
+        // latestPartialProgress surfaces the partial session for both red banners
+        let latest = try #require(store.latestPartialProgress())
+        #expect(latest.template.id == tpl.0.id)
+        #expect(latest.progress.session.id == partialSessionId)
+        #expect(latest.progress.completedSets == 1)
+        #expect(latest.progress.plannedSets == plannedTotal)
+
+        // 2. Simulate an accidental 0-set fresh start of the same template (then collapsed)
+        try store.startWorkout(from: tpl.0, items: tpl.1)
+        let emptyDuplicateId = try #require(store.activeSession?.id)
+        #expect(emptyDuplicateId != partialSessionId)
+        store.isShowingActiveWorkout = false
+
+        // Clicking either red banner discards the 0-set duplicate and resumes the 1/20 partial session
+        try store.resumeActiveOrLatestPartialWorkout()
+        #expect(store.activeSession?.id == partialSessionId)
+        #expect(store.isShowingActiveWorkout == true)
+        let resumedCompleted = store.activeExerciseGroups.reduce(0) { acc, group in
+            acc + group.sets.filter(\.isCompleted).count
+        }
+        #expect(resumedCompleted == 1)
+        #expect(store.recentCompletedSessions.contains(where: { $0.id == emptyDuplicateId }) == false)
+
+        // 3. Finish partially again (activeSession == nil), then click red banner -> resumes directly
+        try store.finishActiveWorkout()
+        #expect(store.activeSession == nil)
+        try store.resumeActiveOrLatestPartialWorkout()
+        #expect(store.activeSession?.id == partialSessionId)
+        #expect(store.isShowingActiveWorkout == true)
+    }
 }

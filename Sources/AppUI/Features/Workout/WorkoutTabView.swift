@@ -119,13 +119,34 @@ public struct WorkoutTabView: View {
             VStack(spacing: 14) {
                 if let active = store.activeSession {
                     Button {
-                        store.isShowingActiveWorkout = true
+                        try? store.resumeActiveOrLatestPartialWorkout()
                     } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("继续训练：\(active.title)")
                                     .font(.headline)
                                 Text("点击返回实时组数记录")
+                                    .font(.caption)
+                                    .foregroundStyle(.white.opacity(0.85))
+                            }
+                            Spacer()
+                            Image(systemName: "play.fill")
+                        }
+                        .padding(16)
+                        .background(AppTheme.coralAccent)
+                        .foregroundStyle(.white)
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                } else if let latestPartial = store.latestPartialProgress() {
+                    Button {
+                        try? store.resumeActiveOrLatestPartialWorkout()
+                    } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("继续训练：\(latestPartial.template.name)")
+                                    .font(.headline)
+                                Text("已完成 \(latestPartial.progress.completedSets)/\(latestPartial.progress.plannedSets) 组 · 点击接着上次继续")
                                     .font(.caption)
                                     .foregroundStyle(.white.opacity(0.85))
                             }
