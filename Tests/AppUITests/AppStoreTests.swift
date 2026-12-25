@@ -331,4 +331,52 @@ struct AppStoreTests {
         #expect(errStore.healthSyncDidFail == true)
         #expect(errStore.healthSyncStatusText.contains("测试同步异常"))
     }
+
+    @Test("Workout lifecycle: crash/relaunch restores active session, finish drops incomplete sets, reopen & discard work cleanly")
+    func testWorkoutLifecycleRecoveryDiscardReopenAndIncompleteCleanup() throws {
+        let db = try AppDatabase.makeInMemory()
+        let store1 = try AppStore(database: db, healthDataSource: NoOpHealthDataSource())
+        try store1.bootstrapCatalogIfNeeded()
+
+        let tpl = try #require(store1.templates.first)
+        try store1.startWorkout(from: tpl.0, items: tpl.1)
+        let sessionId = try #require(store1.activeSession?.id)
+
+        // Complete set 1 only (leave remaining sets uncompleted)
+        var set0 = try #require(store1.activeExerciseGroups.first?.sets.first)
+        set0.weightKg = 80
+        set0.reps = 8
+        set0.isCompleted = true
+        try store1.updateActiveSet(set0)
+
+        // 1. Simulate app force-quit & relaunch with a fresh AppStore over the same DB
+        let store2 = try AppStore(database: db, healthDataSource: NoOpHealthDataSource())
+        try store2.reloadAll()
+        #expect(store2.activeSession?.id == sessionId)
+        let restoredFirstSet = try #require(store2.activeExerciseGroups.first?.sets.first)
+        #expect(restoredFirstSet.isCompleted == true)
+        #expect(restoredFirstSet.weightKg == 80)
+        #expect(restoredFirstSet.reps == 8)
+
+        // 2. Finish workout: only the 1 completed set is kept in history
+        try store2.finishActiveWorkout(notes: "测试提前完成")
+        #expect(store2.activeSession == nil)
+        #expect(store2.recentCompletedSessions.first?.id == sessionId)
+        let savedGroups = store2.fetchSessionDetail(sessionId: sessionId)
+        #expect(savedGroups.count == 1)
+        #expect(savedGroups.first?.sets.count == 1)
+        #expect(savedGroups.first?.sets.first?.isCompleted == true)
+
+        // 3. Reopen completed workout from history to append another set
+        let completedSession = try #require(store2.recentCompletedSessions.first)
+        try store2.reopenWorkoutSession(completedSession)
+        #expect(store2.activeSession?.id == sessionId)
+        #expect(store2.isShowingActiveWorkout == true)
+        #expect(store2.activeExerciseGroups.count == 1)
+
+        // 4. Discard active workout removes it completely from active & history
+        try store2.discardActiveWorkout()
+        #expect(store2.activeSession == nil)
+        #expect(store2.recentCompletedSessions.contains(where: { $0.id == sessionId }) == false)
+    }
 }

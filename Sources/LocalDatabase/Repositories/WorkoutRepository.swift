@@ -371,6 +371,105 @@ public struct WorkoutRepository: Sendable {
         }
     }
 
+    public func fetchActiveSession() throws -> WorkoutSession? {
+        try db.read { conn in
+            guard let row = try conn.queryOne(
+                """
+                SELECT * FROM workout_sessions
+                WHERE deleted_at IS NULL AND ended_at IS NULL
+                ORDER BY started_at DESC
+                LIMIT 1;
+                """
+            ) else {
+                return nil
+            }
+            return try WorkoutSession.from(row: row)
+        }
+    }
+
+    public func fetchCompletedSessions(limit: Int = 30) throws -> [WorkoutSession] {
+        try db.read { conn in
+            let rows = try conn.query(
+                """
+                SELECT * FROM workout_sessions
+                WHERE deleted_at IS NULL AND ended_at IS NOT NULL
+                ORDER BY started_at DESC
+                LIMIT ?;
+                """,
+                arguments: [.int(limit)]
+            )
+            return try rows.map { try WorkoutSession.from(row: $0) }
+        }
+    }
+
+    public func fetchSessionSets(sessionId: String) throws -> [WorkoutSet] {
+        try db.read { conn in
+            let rows = try conn.query(
+                """
+                SELECT * FROM workout_sets
+                WHERE session_id = ? AND deleted_at IS NULL
+                ORDER BY order_index ASC, set_number ASC, created_at ASC;
+                """,
+                arguments: [.text(sessionId)]
+            )
+            return try rows.map { try WorkoutSet.from(row: $0) }
+        }
+    }
+
+    public func softDeleteIncompleteSets(sessionId: String, at timestampMs: Int64) throws {
+        try db.write { conn in
+            try conn.execute(
+                """
+                UPDATE workout_sets
+                SET deleted_at = ?, updated_at = ?, sync_status = 'pending'
+                WHERE session_id = ? AND deleted_at IS NULL AND is_completed = 0;
+                """,
+                arguments: [.int64(timestampMs), .int64(timestampMs), .text(sessionId)]
+            )
+        }
+    }
+
+    public func discardSession(id: String, at timestampMs: Int64) throws {
+        try db.write { conn in
+            try conn.execute(
+                """
+                UPDATE workout_sets
+                SET deleted_at = ?, updated_at = ?, sync_status = 'pending'
+                WHERE session_id = ? AND deleted_at IS NULL;
+                """,
+                arguments: [.int64(timestampMs), .int64(timestampMs), .text(id)]
+            )
+            try conn.execute(
+                """
+                UPDATE workout_sessions
+                SET deleted_at = ?, updated_at = ?, sync_status = 'pending'
+                WHERE id = ? AND deleted_at IS NULL;
+                """,
+                arguments: [.int64(timestampMs), .int64(timestampMs), .text(id)]
+            )
+        }
+    }
+
+    public func reopenSession(id: String, at timestampMs: Int64) throws -> WorkoutSession {
+        try db.write { conn in
+            try conn.execute(
+                """
+                UPDATE workout_sessions
+                SET ended_at = NULL, updated_at = ?, sync_status = 'pending'
+                WHERE id = ? AND deleted_at IS NULL;
+                """,
+                arguments: [.int64(timestampMs), .text(id)]
+            )
+            guard let row = try conn.queryOne(
+                "SELECT * FROM workout_sessions WHERE id = ? AND deleted_at IS NULL LIMIT 1;",
+                arguments: [.text(id)]
+            ) else {
+                throw SQLiteError.invalidRow(column: "id")
+            }
+            return try WorkoutSession.from(row: row)
+        }
+    }
+
     @discardableResult
     private static func recomputeSessionVolume(
         sessionId: String,

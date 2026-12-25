@@ -26,9 +26,24 @@ public struct ActiveWorkoutView: View {
     @State private var showAddExerciseSheet = false
     @State private var detailExercise: Exercise?
     @State private var notes: String = ""
+    @State private var showIncompleteFinishDialog = false
+    @State private var showEmptyFinishAlert = false
+    @State private var showDiscardAlert = false
 
     public init(store: AppStore) {
         self.store = store
+    }
+
+    private var completedSetCount: Int {
+        store.activeExerciseGroups.reduce(0) { acc, group in
+            acc + group.sets.filter(\.isCompleted).count
+        }
+    }
+
+    private var incompleteSetCount: Int {
+        store.activeExerciseGroups.reduce(0) { acc, group in
+            acc + group.sets.filter { !$0.isCompleted }.count
+        }
     }
 
     public var body: some View {
@@ -61,12 +76,31 @@ public struct ActiveWorkoutView: View {
 
                         TextField("训练备注（可选）", text: $notes)
                             .textFieldStyle(.roundedBorder)
+
+                        Button(role: .destructive) {
+                            showDiscardAlert = true
+                        } label: {
+                            Label("放弃本次训练", systemImage: "trash")
+                                .font(.subheadline.weight(.medium))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 12)
+                                .background(AppTheme.cardBackground)
+                                .foregroundStyle(.red)
+                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.top, 4)
                     }
                     .padding(16)
                 }
             }
             .background(AppTheme.pageBackground)
             .navigationTitle(store.activeSession?.title ?? "训练中")
+            .onAppear {
+                if notes.isEmpty, let existingNotes = store.activeSession?.notes {
+                    notes = existingNotes
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("收起") {
@@ -75,11 +109,48 @@ public struct ActiveWorkoutView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("完成训练") {
-                        try? store.finishActiveWorkout(notes: notes.isEmpty ? nil : notes)
+                        if completedSetCount == 0 {
+                            showEmptyFinishAlert = true
+                        } else if incompleteSetCount > 0 {
+                            showIncompleteFinishDialog = true
+                        } else {
+                            try? store.finishActiveWorkout(notes: notes.isEmpty ? nil : notes)
+                        }
                     }
                     .fontWeight(.semibold)
                     .foregroundStyle(AppTheme.coralAccent)
                 }
+            }
+            .confirmationDialog(
+                "还有 \(incompleteSetCount) 组未勾选完成",
+                isPresented: $showIncompleteFinishDialog,
+                titleVisibility: .visible
+            ) {
+                Button("仅保存已完成的 \(completedSetCount) 组并结束") {
+                    try? store.finishActiveWorkout(notes: notes.isEmpty ? nil : notes)
+                }
+                Button("放弃本次训练", role: .destructive) {
+                    try? store.discardActiveWorkout()
+                }
+                Button("继续训练", role: .cancel) {}
+            } message: {
+                Text("未勾选的组不会保存；如果只是中途休息，可点左上角「收起」，稍后继续。")
+            }
+            .alert("还没有已完成组", isPresented: $showEmptyFinishAlert) {
+                Button("放弃本次训练", role: .destructive) {
+                    try? store.discardActiveWorkout()
+                }
+                Button("继续训练", role: .cancel) {}
+            } message: {
+                Text("你还没有勾选任何已完成的组。请先勾选完成，或直接放弃本次训练。")
+            }
+            .alert("确定放弃本次训练？", isPresented: $showDiscardAlert) {
+                Button("放弃并删除", role: .destructive) {
+                    try? store.discardActiveWorkout()
+                }
+                Button("取消", role: .cancel) {}
+            } message: {
+                Text("本次训练已填写的组数将被清除，不会记入历史记录。")
             }
             .sheet(isPresented: $showAddExerciseSheet) {
                 NavigationStack {

@@ -13,6 +13,9 @@ public struct WorkoutTabView: View {
     @State private var showTemplateEditor = false
     @State private var showAICoachSheet = false
     @State private var aiCoachEnabled = AICoachConfigStore.load().isEnabled
+    @State private var selectedHistorySession: WorkoutSession?
+    @State private var pendingNewWorkoutAction: (() -> Void)?
+    @State private var showReplaceActiveAlert = false
 
     public init(store: AppStore) {
         self.store = store
@@ -46,6 +49,34 @@ public struct WorkoutTabView: View {
         .sheet(isPresented: $showAICoachSheet) {
             AICoachWorkoutSheet(store: store)
         }
+        .sheet(item: $selectedHistorySession) { session in
+            WorkoutHistoryDetailSheet(store: store, session: session)
+        }
+        .alert("已有进行中的训练", isPresented: $showReplaceActiveAlert) {
+            Button("继续当前训练") {
+                pendingNewWorkoutAction = nil
+                store.isShowingActiveWorkout = true
+            }
+            Button("放弃旧训练并新开", role: .destructive) {
+                try? store.discardActiveWorkout()
+                pendingNewWorkoutAction?()
+                pendingNewWorkoutAction = nil
+            }
+            Button("取消", role: .cancel) {
+                pendingNewWorkoutAction = nil
+            }
+        } message: {
+            Text("「\(store.activeSession?.title ?? "当前训练")」尚未结束。建议先继续完成，或放弃后再开新训练。")
+        }
+    }
+
+    private func requestStartWorkout(_ startAction: @escaping () -> Void) {
+        if store.activeSession != nil {
+            pendingNewWorkoutAction = startAction
+            showReplaceActiveAlert = true
+        } else {
+            startAction()
+        }
     }
 
     private var plansView: some View {
@@ -76,7 +107,9 @@ public struct WorkoutTabView: View {
 
                 HStack(spacing: 12) {
                     Button {
-                        try? store.startBlankWorkout()
+                        requestStartWorkout {
+                            try? store.startBlankWorkout()
+                        }
                     } label: {
                         Label("开始空训练", systemImage: "bolt.fill")
                             .font(.subheadline.weight(.semibold))
@@ -142,7 +175,9 @@ public struct WorkoutTabView: View {
                             }
                             Spacer()
                             Button("开练") {
-                                try? store.startWorkout(from: template, items: items)
+                                requestStartWorkout {
+                                    try? store.startWorkout(from: template, items: items)
+                                }
                             }
                             .font(.subheadline.weight(.semibold))
                             .padding(.horizontal, 14)
@@ -159,9 +194,210 @@ public struct WorkoutTabView: View {
                     }
                     .pulseCard()
                 }
+
+                if !store.recentCompletedSessions.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack {
+                            Text("最近训练记录")
+                                .font(.headline)
+                            Spacer()
+                            Text("点击查看或补录")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .padding(.top, 6)
+
+                        ForEach(store.recentCompletedSessions.prefix(10)) { session in
+                            Button {
+                                selectedHistorySession = session
+                            } label: {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        Text(session.title)
+                                            .font(.subheadline.weight(.semibold))
+                                            .foregroundStyle(.primary)
+                                        Text(Self.sessionSubtitle(session))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    Spacer()
+                                    if session.totalVolumeKg > 0 {
+                                        Text("\(Int(session.totalVolumeKg.rounded())) kg")
+                                            .font(.caption.weight(.semibold).monospacedDigit())
+                                            .foregroundStyle(AppTheme.coralAccent)
+                                    }
+                                    Image(systemName: "chevron.right")
+                                        .font(.caption2)
+                                        .foregroundStyle(.tertiary)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .pulseCard()
+                        }
+                    }
+                }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
+        }
+    }
+
+    private static func sessionSubtitle(_ session: WorkoutSession) -> String {
+        let start = Date(timeIntervalSince1970: Double(session.startedAt) / 1000.0)
+        let dateStr = DateKey.from(start)
+        if let ended = session.endedAt {
+            let mins = max(1, Int((ended - session.startedAt) / 60_000))
+            return "\(dateStr) · 约 \(mins) 分钟"
+        }
+        return dateStr
+    }
+}
+
+private struct WorkoutHistoryDetailSheet: View {
+    @Bindable var store: AppStore
+    let session: WorkoutSession
+    @Environment(\.dismiss) private var dismiss
+    @State private var showDeleteAlert = false
+
+    private var groups: [ActiveWorkoutExerciseGroup] {
+        store.fetchSessionDetail(sessionId: session.id)
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(session.title)
+                            .font(.title3.bold())
+                        HStack(spacing: 12) {
+                            let start = Date(timeIntervalSince1970: Double(session.startedAt) / 1000.0)
+                            Label(DateKey.from(start), systemImage: "calendar")
+                            if let ended = session.endedAt {
+                                let mins = max(1, Int((ended - session.startedAt) / 60_000))
+                                Label("\(mins) 分钟", systemImage: "clock")
+                            }
+                            if session.totalVolumeKg > 0 {
+                                Label("\(Int(session.totalVolumeKg.rounded())) kg", systemImage: "scalemass")
+                            }
+                        }
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                        if let notes = session.notes, !notes.isEmpty {
+                            Text("备注：\(notes)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .padding(.top, 2)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .pulseCard()
+
+                    if groups.isEmpty {
+                        Text("本次训练暂无已完成的组记录。")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .center)
+                            .padding(.vertical, 24)
+                    } else {
+                        ForEach(groups) { group in
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text(group.exercise.nameZh)
+                                    .font(.headline)
+                                ForEach(group.sets) { set in
+                                    HStack {
+                                        Text("第 \(set.setNumber) 组")
+                                            .font(.caption.weight(.medium))
+                                            .foregroundStyle(.secondary)
+                                            .frame(width: 56, alignment: .leading)
+                                        Text(Self.setSummary(set, type: group.exercise.trackingType))
+                                            .font(.subheadline.monospacedDigit())
+                                        Spacer()
+                                        if set.isCompleted {
+                                            Image(systemName: "checkmark.circle.fill")
+                                                .font(.caption)
+                                                .foregroundStyle(AppTheme.nutritionGreen)
+                                        }
+                                    }
+                                }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .pulseCard()
+                        }
+                    }
+
+                    VStack(spacing: 10) {
+                        Button {
+                            try? store.reopenWorkoutSession(session)
+                            dismiss()
+                        } label: {
+                            Label(
+                                store.activeSession == nil ? "继续编辑 / 补录组数" : "请先结束当前进行中的训练",
+                                systemImage: "pencil.circle.fill"
+                            )
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                            .background(store.activeSession == nil ? AppTheme.coralAccent : AppTheme.subtleFill)
+                            .foregroundStyle(store.activeSession == nil ? .white : .secondary)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(store.activeSession != nil)
+
+                        Button(role: .destructive) {
+                            showDeleteAlert = true
+                        } label: {
+                            Label("删除这条训练记录", systemImage: "trash")
+                                .font(.subheadline.weight(.medium))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 12)
+                                .background(AppTheme.cardBackground)
+                                .foregroundStyle(.red)
+                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.top, 4)
+                }
+                .padding(16)
+            }
+            .background(AppTheme.pageBackground)
+            .navigationTitle("训练记录详情")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("关闭") { dismiss() }
+                }
+            }
+            .alert("删除这条训练记录？", isPresented: $showDeleteAlert) {
+                Button("删除", role: .destructive) {
+                    try? store.deleteWorkoutSession(id: session.id)
+                    dismiss()
+                }
+                Button("取消", role: .cancel) {}
+            } message: {
+                Text("删除后该次训练的容量和肌群记录将不再计入统计。")
+            }
+        }
+    }
+
+    private static func setSummary(_ set: WorkoutSet, type: ExerciseTrackingType) -> String {
+        switch type {
+        case .weightedReps, .bodyweightReps:
+            let w = set.weightKg.map { String(format: "%g kg", $0) } ?? "自重"
+            let r = set.reps.map { "\($0) 次" } ?? "—"
+            return "\(w) × \(r)"
+        case .duration:
+            return "\(set.durationSec ?? 0) 秒"
+        case .cardio:
+            let sec = set.durationSec ?? 0
+            if let dist = set.distanceM, dist > 0 {
+                return "\(sec) 秒 · \(String(format: "%g", dist)) 米"
+            }
+            return "\(sec) 秒"
         }
     }
 }

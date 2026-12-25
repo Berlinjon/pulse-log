@@ -86,6 +86,7 @@ public final class AppStore {
     // Active Workout Runner State
     public private(set) var activeSession: WorkoutSession?
     public private(set) var activeExerciseGroups: [ActiveWorkoutExerciseGroup] = []
+    public private(set) var recentCompletedSessions: [WorkoutSession] = []
     public var isShowingActiveWorkout: Bool = false
     public var lastCompletedSummary: CompletedWorkoutSummary?
 
@@ -150,6 +151,10 @@ public final class AppStore {
         exerciseCount = try exerciseRepo.countAll()
         foodCount = try nutritionRepo.countFoods()
         templates = try workoutRepo.fetchTemplates()
+        recentCompletedSessions = try workoutRepo.fetchCompletedSessions(limit: 30)
+        if activeSession == nil {
+            try restoreActiveSessionIfNeeded()
+        }
 
         let todayKey = DateKey.from(Date())
         let todayMeals = try nutritionRepo.fetchMealEntries(dateKey: todayKey)
@@ -609,6 +614,7 @@ public final class AppStore {
         guard let session = activeSession else { return }
         skipRestTimer()
         let endedAt = DateKey.nowUnixMs()
+        try workoutRepo.softDeleteIncompleteSets(sessionId: session.id, at: endedAt)
         let completed = try workoutRepo.completeSession(id: session.id, endedAt: endedAt, notes: notes)
 
         var primary: Set<MuscleGroup> = []
@@ -646,6 +652,70 @@ public final class AppStore {
                 try? repo.updateSessionExternalId(id: completed.id, externalId: hkUuid)
             }
         }
+    }
+
+    public func discardActiveWorkout() throws {
+        guard let session = activeSession else { return }
+        skipRestTimer()
+        try workoutRepo.discardSession(id: session.id, at: DateKey.nowUnixMs())
+        activeSession = nil
+        activeExerciseGroups = []
+        isShowingActiveWorkout = false
+        Haptics.light()
+        try reloadAll()
+    }
+
+    public func fetchSessionDetail(sessionId: String) -> [ActiveWorkoutExerciseGroup] {
+        (try? buildExerciseGroups(forSessionId: sessionId)) ?? []
+    }
+
+    public func reopenWorkoutSession(_ session: WorkoutSession) throws {
+        guard activeSession == nil else { return }
+        let reopened = try workoutRepo.reopenSession(id: session.id, at: DateKey.nowUnixMs())
+        let groups = try buildExerciseGroups(forSessionId: reopened.id)
+        activeSession = reopened
+        activeExerciseGroups = groups
+        isShowingActiveWorkout = true
+        try reloadAll()
+    }
+
+    public func deleteWorkoutSession(id: String) throws {
+        try workoutRepo.discardSession(id: id, at: DateKey.nowUnixMs())
+        try reloadAll()
+    }
+
+    private func restoreActiveSessionIfNeeded() throws {
+        guard let session = try workoutRepo.fetchActiveSession() else { return }
+        let groups = try buildExerciseGroups(forSessionId: session.id)
+        activeSession = session
+        activeExerciseGroups = groups
+    }
+
+    private func buildExerciseGroups(forSessionId sessionId: String) throws -> [ActiveWorkoutExerciseGroup] {
+        let allSets = try workoutRepo.fetchSessionSets(sessionId: sessionId)
+        var groupedSets: [String: [WorkoutSet]] = [:]
+        var exerciseOrder: [String] = []
+        for set in allSets {
+            if groupedSets[set.exerciseId] == nil {
+                exerciseOrder.append(set.exerciseId)
+            }
+            groupedSets[set.exerciseId, default: []].append(set)
+        }
+        var groups: [ActiveWorkoutExerciseGroup] = []
+        for exId in exerciseOrder {
+            guard let exercise = try exerciseRepo.fetchById(exId),
+                  let sets = groupedSets[exId] else { continue }
+            let previous = try workoutRepo.fetchLastPerformedSets(
+                forExerciseId: exercise.id,
+                excludingSessionId: sessionId
+            )
+            groups.append(ActiveWorkoutExerciseGroup(
+                exercise: exercise,
+                sets: sets,
+                previousReferenceSets: previous
+            ))
+        }
+        return groups
     }
 
     // MARK: - Rest Timer (Wall-Clock Backed)
