@@ -16,6 +16,7 @@ public struct WorkoutTabView: View {
     @State private var selectedHistorySession: WorkoutSession?
     @State private var pendingNewWorkoutAction: (() -> Void)?
     @State private var showReplaceActiveAlert = false
+    @State private var pendingPartialResume: (template: WorkoutTemplate, items: [WorkoutTemplateItem], progress: TemplatePartialProgress)?
 
     public init(store: AppStore) {
         self.store = store
@@ -67,6 +68,40 @@ public struct WorkoutTabView: View {
             }
         } message: {
             Text("「\(store.activeSession?.title ?? "当前训练")」尚未结束。建议先继续完成，或放弃后再开新训练。")
+        }
+        .confirmationDialog(
+            pendingPartialResume.map {
+                "「\($0.template.name)」今日已完成 \($0.progress.completedSets)/\($0.progress.plannedSets) 组"
+            } ?? "继续上次训练？",
+            isPresented: Binding(
+                get: { pendingPartialResume != nil },
+                set: { if !$0 { pendingPartialResume = nil } }
+            ),
+            titleVisibility: .visible
+        ) {
+            if let ctx = pendingPartialResume {
+                Button("接着上次继续（剩余 \(ctx.progress.remainingSets) 组）") {
+                    pendingPartialResume = nil
+                    requestStartWorkout {
+                        try? store.resumePartialTemplateWorkout(
+                            session: ctx.progress.session,
+                            template: ctx.template,
+                            items: ctx.items
+                        )
+                    }
+                }
+                Button("从头重新开练") {
+                    pendingPartialResume = nil
+                    requestStartWorkout {
+                        try? store.startWorkout(from: ctx.template, items: ctx.items)
+                    }
+                }
+                Button("取消", role: .cancel) {
+                    pendingPartialResume = nil
+                }
+            }
+        } message: {
+            Text("接着上次继续会保留已勾选的组，并自动补回剩下的未完成动作与组数。")
         }
     }
 
@@ -151,6 +186,7 @@ public struct WorkoutTabView: View {
                 }
 
                 ForEach(store.templates, id: \.0.id) { template, items in
+                    let partial = store.recentPartialProgress(for: template, items: items)
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
@@ -166,6 +202,15 @@ public struct WorkoutTabView: View {
                                             .foregroundStyle(AppTheme.coralAccent)
                                             .clipShape(Capsule())
                                     }
+                                    if let partial {
+                                        Text("已完成 \(partial.completedSets)/\(partial.plannedSets) 组")
+                                            .font(.caption2.weight(.semibold).monospacedDigit())
+                                            .padding(.horizontal, 6)
+                                            .padding(.vertical, 2)
+                                            .background(AppTheme.nutritionAmber.opacity(0.18))
+                                            .foregroundStyle(AppTheme.nutritionAmber)
+                                            .clipShape(Capsule())
+                                    }
                                 }
                                 if let notes = template.notes, !notes.isEmpty {
                                     Text(notes)
@@ -174,15 +219,19 @@ public struct WorkoutTabView: View {
                                 }
                             }
                             Spacer()
-                            Button("开练") {
-                                requestStartWorkout {
-                                    try? store.startWorkout(from: template, items: items)
+                            Button(partial != nil ? "继续" : "开练") {
+                                if let partial {
+                                    pendingPartialResume = (template, items, partial)
+                                } else {
+                                    requestStartWorkout {
+                                        try? store.startWorkout(from: template, items: items)
+                                    }
                                 }
                             }
                             .font(.subheadline.weight(.semibold))
                             .padding(.horizontal, 14)
                             .padding(.vertical, 7)
-                            .background(AppTheme.coralAccent)
+                            .background(partial != nil ? AppTheme.nutritionAmber : AppTheme.coralAccent)
                             .foregroundStyle(.white)
                             .clipShape(Capsule())
                             .buttonStyle(.plain)

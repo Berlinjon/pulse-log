@@ -160,6 +160,72 @@ struct AppStoreTests {
 
         _ = WorkoutTabView(store: store)
         _ = ActiveWorkoutView(store: store)
+        _ = SetActionCountdownBar(controller: SetActionTimerController())
+    }
+
+    @Test("Set action countdown logic computes ring fraction, smart per-exercise durations, and 3-2-1 + 0 cues")
+    func testSetActionCountdownLogic() {
+        #expect(SetCountdownLogic.remainingFraction(remainingSec: 45, totalSec: 45) == 1.0)
+        #expect(SetCountdownLogic.remainingFraction(remainingSec: 22.5, totalSec: 45) == 0.5)
+        #expect(SetCountdownLogic.remainingFraction(remainingSec: 0, totalSec: 45) == 0.0)
+        #expect(SetCountdownLogic.remainingFraction(remainingSec: -5, totalSec: 45) == 0.0)
+
+        #expect(SetCountdownLogic.cueForTransition(previousWholeSec: 5, currentWholeSec: 4) == .none)
+        #expect(SetCountdownLogic.cueForTransition(previousWholeSec: 4, currentWholeSec: 3) == .countdownTick(3))
+        #expect(SetCountdownLogic.cueForTransition(previousWholeSec: 3, currentWholeSec: 3) == .none)
+        #expect(SetCountdownLogic.cueForTransition(previousWholeSec: 3, currentWholeSec: 2) == .countdownTick(2))
+        #expect(SetCountdownLogic.cueForTransition(previousWholeSec: 2, currentWholeSec: 1) == .countdownTick(1))
+        #expect(SetCountdownLogic.cueForTransition(previousWholeSec: 1, currentWholeSec: 0) == .finished)
+        #expect(SetCountdownLogic.cueForTransition(previousWholeSec: 0, currentWholeSec: 0) == .none)
+
+        #expect(SetCountdownLogic.formattedTime(seconds: 45) == "45s")
+        #expect(SetCountdownLogic.formattedTime(seconds: 90) == "1:30")
+
+        // Option 1A: duration exercise uses durationSec, rep exercise estimates reps * 3.5 rounded up to 5s, saved override wins
+        let repExercise = Exercise(
+            id: "ex-rep",
+            slug: "kettlebell-swing",
+            nameZh: "壶铃摇摆",
+            nameEn: "Kettlebell Swing",
+            aliases: [],
+            descriptionZh: "",
+            primaryMuscles: [.glutes],
+            secondaryMuscles: [.hamstrings],
+            equipment: ["kettlebell"],
+            movementPatterns: ["hinge"],
+            difficulty: "intermediate",
+            trackingType: .weightedReps,
+            met: 6.0,
+            isCustom: false,
+            createdAt: 0,
+            updatedAt: 0
+        )
+        let durExercise = Exercise(
+            id: "ex-dur",
+            slug: "front-plank",
+            nameZh: "平板支撑",
+            nameEn: "Front Plank",
+            aliases: [],
+            descriptionZh: "",
+            primaryMuscles: [.glutes],
+            secondaryMuscles: [],
+            equipment: ["bodyweight"],
+            movementPatterns: ["core"],
+            difficulty: "beginner",
+            trackingType: .duration,
+            met: 4.0,
+            isCustom: false,
+            createdAt: 0,
+            updatedAt: 0
+        )
+        let set10 = WorkoutSet(id: "s1", sessionId: "sess", exerciseId: "ex-rep", orderIndex: 0, setNumber: 1, setType: .working, weightKg: 16, reps: 10, durationSec: nil, distanceM: nil, isCompleted: false, createdAt: 0, updatedAt: 0)
+        let set12 = WorkoutSet(id: "s2", sessionId: "sess", exerciseId: "ex-rep", orderIndex: 0, setNumber: 2, setType: .working, weightKg: 16, reps: 12, durationSec: nil, distanceM: nil, isCompleted: false, createdAt: 0, updatedAt: 0)
+        let setPlank = WorkoutSet(id: "s3", sessionId: "sess", exerciseId: "ex-dur", orderIndex: 1, setNumber: 1, setType: .working, weightKg: nil, reps: nil, durationSec: 75, distanceM: nil, isCompleted: false, createdAt: 0, updatedAt: 0)
+
+        #expect(SetCountdownLogic.recommendedDuration(for: repExercise, set: set10, savedOverrides: [:]) == 35)
+        #expect(SetCountdownLogic.recommendedDuration(for: repExercise, set: set12, savedOverrides: [:]) == 45)
+        #expect(SetCountdownLogic.recommendedDuration(for: durExercise, set: setPlank, savedOverrides: [:]) == 75)
+        #expect(SetCountdownLogic.recommendedDuration(for: repExercise, set: set12, savedOverrides: ["ex-rep": 50]) == 50)
     }
 
     @Test("Trends range refresh, Settings attribution notice, and RootTabView creation")
@@ -378,5 +444,58 @@ struct AppStoreTests {
         try store2.discardActiveWorkout()
         #expect(store2.activeSession == nil)
         #expect(store2.recentCompletedSessions.contains(where: { $0.id == sessionId }) == false)
+    }
+
+    @Test("Partial template finish exposes today's progress and resumes with completed sets + remaining template sets")
+    func testResumePartialTemplateWorkout() throws {
+        let db = try AppDatabase.makeInMemory()
+        let store = try AppStore(database: db, healthDataSource: NoOpHealthDataSource())
+        try store.bootstrapCatalogIfNeeded()
+
+        let tpl = try #require(store.templates.first)
+        let plannedTotal = tpl.1.reduce(0) { $0 + max(1, $1.defaultSets) }
+        #expect(plannedTotal > 1)
+
+        try store.startWorkout(from: tpl.0, items: tpl.1)
+        let originalSessionId = try #require(store.activeSession?.id)
+
+        // Complete only the first set and finish early
+        var set0 = try #require(store.activeExerciseGroups.first?.sets.first)
+        set0.weightKg = 50
+        set0.reps = 12
+        set0.isCompleted = true
+        try store.updateActiveSet(set0, triggerRestTimerIfCompleted: false)
+        try store.finishActiveWorkout(notes: "先练一部分")
+
+        // Template should report partial progress
+        let partial = try #require(store.recentPartialProgress(for: tpl.0, items: tpl.1))
+        #expect(partial.session.id == originalSessionId)
+        #expect(partial.completedSets == 1)
+        #expect(partial.plannedSets == plannedTotal)
+        #expect(partial.remainingSets == plannedTotal - 1)
+
+        // Resuming preserves the completed set and restores all remaining template exercises/sets
+        try store.resumePartialTemplateWorkout(session: partial.session, template: tpl.0, items: tpl.1)
+        #expect(store.activeSession?.id == originalSessionId)
+        #expect(store.activeExerciseGroups.count == tpl.1.count)
+
+        let totalRestoredSets = store.activeExerciseGroups.reduce(0) { $0 + $1.sets.count }
+        let completedRestoredSets = store.activeExerciseGroups.reduce(0) { acc, g in
+            acc + g.sets.filter(\.isCompleted).count
+        }
+        #expect(totalRestoredSets == plannedTotal)
+        #expect(completedRestoredSets == 1)
+        #expect(store.activeExerciseGroups.first?.sets.first?.weightKg == 50)
+        #expect(store.activeExerciseGroups.first?.sets.first?.isCompleted == true)
+
+        // Complete all remaining sets and finish; partial progress should now clear
+        for group in store.activeExerciseGroups {
+            for var s in group.sets where !s.isCompleted {
+                s.isCompleted = true
+                try store.updateActiveSet(s, triggerRestTimerIfCompleted: false)
+            }
+        }
+        try store.finishActiveWorkout()
+        #expect(store.recentPartialProgress(for: tpl.0, items: tpl.1) == nil)
     }
 }

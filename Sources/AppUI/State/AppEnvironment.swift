@@ -26,6 +26,14 @@ public struct CompletedWorkoutSummary: Identifiable, Sendable, Equatable {
     public var id: String { session.id }
 }
 
+public struct TemplatePartialProgress: Equatable, Sendable {
+    public let session: WorkoutSession
+    public let completedSets: Int
+    public let plannedSets: Int
+
+    public var remainingSets: Int { max(0, plannedSets - completedSets) }
+}
+
 @MainActor
 @Observable
 public final class AppStore {
@@ -598,9 +606,23 @@ public final class AppStore {
         let saved = try workoutRepo.addOrUpdateSet(copy)
         activeExerciseGroups[gIdx].sets[sIdx] = saved
 
-        if !wasCompleted && saved.isCompleted && triggerRestTimerIfCompleted {
+        if !wasCompleted && saved.isCompleted {
             Haptics.light()
-            startRestTimer(seconds: userProfile.defaultRestSec)
+            if triggerRestTimerIfCompleted {
+                startRestTimer(seconds: userProfile.defaultRestSec)
+            }
+        }
+    }
+
+    public func updateExerciseWeight(exerciseId: String, weightKg: Double?) throws {
+        guard let gIdx = activeExerciseGroups.firstIndex(where: { $0.exercise.id == exerciseId }) else { return }
+        let nowMs = DateKey.nowUnixMs()
+        for sIdx in activeExerciseGroups[gIdx].sets.indices {
+            var copy = activeExerciseGroups[gIdx].sets[sIdx]
+            copy.weightKg = weightKg
+            copy.updatedAt = nowMs
+            let saved = try workoutRepo.addOrUpdateSet(copy)
+            activeExerciseGroups[gIdx].sets[sIdx] = saved
         }
     }
 
@@ -673,6 +695,142 @@ public final class AppStore {
         guard activeSession == nil else { return }
         let reopened = try workoutRepo.reopenSession(id: session.id, at: DateKey.nowUnixMs())
         let groups = try buildExerciseGroups(forSessionId: reopened.id)
+        activeSession = reopened
+        activeExerciseGroups = groups
+        isShowingActiveWorkout = true
+        try reloadAll()
+    }
+
+    /// Returns progress if this template has a recent (today or within 12h) partially completed session.
+    public func recentPartialProgress(
+        for template: WorkoutTemplate,
+        items: [WorkoutTemplateItem],
+        now: Date = Date()
+    ) -> TemplatePartialProgress? {
+        let plannedSets = items.reduce(0) { $0 + max(1, $1.defaultSets) }
+        guard plannedSets > 0 else { return nil }
+
+        let todayKey = DateKey.from(now)
+        let nowMs = Int64((now.timeIntervalSince1970 * 1000.0).rounded())
+        let twelveHoursMs: Int64 = 12 * 3600 * 1000
+
+        guard let latest = recentCompletedSessions.first(where: { session in
+            guard session.templateId == template.id else { return false }
+            let startDate = Date(timeIntervalSince1970: Double(session.startedAt) / 1000.0)
+            let isToday = DateKey.from(startDate) == todayKey
+            let referenceMs = session.endedAt ?? session.startedAt
+            let isWithin12h = (nowMs - referenceMs) >= 0 && (nowMs - referenceMs) <= twelveHoursMs
+            return isToday || isWithin12h
+        }) else {
+            return nil
+        }
+
+        guard let savedSets = try? workoutRepo.fetchSessionSets(sessionId: latest.id) else {
+            return nil
+        }
+
+        var completedByExercise: [String: Int] = [:]
+        for set in savedSets where set.isCompleted {
+            completedByExercise[set.exerciseId, default: 0] += 1
+        }
+
+        var matchedCompleted = 0
+        for item in items {
+            let target = max(1, item.defaultSets)
+            matchedCompleted += min(target, completedByExercise[item.exerciseId, default: 0])
+        }
+
+        guard matchedCompleted > 0 && matchedCompleted < plannedSets else {
+            return nil
+        }
+
+        return TemplatePartialProgress(
+            session: latest,
+            completedSets: matchedCompleted,
+            plannedSets: plannedSets
+        )
+    }
+
+    /// Reopens a partially completed template session, preserving completed sets and restoring remaining unfinished template sets.
+    public func resumePartialTemplateWorkout(
+        session: WorkoutSession,
+        template: WorkoutTemplate,
+        items: [WorkoutTemplateItem]
+    ) throws {
+        guard activeSession == nil else { return }
+        let nowMs = DateKey.nowUnixMs()
+        let reopened = try workoutRepo.reopenSession(id: session.id, at: nowMs)
+        let existingSets = try workoutRepo.fetchSessionSets(sessionId: reopened.id)
+
+        var existingByExercise: [String: [WorkoutSet]] = [:]
+        var extraExerciseOrder: [String] = []
+        let templateExerciseIds = Set(items.map(\.exerciseId))
+        for set in existingSets {
+            existingByExercise[set.exerciseId, default: []].append(set)
+            if !templateExerciseIds.contains(set.exerciseId) && !extraExerciseOrder.contains(set.exerciseId) {
+                extraExerciseOrder.append(set.exerciseId)
+            }
+        }
+
+        var groups: [ActiveWorkoutExerciseGroup] = []
+        for (groupIdx, item) in items.enumerated() {
+            guard let exercise = try exerciseRepo.fetchById(item.exerciseId) else { continue }
+            let previous = try workoutRepo.fetchLastPerformedSets(
+                forExerciseId: exercise.id,
+                excludingSessionId: reopened.id
+            )
+            var sets = existingByExercise[exercise.id] ?? []
+            let targetCount = max(1, item.defaultSets)
+
+            if sets.count < targetCount {
+                let isRepBased = (exercise.trackingType == .weightedReps || exercise.trackingType == .bodyweightReps)
+                for setIdx in sets.count..<targetCount {
+                    let prevRef = sets.last ?? (setIdx < previous.count ? previous[setIdx] : previous.last)
+                    let defaultRepsValue = isRepBased ? (prevRef?.reps ?? item.defaultReps) : nil
+                    let defaultDurationValue = (exercise.trackingType == .duration)
+                        ? (prevRef?.durationSec ?? 60)
+                        : prevRef?.durationSec
+                    let newSet = WorkoutSet(
+                        id: UUID().uuidString,
+                        sessionId: reopened.id,
+                        exerciseId: exercise.id,
+                        orderIndex: groupIdx,
+                        setNumber: setIdx + 1,
+                        setType: .working,
+                        weightKg: isRepBased ? prevRef?.weightKg : nil,
+                        reps: defaultRepsValue,
+                        durationSec: defaultDurationValue,
+                        distanceM: exercise.trackingType == .cardio ? prevRef?.distanceM : nil,
+                        isCompleted: false,
+                        createdAt: nowMs,
+                        updatedAt: nowMs
+                    )
+                    try workoutRepo.addOrUpdateSet(newSet)
+                    sets.append(newSet)
+                }
+            }
+
+            groups.append(ActiveWorkoutExerciseGroup(
+                exercise: exercise,
+                sets: sets,
+                previousReferenceSets: previous
+            ))
+        }
+
+        for exId in extraExerciseOrder {
+            guard let exercise = try exerciseRepo.fetchById(exId),
+                  let sets = existingByExercise[exId] else { continue }
+            let previous = try workoutRepo.fetchLastPerformedSets(
+                forExerciseId: exercise.id,
+                excludingSessionId: reopened.id
+            )
+            groups.append(ActiveWorkoutExerciseGroup(
+                exercise: exercise,
+                sets: sets,
+                previousReferenceSets: previous
+            ))
+        }
+
         activeSession = reopened
         activeExerciseGroups = groups
         isShowingActiveWorkout = true

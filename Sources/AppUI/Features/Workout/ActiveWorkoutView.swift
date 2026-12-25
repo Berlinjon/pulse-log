@@ -29,6 +29,7 @@ public struct ActiveWorkoutView: View {
     @State private var showIncompleteFinishDialog = false
     @State private var showEmptyFinishAlert = false
     @State private var showDiscardAlert = false
+    @State private var setTimer = SetActionTimerController()
 
     public init(store: AppStore) {
         self.store = store
@@ -49,11 +50,10 @@ public struct ActiveWorkoutView: View {
     public var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                if store.restTimerRemainingSec > 0 {
-                    restTimerCapsule
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
-                }
+                SetActionCountdownBar(controller: setTimer)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+                    .padding(.bottom, 6)
 
                 ScrollView {
                     VStack(spacing: 14) {
@@ -100,6 +100,9 @@ public struct ActiveWorkoutView: View {
                 if notes.isEmpty, let existingNotes = store.activeSession?.notes {
                     notes = existingNotes
                 }
+                setTimer.onAutoCompleteSet = { completedSetId in
+                    completeSetById(completedSetId)
+                }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -134,7 +137,7 @@ public struct ActiveWorkoutView: View {
                 }
                 Button("继续训练", role: .cancel) {}
             } message: {
-                Text("未勾选的组不会保存；如果只是中途休息，可点左上角「收起」，稍后继续。")
+                Text("已完成的组会保存；今天再点该计划的「继续」可接着练剩余组数。如果只是短暂休息，也可以点左上角「收起」。")
             }
             .alert("还没有已完成组", isPresented: $showEmptyFinishAlert) {
                 Button("放弃本次训练", role: .destructive) {
@@ -170,34 +173,6 @@ public struct ActiveWorkoutView: View {
                 ExerciseDetailView(store: store, exercise: ex)
             }
         }
-    }
-
-    private var restTimerCapsule: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "timer")
-                .foregroundStyle(.white)
-            Text("组间休息 \(store.restTimerRemainingSec)s")
-                .font(.subheadline.bold().monospacedDigit())
-                .foregroundStyle(.white)
-            Spacer()
-            Button("-15s") { store.adjustRestTimer(delta: -15) }
-                .font(.caption.bold())
-                .foregroundStyle(.white)
-            Button("+15s") { store.adjustRestTimer(delta: 15) }
-                .font(.caption.bold())
-                .foregroundStyle(.white)
-            Button("跳过") { store.skipRestTimer() }
-                .font(.caption.bold())
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(.white.opacity(0.22))
-                .foregroundStyle(.white)
-                .clipShape(Capsule())
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background(AppTheme.coralAccent)
-        .clipShape(Capsule())
     }
 
     private func exerciseCard(_ group: ActiveWorkoutExerciseGroup) -> some View {
@@ -242,12 +217,26 @@ public struct ActiveWorkoutView: View {
             }
             .buttonStyle(.plain)
 
+            if group.exercise.trackingType == .weightedReps || group.exercise.trackingType == .bodyweightReps {
+                ExerciseWeightBar(
+                    label: group.exercise.trackingType == .bodyweightReps ? "附加负重" : "重量",
+                    initialWeightKg: group.sets.compactMap(\.weightKg).first,
+                    onCommit: { newWeight in
+                        try? store.updateExerciseWeight(exerciseId: group.exercise.id, weightKg: newWeight)
+                    }
+                )
+            }
+
             HStack {
                 Text("组").frame(width: 34, alignment: .leading)
                 Text("上次").frame(width: 68, alignment: .leading)
-                Text(cols.primaryLabel).frame(maxWidth: .infinity)
-                if let sec = cols.secondaryLabel {
-                    Text(sec).frame(maxWidth: .infinity)
+                if group.exercise.trackingType == .weightedReps || group.exercise.trackingType == .bodyweightReps {
+                    Text("次").frame(maxWidth: .infinity)
+                } else {
+                    Text(cols.primaryLabel).frame(maxWidth: .infinity)
+                    if let sec = cols.secondaryLabel {
+                        Text(sec).frame(maxWidth: .infinity)
+                    }
                 }
                 Text("完成").frame(width: 40)
             }
@@ -261,7 +250,10 @@ public struct ActiveWorkoutView: View {
                     trackingType: group.exercise.trackingType,
                     previousRef: prev,
                     onUpdate: { updated in
-                        try? store.updateActiveSet(updated)
+                        try? store.updateActiveSet(updated, triggerRestTimerIfCompleted: false)
+                    },
+                    onCircleTap: { currentSet in
+                        handleSetCircleTap(exercise: group.exercise, set: currentSet)
                     }
                 )
             }
@@ -280,6 +272,84 @@ public struct ActiveWorkoutView: View {
         }
         .pulseCard()
     }
+    private func handleSetCircleTap(exercise: Exercise, set: WorkoutSet) {
+        if set.isCompleted {
+            var updated = set
+            updated.isCompleted = false
+            try? store.updateActiveSet(updated, triggerRestTimerIfCompleted: false)
+            Haptics.light()
+            return
+        }
+
+        if setTimer.isCountingSet(set.id) {
+            // Finished early: immediately mark completed and stop countdown
+            setTimer.stopAndReset()
+            var updated = set
+            updated.isCompleted = true
+            try? store.updateActiveSet(updated, triggerRestTimerIfCompleted: false)
+            return
+        }
+
+        // Start countdown for this set (right circle remains unchanged until finish or early tap)
+        setTimer.start(exercise: exercise, set: set)
+    }
+
+    private func completeSetById(_ setId: String) {
+        for group in store.activeExerciseGroups {
+            if var target = group.sets.first(where: { $0.id == setId }) {
+                if !target.isCompleted {
+                    target.isCompleted = true
+                    try? store.updateActiveSet(target, triggerRestTimerIfCompleted: false)
+                }
+                return
+            }
+        }
+    }
+}
+
+private struct ExerciseWeightBar: View {
+    let label: String
+    let initialWeightKg: Double?
+    let onCommit: (Double?) -> Void
+
+    @State private var weightText: String
+
+    init(label: String, initialWeightKg: Double?, onCommit: @escaping (Double?) -> Void) {
+        self.label = label
+        self.initialWeightKg = initialWeightKg
+        self.onCommit = onCommit
+        _weightText = State(initialValue: initialWeightKg.map { String(format: "%g", $0) } ?? "")
+    }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "scalemass")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Text(label)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(.secondary)
+            TextField("自重 / 输入重量", text: $weightText)
+                #if os(iOS)
+                .keyboardType(.decimalPad)
+                #endif
+                .font(.subheadline.monospacedDigit())
+                .multilineTextAlignment(.center)
+                .frame(width: 112)
+                .padding(.vertical, 5)
+                .padding(.horizontal, 8)
+                .background(AppTheme.subtleFill)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .onChange(of: weightText) { _, newValue in
+                    let trimmed = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
+                    onCommit(trimmed.isEmpty ? nil : Double(trimmed))
+                }
+            Text("kg")
+                .font(.caption.weight(.medium))
+                .foregroundStyle(.secondary)
+            Spacer()
+        }
+    }
 }
 
 private struct InlineSetRow: View {
@@ -287,6 +357,7 @@ private struct InlineSetRow: View {
     let trackingType: ExerciseTrackingType
     let previousRef: WorkoutSet?
     let onUpdate: (WorkoutSet) -> Void
+    let onCircleTap: (WorkoutSet) -> Void
 
     @State private var primaryText: String
     @State private var secondaryText: String
@@ -295,17 +366,19 @@ private struct InlineSetRow: View {
         set: WorkoutSet,
         trackingType: ExerciseTrackingType,
         previousRef: WorkoutSet?,
-        onUpdate: @escaping (WorkoutSet) -> Void
+        onUpdate: @escaping (WorkoutSet) -> Void,
+        onCircleTap: @escaping (WorkoutSet) -> Void
     ) {
         self.set = set
         self.trackingType = trackingType
         self.previousRef = previousRef
         self.onUpdate = onUpdate
+        self.onCircleTap = onCircleTap
 
         switch trackingType {
         case .weightedReps, .bodyweightReps:
-            _primaryText = State(initialValue: set.weightKg.map { String(format: "%g", $0) } ?? "")
-            _secondaryText = State(initialValue: set.reps.map(String.init) ?? "")
+            _primaryText = State(initialValue: set.reps.map(String.init) ?? "")
+            _secondaryText = State(initialValue: "")
         case .duration:
             _primaryText = State(initialValue: set.durationSec.map(String.init) ?? "")
             _secondaryText = State(initialValue: "")
@@ -337,14 +410,20 @@ private struct InlineSetRow: View {
                 .frame(width: 68, alignment: .leading)
 
             TextField("-", text: $primaryText)
+                #if os(iOS)
+                .keyboardType(.numberPad)
+                #endif
                 .multilineTextAlignment(.center)
                 .textFieldStyle(.roundedBorder)
                 .onChange(of: primaryText) { _, newValue in
                     commitValues(primary: newValue, secondary: secondaryText, completed: set.isCompleted)
                 }
 
-            if trackingType != .duration {
+            if trackingType == .cardio {
                 TextField("-", text: $secondaryText)
+                    #if os(iOS)
+                    .keyboardType(.decimalPad)
+                    #endif
                     .multilineTextAlignment(.center)
                     .textFieldStyle(.roundedBorder)
                     .onChange(of: secondaryText) { _, newValue in
@@ -353,7 +432,7 @@ private struct InlineSetRow: View {
             }
 
             Button {
-                commitValues(primary: primaryText, secondary: secondaryText, completed: !set.isCompleted)
+                onCircleTap(builtSet(primary: primaryText, secondary: secondaryText, completed: set.isCompleted))
             } label: {
                 Image(systemName: set.isCompleted ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
@@ -378,20 +457,24 @@ private struct InlineSetRow: View {
         }
     }
 
-    private func commitValues(primary: String, secondary: String, completed: Bool) {
+    private func builtSet(primary: String, secondary: String, completed: Bool) -> WorkoutSet {
         var next = set
         next.isCompleted = completed
         switch trackingType {
         case .weightedReps, .bodyweightReps:
-            next.weightKg = Double(primary)
-            next.reps = Int(secondary)
+            // Preserve exercise-level weight set on `set.weightKg`; only update reps per row.
+            next.reps = Int(primary)
         case .duration:
             next.durationSec = Int(primary)
         case .cardio:
             next.durationSec = Int(primary)
             next.distanceM = Double(secondary)
         }
-        onUpdate(next)
+        return next
+    }
+
+    private func commitValues(primary: String, secondary: String, completed: Bool) {
+        onUpdate(builtSet(primary: primary, secondary: secondary, completed: completed))
     }
 
     private func nextSetType(_ current: SetType) -> SetType {
