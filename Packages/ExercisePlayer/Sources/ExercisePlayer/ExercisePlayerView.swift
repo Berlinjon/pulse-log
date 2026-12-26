@@ -39,11 +39,26 @@ struct ExerciseFormBlend {
 // Use the playback clock, not the rep's frame index, so loops and tempo
 // changes never reset or accelerate the camera.
 struct ExerciseAutoOrbit {
+  static let resumeDelay: CFTimeInterval = 3.0
+
   private var last: CFTimeInterval?
   private var elapsed: CFTimeInterval = 0
-  private var manual = false
+  private var interacting = false
+  private var resumeAt: CFTimeInterval?
 
-  mutating func takeControl() { manual = true }
+  mutating func beginInteraction() {
+    interacting = true
+    resumeAt = nil
+    last = nil
+    elapsed = 0
+  }
+
+  mutating func endInteraction(at time: CFTimeInterval) {
+    interacting = false
+    resumeAt = time + Self.resumeDelay
+    last = nil
+    elapsed = 0
+  }
 
   mutating func pause() {
     last = nil
@@ -51,10 +66,14 @@ struct ExerciseAutoOrbit {
   }
 
   mutating func advance(to time: CFTimeInterval) -> Float {
-    guard !manual else { return 0 }
+    guard !interacting else { return 0 }
+    if let resumeAt {
+      guard time >= resumeAt else { return 0 }
+      self.resumeAt = nil
+    }
     let dt = min(1.0 / 12, max(0, time - (last ?? time)))
     last = time
-    // Ease up to one revolution per minute, including after a guide closes.
+    // Ease up to one revolution per minute, including after a guide closes or manual orbit ends.
     let speed = min(1, (elapsed + dt * 0.5) / 0.8)
     elapsed += dt
     return Float(dt * speed * 2 * .pi / 60)
@@ -158,6 +177,8 @@ public final class ExercisePlayerView: UIView, UIGestureRecognizerDelegate {
   private var limits: [SIMD3<Float>]?
   private var initial: Angle?
   private var transition: (start: Angle, end: Angle, time: CFTimeInterval)?
+  private var panGesture: UIPanGestureRecognizer?
+  private var pinchGesture: UIPinchGestureRecognizer?
 
   public override init(frame: CGRect) {
     super.init(frame: frame)
@@ -180,18 +201,14 @@ public final class ExercisePlayerView: UIView, UIGestureRecognizerDelegate {
     let pan = UIPanGestureRecognizer(target: self, action: #selector(orbit))
     pan.delegate = self
     pan.maximumNumberOfTouches = 1
+    panGesture = pan
     addGestureRecognizer(pan)
-    addGestureRecognizer(UIPinchGestureRecognizer(target: self, action: #selector(pinch)))
+    let pinch = UIPinchGestureRecognizer(target: self, action: #selector(pinch))
+    pinchGesture = pinch
+    addGestureRecognizer(pinch)
     addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tap)))
   }
   public required init?(coder: NSCoder) { nil }
-
-  // Stop on finger down, before the pan threshold, tap hit test or pinch.
-  // Keep the chosen angle for this exercise even after a pause/resume.
-  public func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
-    autoOrbit.takeControl()
-    return true
-  }
 
   // A drag beginning on the model belongs to the orbit gesture. Drags
   // outside the scene still scroll the exercise detail normally.
@@ -459,26 +476,54 @@ public final class ExercisePlayerView: UIView, UIGestureRecognizerDelegate {
     if transition == nil { revealGuide() }
   }
 
+  private var isManuallyInteracting: Bool {
+    let activeStates: [UIGestureRecognizer.State] = [.began, .changed]
+    return activeStates.contains(panGesture?.state ?? .possible)
+      || activeStates.contains(pinchGesture?.state ?? .possible)
+  }
+
   @objc private func orbit(_ pan: UIPanGestureRecognizer) {
-    guard var angle else { return }
-    let d = pan.translation(in: self)
-    pan.setTranslation(.zero, in: self)
-    transition = nil
-    angle.yaw -= Float(d.x) * 0.013
-    angle.pitch = min(1.56, max(-1.56, angle.pitch + Float(d.y) * 0.013))
-    self.angle = angle
-    updateClock()
-    placeCamera()
+    switch pan.state {
+    case .began, .changed:
+      autoOrbit.beginInteraction()
+      guard var angle else { return }
+      let d = pan.translation(in: self)
+      pan.setTranslation(.zero, in: self)
+      transition = nil
+      angle.yaw -= Float(d.x) * 0.013
+      angle.pitch = min(1.56, max(-1.56, angle.pitch + Float(d.y) * 0.013))
+      self.angle = angle
+      updateClock()
+      placeCamera()
+    case .ended, .cancelled, .failed:
+      if !isManuallyInteracting {
+        autoOrbit.endInteraction(at: CACurrentMediaTime())
+      }
+      updateClock()
+    default:
+      break
+    }
   }
 
   @objc private func pinch(_ pinch: UIPinchGestureRecognizer) {
-    guard var angle else { return }
-    transition = nil
-    angle.zoom = min(4, max(0.40, angle.zoom * Float(pinch.scale)))
-    pinch.scale = 1
-    self.angle = angle
-    updateClock()
-    placeCamera()
+    switch pinch.state {
+    case .began, .changed:
+      autoOrbit.beginInteraction()
+      guard var angle else { return }
+      transition = nil
+      angle.zoom = min(4, max(0.40, angle.zoom * Float(pinch.scale)))
+      pinch.scale = 1
+      self.angle = angle
+      updateClock()
+      placeCamera()
+    case .ended, .cancelled, .failed:
+      if !isManuallyInteracting {
+        autoOrbit.endInteraction(at: CACurrentMediaTime())
+      }
+      updateClock()
+    default:
+      break
+    }
   }
 
   /// Shows one muscle, or all of them with 0.
