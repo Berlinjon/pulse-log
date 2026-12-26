@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  swift-test:
+    name: Swift Package Tests (macOS 15)
+    runs-on: macos-15
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode with Swift 6.1+
+        run: |
+          BEST_XCODE=$(ls -d /Applications/Xcode_16.[3-9]*.app /Applications/Xcode_2*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          if [[ -n "$BEST_XCODE" ]]; then
+            echo "Selecting $BEST_XCODE"
+            sudo xcode-select -s "$BEST_XCODE/Contents/Developer"
+          else
+            echo "Using default Xcode at $(xcode-select -p)"
+          fi
+          xcodebuild -version
+          swift --version
+
+      - name: Run Swift Testing suite
+        run: |
+          chmod +x scripts/test.sh
+          ./scripts/test.sh
