@@ -50,4 +50,62 @@ struct WatchSyncModelsTests {
         }
         #expect(WatchCommand.decode(from: [:]) == nil)
     }
+
+    @Test("WatchSnapshot fingerprint ignores timestamp ticks but detects kcal/water target updates")
+    func meaningfulChangesDetection() {
+        let base = WatchSnapshot(
+            updatedAtMs: 1_760_000_000_000,
+            todayKcalRemaining: 620,
+            todayKcalConsumed: 1380,
+            todayKcalTarget: 2000,
+            todayWaterMl: 1250,
+            todayWaterTargetMl: 2000,
+            streakDays: 5,
+            restTimerRemainingSec: 75,
+            restTimerEndAtMs: 1_760_000_075_000,
+            activeWorkout: nil
+        )
+
+        let timestampTickOnly = WatchSnapshot(
+            updatedAtMs: 1_760_000_001_500,
+            todayKcalRemaining: 620,
+            todayKcalConsumed: 1380,
+            todayKcalTarget: 2000,
+            todayWaterMl: 1250,
+            todayWaterTargetMl: 2000,
+            streakDays: 5,
+            restTimerRemainingSec: 74,
+            restTimerEndAtMs: 1_760_000_075_000,
+            activeWorkout: nil
+        )
+        #expect(timestampTickOnly.hasMeaningfulChanges(comparedTo: base) == false)
+
+        let waterTargetUpdated = WatchSnapshot(
+            updatedAtMs: 1_760_000_002_000,
+            todayKcalRemaining: 620,
+            todayKcalConsumed: 1380,
+            todayKcalTarget: 2000,
+            todayWaterMl: 1250,
+            todayWaterTargetMl: 2500,
+            streakDays: 5,
+            restTimerRemainingSec: 75,
+            restTimerEndAtMs: 1_760_000_075_000,
+            activeWorkout: nil
+        )
+        #expect(waterTargetUpdated.hasMeaningfulChanges(comparedTo: base) == true)
+
+        let kcalTargetUpdated = WatchSnapshot(
+            updatedAtMs: 1_760_000_003_000,
+            todayKcalRemaining: 620,
+            todayKcalConsumed: 1380,
+            todayKcalTarget: 2200,
+            todayWaterMl: 1250,
+            todayWaterTargetMl: 2000,
+            streakDays: 5,
+            restTimerRemainingSec: 75,
+            restTimerEndAtMs: 1_760_000_075_000,
+            activeWorkout: nil
+        )
+        #expect(kcalTargetUpdated.hasMeaningfulChanges(comparedTo: base) == true)
+    }
 }

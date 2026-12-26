@@ -190,4 +190,87 @@ struct AppDatabaseMigrationTests {
             }
         }
     }
+
+    @Test("Upgrading an existing v1 SQLite database to v2 adds birth_month without losing profile data and is idempotent")
+    func testUpgradeFromLegacyV1DatabaseToV2PreservesUserDataAndIsIdempotent() throws {
+        let tmpDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("pulselog-v1-to-v2-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: tmpDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tmpDir) }
+
+        let dbPath = tmpDir.appendingPathComponent("legacy-v1.sqlite").path
+
+        // Seed a realistic v1-only SQLite database (no birth_month column on user_profile)
+        do {
+            let legacyConn = try SQLiteConnection(path: dbPath)
+            defer { legacyConn.close() }
+            try legacyConn.executeScript("""
+            CREATE TABLE schema_migrations (
+                identifier TEXT PRIMARY KEY NOT NULL,
+                applied_at INTEGER NOT NULL
+            );
+            INSERT INTO schema_migrations (identifier, applied_at) VALUES ('v1_initial', 1000);
+
+            CREATE TABLE user_profile (
+                id TEXT PRIMARY KEY NOT NULL,
+                biological_sex TEXT,
+                birth_year INTEGER,
+                height_cm REAL,
+                activity_level TEXT,
+                goal_type TEXT,
+                target_weight_kg REAL,
+                daily_kcal_target INTEGER NOT NULL DEFAULT 2000,
+                protein_target_g INTEGER NOT NULL DEFAULT 150,
+                carbs_target_g INTEGER NOT NULL DEFAULT 200,
+                fat_target_g INTEGER NOT NULL DEFAULT 65,
+                daily_water_ml_target INTEGER NOT NULL DEFAULT 2000,
+                daily_sleep_min_target INTEGER NOT NULL DEFAULT 450,
+                default_rest_sec INTEGER NOT NULL DEFAULT 90,
+                unit_system TEXT NOT NULL DEFAULT 'metric',
+                onboarding_dismissed INTEGER NOT NULL DEFAULT 0,
+                created_at INTEGER NOT NULL,
+                updated_at INTEGER NOT NULL,
+                deleted_at INTEGER,
+                sync_status TEXT NOT NULL DEFAULT 'pending'
+            );
+            """)
+            try legacyConn.execute(
+                """
+                INSERT INTO user_profile
+                    (id, biological_sex, birth_year, height_cm, daily_kcal_target, daily_water_ml_target, onboarding_dismissed, created_at, updated_at, sync_status)
+                VALUES
+                    (?, 'male', 1995, 178.0, 2150, 2400, 1, 1000, 2000, 'synced');
+                """,
+                arguments: [.text(UserProfile.singletonId)]
+            )
+        }
+
+        // Open with current AppDatabase -> should apply v2_birth_month without losing legacy data
+        let upgraded = try AppDatabase.open(atPath: dbPath)
+        let appliedMigrations: [String] = try upgraded.read { conn in
+            try conn.query("SELECT identifier FROM schema_migrations ORDER BY identifier;")
+                .compactMap { $0.string("identifier") }
+        }
+        #expect(appliedMigrations == AppDatabase.knownMigrations)
+
+        let repo = UserProfileRepository(db: upgraded)
+        var profile = try repo.fetchOrCreateDefault()
+        #expect(profile.birthYear == 1995)
+        #expect(profile.birthMonth == nil)
+        #expect(profile.dailyKcalTarget == 2150)
+        #expect(profile.dailyWaterMlTarget == 2400)
+        #expect(profile.onboardingDismissed == true)
+
+        // Persist birthMonth and verify reopening is idempotent
+        profile.birthMonth = 8
+        try repo.update(profile)
+        upgraded.close()
+
+        let reopened = try AppDatabase.open(atPath: dbPath)
+        defer { reopened.close() }
+        let reloaded = try UserProfileRepository(db: reopened).fetchOrCreateDefault()
+        #expect(reloaded.birthYear == 1995)
+        #expect(reloaded.birthMonth == 8)
+        #expect(reloaded.dailyKcalTarget == 2150)
+    }
 }
