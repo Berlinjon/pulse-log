@@ -45,13 +45,8 @@ final class PhoneWatchBridge: NSObject, WCSessionDelegate {
 
         let snapshot = buildSnapshot(from: store)
         // Skip duplicate context pushes unless forced or meaningful fields changed.
-        if !force, let prev = lastPushedFingerprint {
-            let same = prev.todayKcalRemaining == snapshot.todayKcalRemaining
-                && prev.todayWaterMl == snapshot.todayWaterMl
-                && prev.streakDays == snapshot.streakDays
-                && prev.restTimerEndAtMs == snapshot.restTimerEndAtMs
-                && prev.activeWorkout == snapshot.activeWorkout
-            if same { return }
+        if !force, let prev = lastPushedFingerprint, !snapshot.hasMeaningfulChanges(comparedTo: prev) {
+            return
         }
         lastPushedFingerprint = snapshot
 

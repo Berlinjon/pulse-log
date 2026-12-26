@@ -777,7 +777,7 @@ public final class AppStore {
     public func resumeActiveOrLatestPartialWorkout(now: Date = Date()) throws {
         if let active = activeSession {
             let hasCompletedSets = activeExerciseGroups.contains { group in
-                group.sets.contains(\.isCompleted)
+                group.sets.contains(where: \.isCompleted)
             }
             if !hasCompletedSets,
                let templateId = active.templateId,

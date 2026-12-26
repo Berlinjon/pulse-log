@@ -66,6 +66,19 @@ public struct WatchSnapshot: Codable, Equatable, Sendable {
         self.activeWorkout = activeWorkout
     }
 
+    /// Returns `true` when any user-visible Watch field differs from `other`
+    /// (ignoring `updatedAtMs` and per-second `restTimerRemainingSec` ticks when `restTimerEndAtMs` is unchanged).
+    public func hasMeaningfulChanges(comparedTo other: WatchSnapshot) -> Bool {
+        todayKcalRemaining != other.todayKcalRemaining
+            || todayKcalConsumed != other.todayKcalConsumed
+            || todayKcalTarget != other.todayKcalTarget
+            || todayWaterMl != other.todayWaterMl
+            || todayWaterTargetMl != other.todayWaterTargetMl
+            || streakDays != other.streakDays
+            || restTimerEndAtMs != other.restTimerEndAtMs
+            || activeWorkout != other.activeWorkout
+    }
+
     public func encodedDictionary() -> [String: Any]? {
         guard let data = try? JSONEncoder().encode(self) else { return nil }
         return [Self.messageKey: data]
