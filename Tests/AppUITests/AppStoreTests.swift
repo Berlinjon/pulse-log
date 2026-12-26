@@ -548,4 +548,247 @@ struct AppStoreTests {
         #expect(store.activeSession?.id == partialSessionId)
         #expect(store.isShowingActiveWorkout == true)
     }
+
+    @Test("Restoring a legacy v1 SQLite backup into a live v2 AppStore runs v2 migration, preserves data, and supports birthMonth updates")
+    func testRestoreLegacyV1BackupIntoLiveV2AppStoreMigratesAndPreservesData() throws {
+        let tmpDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("pulselog-v1-restore-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: tmpDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tmpDir) }
+
+        let legacyBackupURL = tmpDir.appendingPathComponent("legacy-v1-backup.sqlite")
+        let livePath = tmpDir.appendingPathComponent("live-v2.sqlite").path
+        let todayKey = DateKey.from(Date())
+
+        // 1. Construct a realistic legacy v1 SQLite backup (no birth_month column, only v1_initial in schema_migrations)
+        do {
+            let seedDB = try AppDatabase.open(atPath: legacyBackupURL.path)
+            let profileRepo = UserProfileRepository(db: seedDB)
+            var legacyProfile = try profileRepo.fetchOrCreateDefault()
+            legacyProfile.biologicalSex = .male
+            legacyProfile.birthYear = 1993
+            legacyProfile.heightCm = 179
+            legacyProfile.dailyKcalTarget = 2250
+            legacyProfile.dailyWaterMlTarget = 2600
+            legacyProfile.onboardingDismissed = true
+            try profileRepo.update(legacyProfile)
+
+            try WaterRepository(db: seedDB).addWater(
+                dateKey: todayKey,
+                amountMl: 650,
+                loggedAt: DateKey.nowUnixMs()
+            )
+            seedDB.close()
+
+            let conn = try SQLiteConnection(path: legacyBackupURL.path)
+            defer { conn.close() }
+            try conn.executeScript("""
+            PRAGMA journal_mode = DELETE;
+            BEGIN IMMEDIATE;
+            CREATE TABLE user_profile_v1 (
+                id TEXT PRIMARY KEY NOT NULL,
+                biological_sex TEXT,
+                birth_year INTEGER,
+                height_cm REAL,
+                activity_level TEXT,
+                goal_type TEXT,
+                target_weight_kg REAL,
+                daily_kcal_target INTEGER NOT NULL DEFAULT 2000,
+                protein_target_g INTEGER NOT NULL DEFAULT 150,
+                carbs_target_g INTEGER NOT NULL DEFAULT 200,
+                fat_target_g INTEGER NOT NULL DEFAULT 65,
+                daily_water_ml_target INTEGER NOT NULL DEFAULT 2000,
+                daily_sleep_min_target INTEGER NOT NULL DEFAULT 450,
+                default_rest_sec INTEGER NOT NULL DEFAULT 90,
+                unit_system TEXT NOT NULL DEFAULT 'metric',
+                onboarding_dismissed INTEGER NOT NULL DEFAULT 0,
+                created_at INTEGER NOT NULL,
+                updated_at INTEGER NOT NULL,
+                deleted_at INTEGER,
+                sync_status TEXT NOT NULL DEFAULT 'pending'
+            );
+            INSERT INTO user_profile_v1 (
+                id, biological_sex, birth_year, height_cm, activity_level, goal_type, target_weight_kg,
+                daily_kcal_target, protein_target_g, carbs_target_g, fat_target_g,
+                daily_water_ml_target, daily_sleep_min_target, default_rest_sec,
+                unit_system, onboarding_dismissed, created_at, updated_at, deleted_at, sync_status
+            )
+            SELECT
+                id, biological_sex, birth_year, height_cm, activity_level, goal_type, target_weight_kg,
+                daily_kcal_target, protein_target_g, carbs_target_g, fat_target_g,
+                daily_water_ml_target, daily_sleep_min_target, default_rest_sec,
+                unit_system, onboarding_dismissed, created_at, updated_at, deleted_at, sync_status
+            FROM user_profile;
+            DROP TABLE user_profile;
+            ALTER TABLE user_profile_v1 RENAME TO user_profile;
+            DELETE FROM schema_migrations WHERE identifier != 'v1_initial';
+            COMMIT;
+            """)
+
+            let legacyCols = Set(
+                try conn.query("PRAGMA table_info(user_profile);").compactMap { $0.string("name") }
+            )
+            #expect(!legacyCols.contains("birth_month"))
+            let legacyMigrations = try conn.query("SELECT identifier FROM schema_migrations ORDER BY identifier;")
+                .compactMap { $0.string("identifier") }
+            #expect(legacyMigrations == [AppDatabase.v1SchemaVersion])
+        }
+
+        // 2. Open a live v2 AppStore with distinct state before restore
+        let liveDB = try AppDatabase.open(atPath: livePath)
+        let store = try AppStore(database: liveDB, healthDataSource: NoOpHealthDataSource())
+        try store.bootstrapCatalogIfNeeded()
+        try store.addQuickWater(100)
+        var liveProfile = store.userProfile
+        liveProfile.birthMonth = 3
+        liveProfile.dailyKcalTarget = 1800
+        try store.updateProfile(liveProfile)
+        #expect(store.todayWaterMl == 100)
+        #expect(store.userProfile.birthMonth == 3)
+
+        // 3. Restore legacy v1 backup into live v2 AppStore -> v2 migration runs automatically
+        try store.restoreBackup(from: legacyBackupURL)
+
+        let appliedMigrations: [String] = try store.database.read { conn in
+            try conn.query("SELECT identifier FROM schema_migrations ORDER BY identifier;")
+                .compactMap { $0.string("identifier") }
+        }
+        #expect(appliedMigrations == AppDatabase.knownMigrations)
+
+        let upgradedCols: Set<String> = try store.database.read { conn in
+            Set(try conn.query("PRAGMA table_info(user_profile);").compactMap { $0.string("name") })
+        }
+        #expect(upgradedCols.contains("birth_month"))
+
+        // Legacy profile and water logs are preserved
+        #expect(store.userProfile.birthYear == 1993)
+        #expect(store.userProfile.birthMonth == nil)
+        #expect(store.userProfile.dailyKcalTarget == 2250)
+        #expect(store.userProfile.dailyWaterMlTarget == 2600)
+        #expect(store.userProfile.onboardingDismissed == true)
+        #expect(store.todayWaterMl == 650)
+
+        // Subsequent birthMonth update persists cleanly on the migrated DB
+        var updatedProfile = store.userProfile
+        updatedProfile.birthMonth = 9
+        try store.updateProfile(updatedProfile)
+        #expect(store.userProfile.birthMonth == 9)
+        #expect(try store.profileRepo.fetchOrCreateDefault().birthMonth == 9)
+    }
+
+    @Test("Partial workout progress excludes yesterday's session and preserves completed sets after template edits/deletions")
+    func testPartialProgressYesterdayIsolationAndTemplateEditPreservation() throws {
+        let db = try AppDatabase.makeInMemory()
+        let store = try AppStore(database: db, healthDataSource: NoOpHealthDataSource())
+        try store.bootstrapCatalogIfNeeded()
+
+        let tpl = try #require(store.templates.first)
+        #expect(tpl.1.count >= 2)
+
+        // 1. Partial session from yesterday (> 12h ago) must not leak into today's latestPartialProgress()
+        try store.startWorkout(from: tpl.0, items: tpl.1)
+        let yesterdaySessionId = try #require(store.activeSession?.id)
+        var yesterdaySet = try #require(store.activeExerciseGroups.first?.sets.first)
+        yesterdaySet.weightKg = 55
+        yesterdaySet.reps = 10
+        yesterdaySet.isCompleted = true
+        try store.updateActiveSet(yesterdaySet, triggerRestTimerIfCompleted: false)
+        try store.finishActiveWorkout(notes: "昨日部分完成")
+
+        #expect(store.latestPartialProgress()?.progress.session.id == yesterdaySessionId)
+
+        let thirtyHoursMs: Int64 = 30 * 3600 * 1000
+        try store.database.write { conn in
+            try conn.execute(
+                """
+                UPDATE workout_sessions
+                SET started_at = started_at - ?, ended_at = ended_at - ?, updated_at = updated_at - ?
+                WHERE id = ?;
+                """,
+                arguments: [
+                    .int64(thirtyHoursMs),
+                    .int64(thirtyHoursMs),
+                    .int64(thirtyHoursMs),
+                    .text(yesterdaySessionId),
+                ]
+            )
+        }
+        try store.reloadAll()
+
+        #expect(store.latestPartialProgress() == nil)
+        #expect(store.recentPartialProgress(for: tpl.0, items: tpl.1) == nil)
+
+        // 2. Editing/deleting exercises in a template after partial finish preserves already-completed sets on resume
+        try store.startWorkout(from: tpl.0, items: tpl.1)
+        let todaySessionId = try #require(store.activeSession?.id)
+        #expect(store.activeExerciseGroups.count >= 2)
+
+        let deletedExerciseId = store.activeExerciseGroups[0].exercise.id
+        var ex0Set = try #require(store.activeExerciseGroups[0].sets.first)
+        ex0Set.weightKg = 75
+        ex0Set.reps = 8
+        ex0Set.isCompleted = true
+        try store.updateActiveSet(ex0Set, triggerRestTimerIfCompleted: false)
+
+        let editedExerciseId = store.activeExerciseGroups[1].exercise.id
+        var ex1Set = try #require(store.activeExerciseGroups[1].sets.first)
+        ex1Set.weightKg = 40
+        ex1Set.reps = 12
+        ex1Set.isCompleted = true
+        try store.updateActiveSet(ex1Set, triggerRestTimerIfCompleted: false)
+
+        try store.finishActiveWorkout(notes: "编辑模板前部分完成")
+
+        // Delete the first exercise from the template and increase defaultSets on the second exercise
+        let targetEditedSets = max(4, tpl.1[1].defaultSets + 1)
+        let editedItems: [WorkoutTemplateItem] = tpl.1.dropFirst().enumerated().map { idx, item in
+            var copy = item
+            copy.orderIndex = idx
+            if copy.exerciseId == editedExerciseId {
+                copy.defaultSets = targetEditedSets
+            }
+            copy.updatedAt = DateKey.nowUnixMs()
+            return copy
+        }
+        var editedTemplate = tpl.0
+        editedTemplate.updatedAt = DateKey.nowUnixMs()
+        try store.workoutRepo.saveTemplate(editedTemplate, items: editedItems)
+        try store.reloadAll()
+
+        let partial = try #require(store.recentPartialProgress(for: editedTemplate, items: editedItems))
+        #expect(partial.session.id == todaySessionId)
+        #expect(partial.completedSets == 1)
+
+        try store.resumePartialTemplateWorkout(
+            session: partial.session,
+            template: editedTemplate,
+            items: editedItems
+        )
+
+        #expect(store.activeSession?.id == todaySessionId)
+
+        // Deleted template exercise's completed set is still preserved in activeExerciseGroups
+        let preservedDeletedGroup = try #require(
+            store.activeExerciseGroups.first(where: { $0.exercise.id == deletedExerciseId })
+        )
+        #expect(preservedDeletedGroup.sets.count == 1)
+        #expect(preservedDeletedGroup.sets.first?.isCompleted == true)
+        #expect(preservedDeletedGroup.sets.first?.weightKg == 75)
+        #expect(preservedDeletedGroup.sets.first?.reps == 8)
+
+        // Edited template exercise preserves its completed set and fills remaining sets up to the new target
+        let editedGroup = try #require(
+            store.activeExerciseGroups.first(where: { $0.exercise.id == editedExerciseId })
+        )
+        #expect(editedGroup.sets.count == targetEditedSets)
+        #expect(editedGroup.sets.filter(\.isCompleted).count == 1)
+        #expect(editedGroup.sets.first?.weightKg == 40)
+        #expect(editedGroup.sets.first?.reps == 12)
+        #expect(editedGroup.sets.filter { !$0.isCompleted }.count == targetEditedSets - 1)
+
+        let totalCompleted = store.activeExerciseGroups.reduce(0) { acc, group in
+            acc + group.sets.filter(\.isCompleted).count
+        }
+        #expect(totalCompleted == 2)
+    }
 }
