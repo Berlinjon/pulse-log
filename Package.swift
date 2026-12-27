@@ -22,7 +22,10 @@ let package = Package(
     targets: [
         .target(
             name: "CoreDomain",
-            dependencies: []
+            dependencies: [],
+            resources: [
+                .process("Resources"),
+            ]
         ),
         .target(
             name: "LocalDatabase",
@@ -46,6 +49,9 @@ let package = Package(
             dependencies: [
                 "CoreDomain",
                 "LocalDatabase",
+            ],
+            resources: [
+                .process("Resources"),
             ]
         ),
         .target(
@@ -60,6 +66,9 @@ let package = Package(
                     package: "ExercisePlayer",
                     condition: .when(platforms: [.iOS])
                 ),
+            ],
+            resources: [
+                .process("Resources"),
             ]
         ),
         .testTarget(

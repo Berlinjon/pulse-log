@@ -73,7 +73,7 @@ final class PhoneWatchBridge: NSObject, WCSessionDelegate {
             }
             workoutSummary = WatchWorkoutSummary(
                 sessionTitle: active.title,
-                activeExerciseNameZh: nextPair?.0.nameZh ?? store.activeExerciseGroups.last?.exercise.nameZh,
+                activeExerciseNameZh: nextPair?.0.localizedName() ?? store.activeExerciseGroups.last?.exercise.localizedName(),
                 nextSetId: nextPair?.1.id,
                 nextSetLabel: nextLabel,
                 completedSetsCount: completedCount,
@@ -100,17 +100,17 @@ final class PhoneWatchBridge: NSObject, WCSessionDelegate {
         case .weightedReps:
             let w = set.weightKg.map { String(format: "%g", $0) } ?? "0"
             let r = set.reps ?? 0
-            return "第 \(set.setNumber) 组 · \(w) kg × \(r) 次"
+            return localizedFormat("watch.set.weighted", bundle: .main, set.setNumber, w, r)
         case .bodyweightReps:
             let r = set.reps ?? 0
             if let added = set.weightKg, added > 0 {
-                return "第 \(set.setNumber) 组 · +\(String(format: "%g", added)) kg × \(r) 次"
+                return localizedFormat("watch.set.bodyweight_added", bundle: .main, set.setNumber, String(format: "%g", added), r)
             }
-            return "第 \(set.setNumber) 组 · 自重 × \(r) 次"
+            return localizedFormat("watch.set.bodyweight", bundle: .main, set.setNumber, r)
         case .duration:
-            return "第 \(set.setNumber) 组 · \(set.durationSec ?? 0) 秒"
+            return localizedFormat("watch.set.duration", bundle: .main, set.setNumber, set.durationSec ?? 0)
         case .cardio:
-            return "第 \(set.setNumber) 组 · \((set.durationSec ?? 0) / 60) 分钟"
+            return localizedFormat("watch.set.cardio", bundle: .main, set.setNumber, (set.durationSec ?? 0) / 60)
         }
     }
 

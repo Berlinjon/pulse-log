@@ -1,0 +1,42 @@
+/* BMI Categories */
+"bmi.underweight" = "偏瘦";
+"bmi.normal" = "正常";
+"bmi.overweight" = "超重";
+"bmi.obese" = "肥胖";
+
+/* Sleep Chart Stages */
+"sleep.stage.deep" = "深睡";
+"sleep.stage.core" = "核心";
+"sleep.stage.rem" = "REM";
+"sleep.stage.other" = "浅睡/未分期";
+
+/* AI Coach Presets */
+"ai.preset.deepseek" = "DeepSeek";
+"ai.preset.openai" = "OpenAI";
+"ai.preset.gemini" = "Google Gemini";
+"ai.preset.qwen" = "通义千问 (Qwen)";
+"ai.preset.ollama" = "Ollama（本地）";
+"ai.preset.custom" = "自定义兼容接口";
+
+/* AI Coach Errors */
+"ai.error.disabled" = "请先在「设置 → AI 教练」中启用并配置接口。";
+"ai.error.missing_endpoint" = "请填写有效的 Base URL（例如 https://api.deepseek.com/v1）。";
+"ai.error.missing_model" = "请填写模型名称（例如 deepseek-chat）。";
+"ai.error.missing_api_key" = "当前接口需要填写 API Key（密钥仅保存在系统 Keychain）。";
+"ai.error.invalid_response" = "接口返回异常：%@";
+"ai.error.http_error" = "请求失败 (HTTP %d)：%@";
+"ai.error.decoding_error" = "无法解析 AI 返回的结构化结果：%@";
+"ai.error.json_not_found" = "未找到 JSON 对象";
+
+/* AI Coach Prompts */
+"ai.prompt.workout.system" = "你是 Pulse Log 极简健身的智能训练计划助手。\n规则：\n1. 你只能从候选动作列表中选择 `slug`，严禁编造列表之外的 slug。\n2. 严格只返回 JSON 对象，不要包含多余解释文字。\n3. JSON 格式：\n{\"title\":\"中文计划名\",\"notes\":\"简短训练提示（不超过40字）\",\"exercises\":[{\"slug\":\"列表中的slug\",\"sets\":3,\"reps\":10,\"restSec\":90,\"note\":\"可选简短提示\"}]}\n4. 根据目标、器械与时长选择 4 到 7 个不重复、结构合理的动作。";
+"ai.prompt.workout.user" = "训练目标：%@\n偏好部位：%@\n可用器械：%@\n计划时长：约 %d 分钟\n近期肌群训练情况：%@\n\n候选动作列表（slug: 名称）：\n%@";
+
+"ai.prompt.digest.no_data" = "暂无记录";
+"ai.prompt.digest.sleep_deep_suffix" = "，深睡占比约 %d%%";
+"ai.prompt.digest.sleep_value" = "%.1f 小时/晚%@";
+"ai.prompt.digest.weight_delta_suffix" = "（较期初 %+.1f kg）";
+"ai.prompt.digest.bmi_suffix" = "，BMI %@";
+"ai.prompt.digest.weight_value" = "%.1f kg%@%@";
+"ai.prompt.digest.system" = "你是 Pulse Log 极简健身的健康趋势分析师。\n请基于用户本地脱敏汇总数据，给出简洁、克制、可执行的中文反馈（禁止夸大承诺或医疗诊断）。\n严格只返回 JSON 对象：\n{\"headline\":\"一句话总结（不超过22字）\",\"highlights\":[\"亮点1\",\"亮点2\"],\"suggestions\":[\"建议1\",\"建议2\",\"建议3\"]}";
+"ai.prompt.digest.user" = "统计周期：近 %d 天\n完成训练次数：%d 次\n力量总容量：%@ kg\n平均睡眠：%@\n最新体重：%@\n每日固定热量目标：%d kcal\n近期活跃肌群：%@";

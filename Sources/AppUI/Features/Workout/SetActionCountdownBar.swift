@@ -154,7 +154,7 @@ public final class SetActionTimerController {
         let seconds = SetCountdownLogic.recommendedDuration(for: exercise, set: set, savedOverrides: overrides)
         activeSetId = set.id
         activeExerciseId = exercise.id
-        activeExerciseName = exercise.nameZh
+        activeExerciseName = exercise.localizedName()
         activeSetNumber = set.setNumber
         totalSec = Double(seconds)
         remainingSec = Double(seconds)
@@ -468,31 +468,33 @@ private struct PulseLogoRingProgressView: View {
 
 public struct SetActionCountdownBar: View {
     @Bindable public var controller: SetActionTimerController
+    public let stopOnDisappear: Bool
 
-    public init(controller: SetActionTimerController) {
+    public init(controller: SetActionTimerController, stopOnDisappear: Bool = true) {
         self.controller = controller
+        self.stopOnDisappear = stopOnDisappear
     }
 
     private var statusTitle: String {
         if let name = controller.activeExerciseName, let setNum = controller.activeSetNumber {
             if controller.phase == .finished {
-                return "\(name) · 第 \(setNum) 组完成"
+                return L10n.f("countdown.set_finished_title", name, setNum)
             }
-            return "\(name) · 第 \(setNum) 组"
+            return L10n.f("countdown.set_active_title", name, setNum)
         }
-        return "本组动作倒计时"
+        return L10n.t("countdown.idle_title")
     }
 
     private var subtitleText: String {
         switch controller.phase {
         case .idle:
-            return "点每组右侧圆圈开始计时"
+            return L10n.t("countdown.subtitle.idle")
         case .running:
-            return "再次点击圆圈可提前完成"
+            return L10n.t("countdown.subtitle.running")
         case .paused:
-            return "已暂停"
+            return L10n.t("countdown.subtitle.paused")
         case .finished:
-            return "已自动勾选完成"
+            return L10n.t("countdown.subtitle.finished")
         }
     }
 
@@ -516,7 +518,7 @@ public struct SetActionCountdownBar: View {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(
                         controller.phase == .finished
-                            ? "完成"
+                            ? L10n.t("common.done")
                             : SetCountdownLogic.formattedTime(seconds: controller.displayedWholeSec)
                     )
                     .font(.title2.bold().monospacedDigit())
@@ -563,7 +565,7 @@ public struct SetActionCountdownBar: View {
                         }
                         .buttonStyle(.plain)
 
-                        Text("自动记住该动作时长")
+                        Text(L10n.t("countdown.auto_remember"))
                             .font(.caption2)
                             .foregroundStyle(.tertiary)
                             .lineLimit(1)
@@ -574,7 +576,7 @@ public struct SetActionCountdownBar: View {
 
             Spacer(minLength: 4)
 
-            // Right compact icon controls (no "开始" / "再来一组" capsule)
+            // Right compact icon controls
             HStack(spacing: 6) {
                 if controller.phase == .running {
                     Button {
@@ -588,7 +590,7 @@ public struct SetActionCountdownBar: View {
                             .clipShape(Circle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("暂停倒计时")
+                    .accessibilityLabel(L10n.t("countdown.a11y.pause"))
                 } else if controller.phase == .paused {
                     Button {
                         controller.resume()
@@ -601,7 +603,7 @@ public struct SetActionCountdownBar: View {
                             .clipShape(Circle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("继续倒计时")
+                    .accessibilityLabel(L10n.t("countdown.a11y.resume"))
                 }
 
                 if controller.phase == .running || controller.phase == .paused {
@@ -617,7 +619,7 @@ public struct SetActionCountdownBar: View {
                             .clipShape(Circle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("停止倒计时")
+                    .accessibilityLabel(L10n.t("countdown.a11y.stop"))
                 }
 
                 Button {
@@ -632,7 +634,7 @@ public struct SetActionCountdownBar: View {
                         .clipShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(controller.soundEnabled ? "关闭提示音" : "开启提示音")
+                .accessibilityLabel(controller.soundEnabled ? L10n.t("countdown.a11y.mute") : L10n.t("countdown.a11y.unmute"))
             }
         }
         .padding(.horizontal, 14)
@@ -641,7 +643,9 @@ public struct SetActionCountdownBar: View {
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .shadow(color: .black.opacity(0.05), radius: 6, y: 2)
         .onDisappear {
-            controller.stopAndReset()
+            if stopOnDisappear {
+                controller.stopAndReset()
+            }
         }
     }
 }

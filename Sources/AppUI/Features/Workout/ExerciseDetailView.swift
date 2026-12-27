@@ -1,5 +1,6 @@
 import SwiftUI
 import CoreDomain
+import MoveKitCatalog
 
 public struct ExerciseDetailView: View {
     @Bindable public var store: AppStore
@@ -26,7 +27,7 @@ public struct ExerciseDetailView: View {
                         Exercise3DPlayerCard(
                             exercise3DId: exercise3DId,
                             dataFolderURL: dataFolderURL,
-                            exerciseNameZh: exercise.nameZh
+                            exerciseNameZh: exercise.localizedName()
                         )
                     }
                     #endif
@@ -37,6 +38,7 @@ public struct ExerciseDetailView: View {
                     }
 
                     if let map = store.muscleMap {
+                        let sep = L10n.t("common.list_separator")
                         VStack(spacing: 8) {
                             MuscleMapView(
                                 geometry: map,
@@ -49,9 +51,15 @@ public struct ExerciseDetailView: View {
                             .frame(height: 220)
 
                             HStack(spacing: 16) {
-                                legendDot(color: AppTheme.coralAccent, text: "主练：\(exercise.primaryMuscles.map(\.zhName).joined(separator: "、"))")
+                                legendDot(
+                                    color: AppTheme.coralAccent,
+                                    text: L10n.f("exercise.detail.primary_muscles", exercise.primaryMuscles.map { $0.localizedName() }.joined(separator: sep))
+                                )
                                 if !exercise.secondaryMuscles.isEmpty {
-                                    legendDot(color: AppTheme.coralSoft, text: "协同：\(exercise.secondaryMuscles.map(\.zhName).joined(separator: "、"))")
+                                    legendDot(
+                                        color: AppTheme.coralSoft,
+                                        text: L10n.f("exercise.detail.secondary_muscles", exercise.secondaryMuscles.map { $0.localizedName() }.joined(separator: sep))
+                                    )
                                 }
                             }
                             .font(.caption)
@@ -61,23 +69,26 @@ public struct ExerciseDetailView: View {
                     }
 
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(exercise.nameZh)
+                        Text(exercise.localizedName())
                             .font(.title3.bold())
-                        Text(exercise.nameEn)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                        if AppLanguage.current == .zhHans, !exercise.nameEn.isEmpty, exercise.nameEn != exercise.nameZh {
+                            Text(exercise.nameEn)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
 
                         HStack(spacing: 8) {
-                            tagBadge(exercise.trackingType.zhLabel)
+                            tagBadge(exercise.trackingType.localizedLabel)
                             tagBadge("MET \(String(format: "%.1f", exercise.met))")
                             tagBadge(exercise.difficulty)
                         }
 
-                        if !exercise.descriptionZh.isEmpty {
+                        let descriptionText = LocalizedCatalog.shared.localizedDescription(for: exercise)
+                        if !descriptionText.isEmpty {
                             Divider()
-                            Text("动作说明")
+                            Text(L10n.t("exercise.detail.instructions"))
                                 .font(.headline)
-                            Text(exercise.descriptionZh)
+                            Text(descriptionText)
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
@@ -86,10 +97,10 @@ public struct ExerciseDetailView: View {
 
                     if let pr = personalRecord {
                         VStack(alignment: .leading, spacing: 6) {
-                            Label("个人最佳记录 (PR)", systemImage: "trophy.fill")
+                            Label(L10n.t("exercise.detail.pr_title"), systemImage: "trophy.fill")
                                 .font(.headline)
                                 .foregroundStyle(AppTheme.nutritionAmber)
-                            Text(pr.zhSummary)
+                            Text(pr.localizedSummary)
                                 .font(.title3.bold().monospacedDigit())
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -99,10 +110,10 @@ public struct ExerciseDetailView: View {
                 .padding(16)
             }
             .background(AppTheme.pageBackground)
-            .navigationTitle("动作详情")
+            .navigationTitle(L10n.t("exercise.detail.title"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("关闭") { dismiss() }
+                    Button(L10n.t("common.close")) { dismiss() }
                 }
             }
         }
@@ -127,26 +138,46 @@ public struct ExerciseDetailView: View {
 
 extension ExerciseTrackingType {
     public var zhLabel: String {
+        localizedLabel(for: .zhHans)
+    }
+
+    public var localizedLabel: String {
+        localizedLabel(for: .current)
+    }
+
+    public func localizedLabel(for language: AppLanguage) -> String {
         switch self {
-        case .weightedReps: return "负重次数"
-        case .bodyweightReps: return "自重次数"
-        case .duration: return "静态计时"
-        case .cardio: return "有氧耐力"
+        case .weightedReps: return L10n.t("tracking.weighted_reps", language: language)
+        case .bodyweightReps: return L10n.t("tracking.bodyweight_reps", language: language)
+        case .duration: return L10n.t("tracking.duration", language: language)
+        case .cardio: return L10n.t("tracking.cardio", language: language)
         }
     }
 }
 
 extension ExercisePR {
     public var zhSummary: String {
+        localizedSummary(for: .zhHans)
+    }
+
+    public var localizedSummary: String {
+        localizedSummary(for: .current)
+    }
+
+    public func localizedSummary(for language: AppLanguage) -> String {
         switch self {
         case let .weighted(e1rm, weight, reps):
-            return String(format: "估算 1RM %.1f kg（%.1f kg × %d 次）", e1rm, weight, reps)
+            return L10n.f("pr.weighted", language: language, e1rm, weight, reps)
         case let .bodyweight(added, reps):
-            return added > 0 ? String(format: "+%.1f kg × %d 次", added, reps) : "自重最高 \(reps) 次"
+            return added > 0
+                ? L10n.f("pr.bodyweight_added", language: language, added, reps)
+                : L10n.f("pr.bodyweight_only", language: language, reps)
         case let .duration(sec):
-            return "最长坚持 \(sec) 秒"
+            return L10n.f("pr.duration", language: language, sec)
         case let .cardio(dist, dur):
-            return dist > 0 ? String(format: "最远 %.0f 米 · 最长 %d 分钟", dist, dur / 60) : "最长 \(dur / 60) 分钟"
+            return dist > 0
+                ? L10n.f("pr.cardio_dist_dur", language: language, dist, dur / 60)
+                : L10n.f("pr.cardio_dur", language: language, dur / 60)
         }
     }
 }
@@ -164,7 +195,7 @@ private struct ExercisePhotoSequenceCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("真人动作示范", systemImage: "figure.strengthtraining.traditional")
+                Label(L10n.t("exercise.photo.title"), systemImage: "figure.strengthtraining.traditional")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.coralAccent)
                 Spacer()
@@ -172,9 +203,12 @@ private struct ExercisePhotoSequenceCard: View {
                     Button {
                         isPlaying.toggle()
                     } label: {
-                        Label(isPlaying ? "暂停轮播" : "播放轮播", systemImage: isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(.secondary)
+                        Label(
+                            isPlaying ? L10n.t("exercise.photo.pause") : L10n.t("exercise.photo.play"),
+                            systemImage: isPlaying ? "pause.circle.fill" : "play.circle.fill"
+                        )
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.secondary)
                     }
                     .buttonStyle(.plain)
                 }
@@ -199,7 +233,7 @@ private struct ExercisePhotoSequenceCard: View {
                                 Image(systemName: "photo")
                                     .font(.title3)
                                     .foregroundStyle(.secondary)
-                                Text("示范图加载失败（离线时自动显示下方肌群图）")
+                                Text(L10n.t("exercise.photo.load_failed"))
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                             }
@@ -220,7 +254,7 @@ private struct ExercisePhotoSequenceCard: View {
                         isPlaying = false
                         currentIndex = (safeIndex + 1) % urls.count
                     } label: {
-                        Text(safeIndex == 0 ? "起始姿势 (1/2) · 点击切换" : "终点姿势 (2/2) · 点击切换")
+                        Text(safeIndex == 0 ? L10n.t("exercise.photo.start_pose") : L10n.t("exercise.photo.end_pose"))
                             .font(.caption2.weight(.semibold))
                             .padding(.horizontal, 10)
                             .padding(.vertical, 5)

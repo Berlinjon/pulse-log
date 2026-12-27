@@ -59,6 +59,16 @@ public struct Exercise: Identifiable, Codable, Sendable, Equatable {
         self.deletedAt = deletedAt
         self.syncStatus = syncStatus
     }
+
+    /// Returns the display name for the requested language, falling back safely if one field is empty.
+    public func localizedName(for language: AppLanguage = .current) -> String {
+        switch language {
+        case .zhHans:
+            return nameZh.isEmpty ? nameEn : nameZh
+        case .en:
+            return nameEn.isEmpty ? nameZh : nameEn
+        }
+    }
 }
 
 public struct WorkoutTemplate: Identifiable, Codable, Sendable, Equatable {

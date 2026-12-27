@@ -57,20 +57,20 @@ final class WatchSessionManager: NSObject, WCSessionDelegate {
             ))
         }
         send(.addWater(ml: ml))
-        statusBanner = "已记 +\(ml) ml"
+        statusBanner = localizedFormat("watch.status.added_water", bundle: .main, ml)
     }
 
     func undoLastWater() {
         WKInterfaceDevice.current().play(.directionDown)
         send(.undoLastWater)
-        statusBanner = "已撤销"
+        statusBanner = localizedString("watch.status.undone", bundle: .main)
     }
 
     func completeNextSet() {
         guard let setId = snapshot?.activeWorkout?.nextSetId else { return }
         WKInterfaceDevice.current().play(.success)
         send(.completeSet(setId: setId))
-        statusBanner = "组数已记录"
+        statusBanner = localizedString("watch.status.set_logged", bundle: .main)
     }
 
     func adjustRestTimer(deltaSec: Int) {
@@ -101,7 +101,7 @@ final class WatchSessionManager: NSObject, WCSessionDelegate {
             }, errorHandler: { [weak self] _ in
                 session.transferUserInfo(payload)
                 Task { @MainActor in
-                    self?.statusBanner = "已排队同步"
+                    self?.statusBanner = localizedString("watch.status.queued", bundle: .main)
                 }
             })
         } else {

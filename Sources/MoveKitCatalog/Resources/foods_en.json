@@ -1,0 +1,840 @@
+{
+  "version": "foods-en-v1",
+  "foods": {
+    "seed-food-rice-cooked": {
+      "name": "White Rice (Cooked)",
+      "category": "Staples",
+      "defaultServingLabel": "1 bowl"
+    },
+    "seed-food-brown-rice-cooked": {
+      "name": "Brown Rice (Cooked)",
+      "category": "Staples",
+      "defaultServingLabel": "1 bowl"
+    },
+    "seed-food-multigrain-rice": {
+      "name": "Multigrain Rice (Cooked)",
+      "category": "Staples",
+      "defaultServingLabel": "1 bowl"
+    },
+    "seed-food-black-rice-cooked": {
+      "name": "Black Rice (Cooked)",
+      "category": "Staples",
+      "defaultServingLabel": "1 bowl"
+    },
+    "seed-food-congee-plain": {
+      "name": "Plain Rice Congee",
+      "category": "Staples",
+      "defaultServingLabel": "1 bowl"
+    },
+    "seed-food-millet-congee": {
+      "name": "Millet Congee",
+      "category": "Staples",
+      "defaultServingLabel": "1 bowl"
+    },
+    "seed-food-oats-raw": {
+      "name": "Rolled Oats (Raw)",
+      "category": "Staples",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-whole-wheat-bread": {
+      "name": "Whole Wheat Toast",
+      "category": "Staples",
+      "defaultServingLabel": "2 slices"
+    },
+    "seed-food-white-bread": {
+      "name": "White Toast Bread",
+      "category": "Staples",
+      "defaultServingLabel": "2 slices"
+    },
+    "seed-food-bagel-whole": {
+      "name": "Whole Wheat Bagel",
+      "category": "Staples",
+      "defaultServingLabel": "1 bagel"
+    },
+    "seed-food-steamed-bun": {
+      "name": "Steamed White Bun (Mantou)",
+      "category": "Staples",
+      "defaultServingLabel": "1 bun"
+    },
+    "seed-food-whole-wheat-bun": {
+      "name": "Whole Wheat Steamed Bun",
+      "category": "Staples",
+      "defaultServingLabel": "1 bun"
+    },
+    "seed-food-corn-steamed": {
+      "name": "Sweet Corn (Steamed)",
+      "category": "Staples",
+      "defaultServingLabel": "1 ear"
+    },
+    "seed-food-waxy-corn": {
+      "name": "Waxy Corn (Steamed)",
+      "category": "Staples",
+      "defaultServingLabel": "1 ear"
+    },
+    "seed-food-sweet-potato": {
+      "name": "Sweet Potato (Steamed/Baked)",
+      "category": "Staples",
+      "defaultServingLabel": "1 medium"
+    },
+    "seed-food-purple-sweet-potato": {
+      "name": "Purple Sweet Potato (Steamed)",
+      "category": "Staples",
+      "defaultServingLabel": "1 medium"
+    },
+    "seed-food-potato-boiled": {
+      "name": "Potato (Steamed/Boiled)",
+      "category": "Staples",
+      "defaultServingLabel": "1 medium"
+    },
+    "seed-food-yam-steamed": {
+      "name": "Chinese Yam (Steamed)",
+      "category": "Staples",
+      "defaultServingLabel": "1 piece"
+    },
+    "seed-food-pumpkin-steamed": {
+      "name": "Kabocha Pumpkin (Steamed)",
+      "category": "Staples",
+      "defaultServingLabel": "1 wedge"
+    },
+    "seed-food-taro-steamed": {
+      "name": "Taro (Steamed)",
+      "category": "Staples",
+      "defaultServingLabel": "100 g"
+    },
+    "seed-food-noodles-cooked": {
+      "name": "Wheat Noodles (Cooked)",
+      "category": "Staples",
+      "defaultServingLabel": "1 bowl"
+    },
+    "seed-food-soba-cooked": {
+      "name": "Soba Noodles (Cooked)",
+      "category": "Staples",
+      "defaultServingLabel": "1 bowl"
+    },
+    "seed-food-udon-cooked": {
+      "name": "Udon Noodles (Cooked)",
+      "category": "Staples",
+      "defaultServingLabel": "1 bowl"
+    },
+    "seed-food-pasta-cooked": {
+      "name": "Pasta (Cooked)",
+      "category": "Staples",
+      "defaultServingLabel": "1 bowl"
+    },
+    "seed-food-rice-noodles": {
+      "name": "Rice Noodles (Cooked)",
+      "category": "Staples",
+      "defaultServingLabel": "1 bowl"
+    },
+    "seed-food-vermicelli-cooked": {
+      "name": "Glass Noodles (Cooked)",
+      "category": "Staples",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-quinoa-cooked": {
+      "name": "Quinoa (Cooked)",
+      "category": "Staples",
+      "defaultServingLabel": "1 bowl"
+    },
+    "seed-food-couscous-cooked": {
+      "name": "Couscous (Cooked)",
+      "category": "Staples",
+      "defaultServingLabel": "1 bowl"
+    },
+    "seed-food-rice-cake": {
+      "name": "Rice Cake",
+      "category": "Staples",
+      "defaultServingLabel": "100 g"
+    },
+    "seed-food-dumpling-pork-veg": {
+      "name": "Pork & Cabbage Dumplings (Boiled)",
+      "category": "Staples",
+      "defaultServingLabel": "10 pcs"
+    },
+    "seed-food-wonton-pork": {
+      "name": "Pork Wontons (Boiled)",
+      "category": "Staples",
+      "defaultServingLabel": "10 pcs"
+    },
+    "seed-food-pancake-plain": {
+      "name": "Plain Flatbread",
+      "category": "Staples",
+      "defaultServingLabel": "1 piece"
+    },
+    "seed-food-chicken-breast-raw": {
+      "name": "Chicken Breast (Raw, Skinless)",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 fillet"
+    },
+    "seed-food-chicken-breast-cooked": {
+      "name": "Chicken Breast (Cooked)",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 fillet"
+    },
+    "seed-food-chicken-thigh-skinless": {
+      "name": "Chicken Thigh (Raw, Skinless)",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 thigh"
+    },
+    "seed-food-chicken-wing": {
+      "name": "Chicken Mid-Wings (Raw)",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "2 wings"
+    },
+    "seed-food-beef-lean": {
+      "name": "Lean Beef / Shank (Raw)",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-beef-cooked": {
+      "name": "Spiced Braised Beef (Cooked)",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-beef-sirloin": {
+      "name": "Sirloin Steak (Raw)",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 steak"
+    },
+    "seed-food-beef-tenderloin": {
+      "name": "Beef Tenderloin Steak (Raw)",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 steak"
+    },
+    "seed-food-pork-tenderloin": {
+      "name": "Pork Tenderloin (Lean)",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-pork-belly": {
+      "name": "Pork Belly (Raw)",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-lamb-lean": {
+      "name": "Lean Lamb (Raw)",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-duck-breast": {
+      "name": "Duck Breast (Raw, Skinless)",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-shrimp-raw": {
+      "name": "Shrimp (Raw, Peeled)",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-salmon-raw": {
+      "name": "Salmon (Raw)",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 fillet"
+    },
+    "seed-food-cod-raw": {
+      "name": "Cod (Raw)",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 fillet"
+    },
+    "seed-food-basa-fish": {
+      "name": "Basa Fillet (Raw)",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 fillet"
+    },
+    "seed-food-sea-bass": {
+      "name": "Sea Bass (Raw)",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-tuna-water": {
+      "name": "Canned Tuna in Water",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 can"
+    },
+    "seed-food-squid": {
+      "name": "Squid / Cuttlefish (Raw)",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-scallop": {
+      "name": "Scallops (Raw)",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-crab-meat": {
+      "name": "Crab Meat",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-egg-whole": {
+      "name": "Whole Egg (Boiled)",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 egg"
+    },
+    "seed-food-egg-white": {
+      "name": "Egg White",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 white"
+    },
+    "seed-food-egg-fried": {
+      "name": "Fried Egg (Light Oil)",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 egg"
+    },
+    "seed-food-egg-steamed": {
+      "name": "Steamed Egg Custard",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 bowl"
+    },
+    "seed-food-quail-egg": {
+      "name": "Quail Eggs (Boiled)",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "5 eggs"
+    },
+    "seed-food-milk-whole": {
+      "name": "Whole Milk",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 carton"
+    },
+    "seed-food-milk-skim": {
+      "name": "Skim Milk",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 carton"
+    },
+    "seed-food-milk-lowfat": {
+      "name": "Low-Fat Milk",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 carton"
+    },
+    "seed-food-yogurt-greek-plain": {
+      "name": "Plain Nonfat Greek Yogurt",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 cup"
+    },
+    "seed-food-yogurt-plain": {
+      "name": "Plain Unsweetened Whole Yogurt",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 cup"
+    },
+    "seed-food-yogurt-sweet": {
+      "name": "Sweetened Flavored Yogurt",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 cup"
+    },
+    "seed-food-cheese-cheddar": {
+      "name": "Cheddar Cheese Slice",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 slice"
+    },
+    "seed-food-cheese-cottage": {
+      "name": "Low-Fat Cottage Cheese",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-ham-lean": {
+      "name": "Lean Chicken Sausage / Ham",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "1 link"
+    },
+    "seed-food-bacon": {
+      "name": "Bacon (Pan-Fried)",
+      "category": "Meat, Eggs & Dairy",
+      "defaultServingLabel": "2 slices"
+    },
+    "seed-food-tofu-firm": {
+      "name": "Firm Tofu",
+      "category": "Soy Products",
+      "defaultServingLabel": "1 block"
+    },
+    "seed-food-tofu-soft": {
+      "name": "Soft Tofu",
+      "category": "Soy Products",
+      "defaultServingLabel": "1 pack"
+    },
+    "seed-food-tofu-silk": {
+      "name": "Silken Tofu",
+      "category": "Soy Products",
+      "defaultServingLabel": "1 pack"
+    },
+    "seed-food-tofu-dried": {
+      "name": "Five-Spice Pressed Tofu",
+      "category": "Soy Products",
+      "defaultServingLabel": "2 pieces"
+    },
+    "seed-food-tofu-skin": {
+      "name": "Tofu Skin Sheets",
+      "category": "Soy Products",
+      "defaultServingLabel": "1 sheet"
+    },
+    "seed-food-yuba-dried": {
+      "name": "Rehydrated Bean Curd Sticks (Yuba)",
+      "category": "Soy Products",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-soy-milk-unsweet": {
+      "name": "Unsweetened Soy Milk",
+      "category": "Soy Products",
+      "defaultServingLabel": "1 cup"
+    },
+    "seed-food-soy-milk-sweet": {
+      "name": "Sweetened Soy Milk",
+      "category": "Soy Products",
+      "defaultServingLabel": "1 cup"
+    },
+    "seed-food-edamame": {
+      "name": "Edamame (Shelled)",
+      "category": "Soy Products",
+      "defaultServingLabel": "1 bowl"
+    },
+    "seed-food-chickpea-cooked": {
+      "name": "Chickpeas (Cooked)",
+      "category": "Soy Products",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-red-bean-cooked": {
+      "name": "Adzuki Red Beans (Cooked)",
+      "category": "Soy Products",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-mung-bean-cooked": {
+      "name": "Mung Beans (Cooked)",
+      "category": "Soy Products",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-black-bean-cooked": {
+      "name": "Black Beans (Cooked)",
+      "category": "Soy Products",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-natto": {
+      "name": "Natto",
+      "category": "Soy Products",
+      "defaultServingLabel": "1 pack"
+    },
+    "seed-food-broccoli": {
+      "name": "Broccoli (Boiled/Stir-Fried)",
+      "category": "Vegetables",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-spinach": {
+      "name": "Spinach",
+      "category": "Vegetables",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-bok-choy": {
+      "name": "Bok Choy",
+      "category": "Vegetables",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-lettuce": {
+      "name": "Lettuce",
+      "category": "Vegetables",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-cabbage": {
+      "name": "Green Cabbage",
+      "category": "Vegetables",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-napa-cabbage": {
+      "name": "Napa Cabbage",
+      "category": "Vegetables",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-kale": {
+      "name": "Kale",
+      "category": "Vegetables",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-asparagus": {
+      "name": "Asparagus",
+      "category": "Vegetables",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-cucumber": {
+      "name": "Cucumber",
+      "category": "Vegetables",
+      "defaultServingLabel": "1 medium"
+    },
+    "seed-food-tomato": {
+      "name": "Tomato",
+      "category": "Vegetables",
+      "defaultServingLabel": "1 medium"
+    },
+    "seed-food-cherry-tomato": {
+      "name": "Cherry Tomatoes",
+      "category": "Vegetables",
+      "defaultServingLabel": "10 pcs"
+    },
+    "seed-food-carrot": {
+      "name": "Carrot",
+      "category": "Vegetables",
+      "defaultServingLabel": "1 medium"
+    },
+    "seed-food-bell-pepper": {
+      "name": "Bell Pepper",
+      "category": "Vegetables",
+      "defaultServingLabel": "1 medium"
+    },
+    "seed-food-onion": {
+      "name": "Onion",
+      "category": "Vegetables",
+      "defaultServingLabel": "1/2 onion"
+    },
+    "seed-food-mushroom-shiitake": {
+      "name": "Shiitake Mushrooms (Fresh)",
+      "category": "Vegetables",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-mushroom-enoki": {
+      "name": "Enoki Mushrooms",
+      "category": "Vegetables",
+      "defaultServingLabel": "1 bunch"
+    },
+    "seed-food-mushroom-king": {
+      "name": "King Oyster Mushroom",
+      "category": "Vegetables",
+      "defaultServingLabel": "1 stem"
+    },
+    "seed-food-wood-ear": {
+      "name": "Wood Ear Mushrooms (Soaked)",
+      "category": "Vegetables",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-celery": {
+      "name": "Celery",
+      "category": "Vegetables",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-eggplant": {
+      "name": "Eggplant (Raw)",
+      "category": "Vegetables",
+      "defaultServingLabel": "1 medium"
+    },
+    "seed-food-zucchini": {
+      "name": "Zucchini",
+      "category": "Vegetables",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-cauliflower": {
+      "name": "Cauliflower",
+      "category": "Vegetables",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-green-beans": {
+      "name": "Green Beans",
+      "category": "Vegetables",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-bean-sprouts": {
+      "name": "Mung Bean Sprouts",
+      "category": "Vegetables",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-lotus-root": {
+      "name": "Lotus Root",
+      "category": "Vegetables",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-radish-white": {
+      "name": "Daikon Radish",
+      "category": "Vegetables",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-apple": {
+      "name": "Apple",
+      "category": "Fruits",
+      "defaultServingLabel": "1 medium"
+    },
+    "seed-food-banana": {
+      "name": "Banana",
+      "category": "Fruits",
+      "defaultServingLabel": "1 medium"
+    },
+    "seed-food-orange": {
+      "name": "Orange",
+      "category": "Fruits",
+      "defaultServingLabel": "1 medium"
+    },
+    "seed-food-blueberry": {
+      "name": "Blueberries",
+      "category": "Fruits",
+      "defaultServingLabel": "1 pack"
+    },
+    "seed-food-strawberry": {
+      "name": "Strawberries",
+      "category": "Fruits",
+      "defaultServingLabel": "10 berries"
+    },
+    "seed-food-kiwi": {
+      "name": "Kiwi",
+      "category": "Fruits",
+      "defaultServingLabel": "1 medium"
+    },
+    "seed-food-watermelon": {
+      "name": "Watermelon",
+      "category": "Fruits",
+      "defaultServingLabel": "1 wedge"
+    },
+    "seed-food-grape": {
+      "name": "Grapes",
+      "category": "Fruits",
+      "defaultServingLabel": "1 small bunch"
+    },
+    "seed-food-pear": {
+      "name": "Pear",
+      "category": "Fruits",
+      "defaultServingLabel": "1 medium"
+    },
+    "seed-food-peach": {
+      "name": "Peach",
+      "category": "Fruits",
+      "defaultServingLabel": "1 medium"
+    },
+    "seed-food-mango": {
+      "name": "Mango",
+      "category": "Fruits",
+      "defaultServingLabel": "1 medium"
+    },
+    "seed-food-dragon-fruit": {
+      "name": "Dragon Fruit",
+      "category": "Fruits",
+      "defaultServingLabel": "1/2 fruit"
+    },
+    "seed-food-grapefruit": {
+      "name": "Grapefruit",
+      "category": "Fruits",
+      "defaultServingLabel": "1/2 fruit"
+    },
+    "seed-food-pomelo": {
+      "name": "Pomelo",
+      "category": "Fruits",
+      "defaultServingLabel": "2 segments"
+    },
+    "seed-food-cantaloupe": {
+      "name": "Cantaloupe",
+      "category": "Fruits",
+      "defaultServingLabel": "1 wedge"
+    },
+    "seed-food-pineapple": {
+      "name": "Pineapple",
+      "category": "Fruits",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-cherry": {
+      "name": "Cherries",
+      "category": "Fruits",
+      "defaultServingLabel": "10 cherries"
+    },
+    "seed-food-avocado": {
+      "name": "Avocado",
+      "category": "Fruits",
+      "defaultServingLabel": "1/2 fruit"
+    },
+    "seed-food-lemon": {
+      "name": "Lemon",
+      "category": "Fruits",
+      "defaultServingLabel": "1 slice"
+    },
+    "seed-food-pomegranate": {
+      "name": "Pomegranate",
+      "category": "Fruits",
+      "defaultServingLabel": "1/2 fruit"
+    },
+    "seed-food-tangerine": {
+      "name": "Tangerine / Mandarin",
+      "category": "Fruits",
+      "defaultServingLabel": "2 small"
+    },
+    "seed-food-jujube-fresh": {
+      "name": "Fresh Jujube Dates",
+      "category": "Fruits",
+      "defaultServingLabel": "5 pcs"
+    },
+    "seed-food-almond": {
+      "name": "Almonds (Raw/Plain)",
+      "category": "Nuts & Oils",
+      "defaultServingLabel": "1 small handful"
+    },
+    "seed-food-walnut": {
+      "name": "Walnut Halves",
+      "category": "Nuts & Oils",
+      "defaultServingLabel": "2 walnuts"
+    },
+    "seed-food-cashew": {
+      "name": "Cashews (Plain)",
+      "category": "Nuts & Oils",
+      "defaultServingLabel": "1 small handful"
+    },
+    "seed-food-peanut": {
+      "name": "Roasted Peanuts (Plain)",
+      "category": "Nuts & Oils",
+      "defaultServingLabel": "1 small handful"
+    },
+    "seed-food-peanut-butter": {
+      "name": "Unsweetened Peanut Butter",
+      "category": "Nuts & Oils",
+      "defaultServingLabel": "1 tbsp"
+    },
+    "seed-food-pistachio": {
+      "name": "Pistachios",
+      "category": "Nuts & Oils",
+      "defaultServingLabel": "1 small handful"
+    },
+    "seed-food-chia-seeds": {
+      "name": "Chia Seeds",
+      "category": "Nuts & Oils",
+      "defaultServingLabel": "1 tbsp"
+    },
+    "seed-food-black-sesame": {
+      "name": "Black Sesame Seeds",
+      "category": "Nuts & Oils",
+      "defaultServingLabel": "1 tbsp"
+    },
+    "seed-food-olive-oil": {
+      "name": "Extra Virgin Olive Oil",
+      "category": "Nuts & Oils",
+      "defaultServingLabel": "1 tsp"
+    },
+    "seed-food-cooking-oil": {
+      "name": "Vegetable Cooking Oil",
+      "category": "Nuts & Oils",
+      "defaultServingLabel": "1 tbsp"
+    },
+    "seed-food-butter": {
+      "name": "Butter",
+      "category": "Nuts & Oils",
+      "defaultServingLabel": "1 pat"
+    },
+    "seed-food-dark-chocolate-85": {
+      "name": "85% Dark Chocolate",
+      "category": "Nuts & Oils",
+      "defaultServingLabel": "2 squares"
+    },
+    "seed-food-whey-protein": {
+      "name": "Whey Protein Powder",
+      "category": "Drinks & Supplements",
+      "defaultServingLabel": "1 scoop"
+    },
+    "seed-food-whey-isolate": {
+      "name": "Whey Protein Isolate",
+      "category": "Drinks & Supplements",
+      "defaultServingLabel": "1 scoop"
+    },
+    "seed-food-casein-protein": {
+      "name": "Casein Protein Powder",
+      "category": "Drinks & Supplements",
+      "defaultServingLabel": "1 scoop"
+    },
+    "seed-food-plant-protein": {
+      "name": "Plant Protein Powder",
+      "category": "Drinks & Supplements",
+      "defaultServingLabel": "1 scoop"
+    },
+    "seed-food-protein-bar": {
+      "name": "Protein Bar",
+      "category": "Drinks & Supplements",
+      "defaultServingLabel": "1 bar"
+    },
+    "seed-food-americano": {
+      "name": "Americano (Unsweetened)",
+      "category": "Drinks & Supplements",
+      "defaultServingLabel": "1 cup"
+    },
+    "seed-food-latte-unsweet": {
+      "name": "Unsweetened Latte (Whole Milk)",
+      "category": "Drinks & Supplements",
+      "defaultServingLabel": "1 cup"
+    },
+    "seed-food-oat-latte": {
+      "name": "Oat Milk Latte (Unsweetened)",
+      "category": "Drinks & Supplements",
+      "defaultServingLabel": "1 cup"
+    },
+    "seed-food-coconut-water": {
+      "name": "Pure Coconut Water",
+      "category": "Drinks & Supplements",
+      "defaultServingLabel": "1 bottle"
+    },
+    "seed-food-milk-tea-less-sugar": {
+      "name": "Milk Tea (Less Sugar)",
+      "category": "Drinks & Supplements",
+      "defaultServingLabel": "1 cup"
+    },
+    "seed-food-electrolyte-drink": {
+      "name": "Electrolyte Sports Drink",
+      "category": "Drinks & Supplements",
+      "defaultServingLabel": "1 bottle"
+    },
+    "seed-food-tomato-egg-stirfry": {
+      "name": "Tomato & Egg Stir-Fry",
+      "category": "Common Meals",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-kung-pao-chicken": {
+      "name": "Kung Pao Chicken",
+      "category": "Common Meals",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-beef-noodle-soup": {
+      "name": "Lanzhou Beef Noodle Soup",
+      "category": "Common Meals",
+      "defaultServingLabel": "1 bowl"
+    },
+    "seed-food-braised-chicken-rice": {
+      "name": "Braised Chicken with Rice",
+      "category": "Common Meals",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-boiled-fish-spicy": {
+      "name": "Sichuan Poached Fish (Drained)",
+      "category": "Common Meals",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-shredded-pork-garlic": {
+      "name": "Yu-Xiang Shredded Pork",
+      "category": "Common Meals",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-mapo-tofu": {
+      "name": "Mapo Tofu",
+      "category": "Common Meals",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-stirfry-greens": {
+      "name": "Stir-Fried Seasonal Greens (Light Oil)",
+      "category": "Common Meals",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-chicken-salad": {
+      "name": "Chicken Breast Salad (Vinaigrette)",
+      "category": "Common Meals",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-beef-salad": {
+      "name": "Beef & Soba Grain Bowl",
+      "category": "Common Meals",
+      "defaultServingLabel": "1 serving"
+    },
+    "seed-food-jianbing": {
+      "name": "Jianbing Savory Crepe (w/ Egg)",
+      "category": "Common Meals",
+      "defaultServingLabel": "1 crepe"
+    },
+    "seed-food-baozi-pork": {
+      "name": "Steamed Pork Bun (Baozi)",
+      "category": "Common Meals",
+      "defaultServingLabel": "1 bun"
+    },
+    "seed-food-baozi-veg": {
+      "name": "Steamed Vegetable Bun (Baozi)",
+      "category": "Common Meals",
+      "defaultServingLabel": "1 bun"
+    },
+    "seed-food-tea-egg": {
+      "name": "Tea Egg",
+      "category": "Common Meals",
+      "defaultServingLabel": "1 egg"
+    }
+  }
+}

@@ -57,10 +57,10 @@ public struct TrendsView: View {
     public var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                Picker("时间范围", selection: $store.trendsRangeDays) {
-                    Text("7 天").tag(7)
-                    Text("30 天").tag(30)
-                    Text("90 天").tag(90)
+                Picker(L10n.t("trends.range.picker"), selection: $store.trendsRangeDays) {
+                    Text(L10n.f("trends.range.days", 7)).tag(7)
+                    Text(L10n.f("trends.range.days", 30)).tag(30)
+                    Text(L10n.f("trends.range.days", 90)).tag(90)
                 }
                 .pickerStyle(.segmented)
                 .onChange(of: store.trendsRangeDays) { _, _ in
@@ -86,11 +86,11 @@ public struct TrendsView: View {
     private var muscleHeatmapCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label("近 7 日肌群训练热力图", systemImage: "flame.fill")
+                Label(L10n.t("trends.heatmap.title"), systemImage: "flame.fill")
                     .font(.headline)
                     .foregroundStyle(AppTheme.coralAccent)
                 Spacer()
-                Text("主练 1.0 · 次练 0.5")
+                Text(L10n.t("trends.heatmap.weight_hint"))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -112,7 +112,7 @@ public struct TrendsView: View {
                 .sorted { $0.effectiveSets > $1.effectiveSets }
 
             if activeMuscles.isEmpty {
-                Text("近 7 天暂无有效力量训练组，完成一次训练后自动点亮对应肌群。")
+                Text(L10n.t("trends.heatmap.empty"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
@@ -122,10 +122,10 @@ public struct TrendsView: View {
                             Circle()
                                 .fill(AppTheme.heatColor(level: score.heatLevel))
                                 .frame(width: 8, height: 8)
-                            Text(score.muscle.zhName)
+                            Text(score.muscle.localizedName())
                                 .font(.caption)
                             Spacer()
-                            Text(String(format: "%.1f组", score.effectiveSets))
+                            Text(L10n.f("trends.sets_decimal", score.effectiveSets))
                                 .font(.caption2.monospacedDigit())
                                 .foregroundStyle(.secondary)
                         }
@@ -143,17 +143,17 @@ public struct TrendsView: View {
     private var weightTrendCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("体重趋势 (kg)", systemImage: "scalemass.fill")
+                Label(L10n.t("trends.weight.title"), systemImage: "scalemass.fill")
                     .font(.headline)
                 Spacer()
-                Text("含 7 日移动均线")
+                Text(L10n.t("trends.weight.ma7_hint"))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
 
             if let bmi = store.latestBMI {
                 HStack(spacing: 8) {
-                    Text("当前 BMI")
+                    Text(L10n.t("trends.weight.current_bmi"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Text(bmi.formattedValue)
@@ -161,11 +161,11 @@ public struct TrendsView: View {
                     BMIStatusPill(category: bmi.category)
                     Spacer()
                     if let targetBMI = store.targetBMI {
-                        Text("目标 BMI \(targetBMI.formattedValue)")
+                        Text(L10n.f("trends.weight.target_bmi", targetBMI.formattedValue))
                             .font(.caption2.monospacedDigit())
                             .foregroundStyle(.secondary)
                     } else {
-                        Text("正常 18.5–23.9")
+                        Text(L10n.t("trends.weight.normal_bmi_range"))
                             .font(.caption2.monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
@@ -175,7 +175,7 @@ public struct TrendsView: View {
                 .background(AppTheme.subtleFill)
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             } else if store.latestWeightKg != nil {
-                Text("填写身高后自动展示 BMI 数值与状态（可在首页体重卡或设置中补填）。")
+                Text(L10n.t("trends.weight.bmi_missing_height"))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -186,7 +186,7 @@ public struct TrendsView: View {
             }
 
             if datedWeights.isEmpty {
-                Text("暂无体重记录，可在首页手动补录或连接 Apple Health 同步。")
+                Text(L10n.t("trends.weight.empty"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 20)
@@ -195,24 +195,24 @@ public struct TrendsView: View {
                     ForEach(datedWeights, id: \.point.dateKey) { entry in
                         if datedWeights.count == 1 {
                             PointMark(
-                                x: .value("日期", entry.date),
-                                y: .value("体重", entry.point.weightKg)
+                                x: .value(L10n.t("chart.axis.date"), entry.date),
+                                y: .value(L10n.t("chart.axis.weight"), entry.point.weightKg)
                             )
                             .foregroundStyle(AppTheme.coralAccent)
                             .symbolSize(60)
                         } else {
                             LineMark(
-                                x: .value("日期", entry.date),
-                                y: .value("体重", entry.point.weightKg),
-                                series: .value("类型", "每日体重")
+                                x: .value(L10n.t("chart.axis.date"), entry.date),
+                                y: .value(L10n.t("chart.axis.weight"), entry.point.weightKg),
+                                series: .value(L10n.t("chart.axis.series"), L10n.t("chart.series.daily_weight"))
                             )
                             .foregroundStyle(AppTheme.waterBlue.opacity(0.6))
                             .symbol(Circle())
 
                             LineMark(
-                                x: .value("日期", entry.date),
-                                y: .value("7日均线", entry.point.movingAverage7dKg),
-                                series: .value("类型", "7日均线")
+                                x: .value(L10n.t("chart.axis.date"), entry.date),
+                                y: .value(L10n.t("chart.series.ma7"), entry.point.movingAverage7dKg),
+                                series: .value(L10n.t("chart.axis.series"), L10n.t("chart.series.ma7"))
                             )
                             .foregroundStyle(AppTheme.coralAccent)
                             .lineStyle(StrokeStyle(lineWidth: 2.5))
@@ -220,7 +220,7 @@ public struct TrendsView: View {
                     }
 
                     if let target = store.userProfile.targetWeightKg {
-                        RuleMark(y: .value("目标体重", target))
+                        RuleMark(y: .value(L10n.t("chart.series.target_weight"), target))
                             .foregroundStyle(AppTheme.nutritionGreen)
                             .lineStyle(StrokeStyle(lineWidth: 1.2, dash: [5, 4]))
                     }
@@ -261,29 +261,29 @@ public struct TrendsView: View {
 
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("睡眠时长 (小时)", systemImage: "moon.zzz.fill")
+                Label(L10n.t("trends.sleep.title"), systemImage: "moon.zzz.fill")
                     .font(.headline)
                     .foregroundStyle(AppTheme.sleepIndigo)
                 Spacer()
-                Text(String(format: "目标 %.1fh", targetHours))
+                Text(L10n.f("trends.sleep.target_hours", targetHours))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
 
             if datedSleeps.isEmpty {
-                Text("暂无睡眠记录，支持通过首页手动补录或快捷指令自动同步。")
+                Text(L10n.t("trends.sleep.empty"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 20)
             } else {
                 HStack(spacing: 10) {
-                    Text("区间平均")
+                    Text(L10n.t("trends.sleep.period_avg"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Text("\(avgMinutes / 60)h \(avgMinutes % 60)m")
                         .font(.subheadline.bold().monospacedDigit())
                     Spacer()
-                    Text("达标 \(metTargetCount) / \(datedSleeps.count) 晚")
+                    Text(L10n.f("trends.sleep.goal_met_nights", metTargetCount, datedSleeps.count))
                         .font(.caption2.weight(.semibold).monospacedDigit())
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
@@ -307,11 +307,11 @@ public struct TrendsView: View {
                         ForEach(entry.segments) { seg in
                             let isTop = seg.stage == entry.segments.last?.stage
                             let bar = BarMark(
-                                x: .value("日期", entry.date, unit: .day),
-                                y: .value("小时", seg.hours),
+                                x: .value(L10n.t("chart.axis.date"), entry.date, unit: .day),
+                                y: .value(L10n.t("chart.axis.hours"), seg.hours),
                                 width: barMarkWidth
                             )
-                            .foregroundStyle(by: .value("睡眠分期", seg.stage.zhLabel))
+                            .foregroundStyle(by: .value(L10n.t("chart.axis.sleep_stage"), seg.stage.localizedLabel()))
                             .cornerRadius(isTop ? 4 : 0)
 
                             if isTop && store.trendsRangeDays <= 7 {
@@ -326,15 +326,15 @@ public struct TrendsView: View {
                         }
                     }
 
-                    RuleMark(y: .value("目标", targetHours))
+                    RuleMark(y: .value(L10n.t("chart.axis.target"), targetHours))
                         .foregroundStyle(AppTheme.nutritionGreen)
                         .lineStyle(StrokeStyle(lineWidth: 1.2, dash: [5, 4]))
                 }
                 .chartForegroundStyleScale([
-                    SleepChartStage.deep.zhLabel: Self.sleepStageColor(.deep),
-                    SleepChartStage.core.zhLabel: Self.sleepStageColor(.core),
-                    SleepChartStage.rem.zhLabel: Self.sleepStageColor(.rem),
-                    SleepChartStage.other.zhLabel: Self.sleepStageColor(.other),
+                    SleepChartStage.deep.localizedLabel(): Self.sleepStageColor(.deep),
+                    SleepChartStage.core.localizedLabel(): Self.sleepStageColor(.core),
+                    SleepChartStage.rem.localizedLabel(): Self.sleepStageColor(.rem),
+                    SleepChartStage.other.localizedLabel(): Self.sleepStageColor(.other),
                 ])
                 .chartLegend(.hidden)
                 .chartXScale(domain: chartDateDomain)
@@ -354,7 +354,7 @@ public struct TrendsView: View {
                             RoundedRectangle(cornerRadius: 2)
                                 .fill(Self.sleepStageColor(stage))
                                 .frame(width: 8, height: 8)
-                            Text(stage.zhLabel)
+                            Text(stage.localizedLabel())
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                         }
@@ -366,17 +366,17 @@ public struct TrendsView: View {
                    latest.deepMinutes != nil || latest.remMinutes != nil || latest.coreMinutes != nil {
                     let denom = max(1, latest.totalMinutes)
                     HStack(spacing: 10) {
-                        Text("最近一晚：")
+                        Text(L10n.t("trends.sleep.last_night_prefix"))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                         if let deep = latest.deepMinutes {
                             let pct = Int((Double(deep) / Double(denom) * 100.0).rounded())
-                            Text("深睡 \(deep)m (\(pct)%)")
+                            Text(L10n.f("trends.sleep.deep_value", deep, pct))
                                 .font(.caption2.weight(.semibold).monospacedDigit())
                                 .foregroundStyle(Self.sleepStageColor(.deep))
                         }
                         if let core = latest.coreMinutes {
-                            Text("核心 \(core)m")
+                            Text(L10n.f("trends.sleep.core_value", core))
                                 .font(.caption2.monospacedDigit())
                                 .foregroundStyle(.secondary)
                         }
@@ -420,25 +420,25 @@ public struct TrendsView: View {
 
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("训练总容量趋势 (kg)", systemImage: "chart.bar.fill")
+                Label(L10n.t("trends.volume.title"), systemImage: "chart.bar.fill")
                     .font(.headline)
                     .foregroundStyle(AppTheme.coralAccent)
                 Spacer()
-                Text("共 \(store.recentSessions.count) 次训练")
+                Text(L10n.f("trends.volume.session_count", store.recentSessions.count))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
 
             if volumeByDay.isEmpty {
-                Text("当前时间范围内暂无力量训练记录。")
+                Text(L10n.t("trends.volume.empty"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 16)
             } else {
                 Chart(volumeByDay, id: \.dateKey) { entry in
                     BarMark(
-                        x: .value("日期", entry.date, unit: .day),
-                        y: .value("容量", entry.volumeKg),
+                        x: .value(L10n.t("chart.axis.date"), entry.date, unit: .day),
+                        y: .value(L10n.t("chart.axis.volume"), entry.volumeKg),
                         width: barMarkWidth
                     )
                     .foregroundStyle(AppTheme.coralAccent.gradient)
@@ -460,7 +460,7 @@ public struct TrendsView: View {
     private var aiDigestCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("AI 趋势小结", systemImage: "sparkles")
+                Label(L10n.t("trends.ai.title"), systemImage: "sparkles")
                     .font(.headline)
                     .foregroundStyle(AppTheme.coralAccent)
                 Spacer()
@@ -470,7 +470,7 @@ public struct TrendsView: View {
                     if isGeneratingDigest {
                         ProgressView()
                     } else {
-                        Text(digest == nil ? "生成小结" : "重新生成")
+                        Text(digest == nil ? L10n.t("trends.ai.generate") : L10n.t("trends.ai.regenerate"))
                             .font(.caption.weight(.semibold))
                             .padding(.horizontal, 10)
                             .padding(.vertical, 5)
@@ -510,7 +510,7 @@ public struct TrendsView: View {
                     }
                 }
             } else {
-                Text("仅将本周期的脱敏统计汇总发送给你配置的模型接口，生成精简中文建议。")
+                Text(L10n.t("trends.ai.privacy_note"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -549,15 +549,16 @@ public struct TrendsView: View {
                   let bmi = BodyMetricsCalculator.bmi(weightKg: w, heightCm: h) else {
                 return nil
             }
-            return String(format: "%.1f（%@）", bmi.value, bmi.category.zhLabel)
+            return L10n.f("trends.bmi_summary_format", bmi.value, bmi.category.localizedLabel())
         }()
 
+        let sep = L10n.t("common.list_separator")
         let activeMuscles = MuscleGroup.allCases
             .compactMap { m -> String? in
                 guard let s = store.sevenDayHeatmap[m], s.effectiveSets > 0 else { return nil }
-                return "\(m.zhName)\(String(format: "%.1f", s.effectiveSets))组"
+                return L10n.f("trends.muscle_sets_item", m.localizedName(), s.effectiveSets)
             }
-            .joined(separator: "、")
+            .joined(separator: sep)
 
         let input = AICoachWeeklyDigestInput(
             rangeDays: store.trendsRangeDays,
@@ -569,7 +570,7 @@ public struct TrendsView: View {
             weightDeltaKg: weightDelta,
             bmiSummary: bmiSummary,
             dailyKcalTarget: store.userProfile.dailyKcalTarget,
-            activeMusclesSummary: activeMuscles.isEmpty ? "暂无" : activeMuscles
+            activeMusclesSummary: activeMuscles.isEmpty ? L10n.t("common.none") : activeMuscles
         )
 
         do {

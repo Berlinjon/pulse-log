@@ -1,0 +1,8 @@
+"app.startup.db_error" = "Database Initialization Failed";
+"app.startup.subtitle" = "Minimalist Fitness";
+"app.startup.loading_catalog" = "Loading 697 exercises...";
+"watch.set.weighted" = "Set %d · %@ kg × %d reps";
+"watch.set.bodyweight_added" = "Set %d · +%@ kg × %d reps";
+"watch.set.bodyweight" = "Set %d · BW × %d reps";
+"watch.set.duration" = "Set %d · %d s";
+"watch.set.cardio" = "Set %d · %d min";

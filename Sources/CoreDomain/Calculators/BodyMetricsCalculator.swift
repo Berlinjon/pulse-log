@@ -15,6 +15,15 @@ public enum BMICategory: String, Codable, Sendable, Equatable, CaseIterable {
         case .obese: return "肥胖"
         }
     }
+
+    public func localizedLabel(for language: AppLanguage = .current) -> String {
+        switch self {
+        case .underweight: return localizedString("bmi.underweight", bundle: .module, language: language)
+        case .normal: return localizedString("bmi.normal", bundle: .module, language: language)
+        case .overweight: return localizedString("bmi.overweight", bundle: .module, language: language)
+        case .obese: return localizedString("bmi.obese", bundle: .module, language: language)
+        }
+    }
 }
 
 public struct BMIResult: Sendable, Equatable {
@@ -119,6 +128,15 @@ public enum SleepChartStage: String, CaseIterable, Sendable, Equatable, Hashable
         case .core: return "核心"
         case .rem: return "REM"
         case .other: return "浅睡/未分期"
+        }
+    }
+
+    public func localizedLabel(for language: AppLanguage = .current) -> String {
+        switch self {
+        case .deep: return localizedString("sleep.stage.deep", bundle: .module, language: language)
+        case .core: return localizedString("sleep.stage.core", bundle: .module, language: language)
+        case .rem: return localizedString("sleep.stage.rem", bundle: .module, language: language)
+        case .other: return localizedString("sleep.stage.other", bundle: .module, language: language)
         }
     }
 }

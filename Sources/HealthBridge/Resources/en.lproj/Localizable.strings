@@ -1,0 +1,26 @@
+/* Health Providers */
+"health.provider.coremotion" = "iPhone Motion Coprocessor (Free Account)";
+"health.provider.healthkit" = "Apple Health Direct";
+
+/* Shortcuts Sync Summary */
+"shortcuts.summary.sleep" = "%d sleep";
+"shortcuts.summary.workout" = "%d workout(s)";
+"shortcuts.summary.metric" = "%d body metric(s)";
+"shortcuts.summary.separator" = ", ";
+"shortcuts.summary.empty" = "No importable data found";
+"shortcuts.summary.prefix" = "Imported from Shortcuts: %@";
+
+/* External Activity Types */
+"activity.swimming" = "Swimming";
+"activity.running" = "Running";
+"activity.cycling" = "Cycling";
+"activity.walking" = "Walking";
+"activity.yoga" = "Yoga";
+"activity.hiking" = "Hiking";
+"activity.hiit" = "HIIT";
+"activity.strength" = "Strength Training";
+"activity.badminton" = "Badminton";
+"activity.basketball" = "Basketball";
+"activity.stationary" = "Stationary";
+"activity.automotive" = "Driving";
+"activity.other" = "Workout";

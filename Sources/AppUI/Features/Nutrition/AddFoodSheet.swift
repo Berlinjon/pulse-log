@@ -1,5 +1,6 @@
 import SwiftUI
 import CoreDomain
+import MoveKitCatalog
 
 public struct AddFoodSheet: View {
     @Bindable public var store: AppStore
@@ -7,9 +8,17 @@ public struct AddFoodSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     enum EntryMode: String, CaseIterable {
-        case library = "食物库"
-        case quick = "3秒快记"
-        case custom = "自建食物"
+        case library
+        case quick
+        case custom
+
+        var title: String {
+            switch self {
+            case .library: return L10n.t("add_food.mode.library")
+            case .quick: return L10n.t("add_food.mode.quick")
+            case .custom: return L10n.t("add_food.mode.custom")
+            }
+        }
     }
 
     @State private var mode: EntryMode = .library
@@ -39,15 +48,20 @@ public struct AddFoodSheet: View {
 
     private var searchResults: [FoodItem] {
         _ = store.catalogRevision
-        return (try? store.nutritionRepo.searchFoods(query: query, favoritesOnly: favoritesOnly, limit: 60)) ?? []
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty {
+            return (try? store.nutritionRepo.searchFoods(query: "", favoritesOnly: favoritesOnly, limit: 60)) ?? []
+        }
+        let all = (try? store.nutritionRepo.searchFoods(query: "", favoritesOnly: favoritesOnly, limit: 500)) ?? []
+        return Array(all.filter { LocalizedCatalog.shared.matchesSearch(food: $0, query: trimmed) }.prefix(60))
     }
 
     public var body: some View {
         NavigationStack {
             VStack(spacing: 10) {
-                Picker("方式", selection: $mode) {
+                Picker(L10n.t("add_food.mode_picker"), selection: $mode) {
                     ForEach(EntryMode.allCases, id: \.self) { m in
-                        Text(m.rawValue).tag(m)
+                        Text(m.title).tag(m)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -62,10 +76,10 @@ public struct AddFoodSheet: View {
                     customFoodForm
                 }
             }
-            .navigationTitle("记录\(mealType.zhTitle)")
+            .navigationTitle(L10n.f("add_food.title", mealType.localizedTitle))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("关闭") { dismiss() }
+                    Button(L10n.t("common.close")) { dismiss() }
                 }
             }
         }
@@ -74,7 +88,7 @@ public struct AddFoodSheet: View {
     private var libraryView: some View {
         VStack(spacing: 8) {
             HStack {
-                TextField("搜索 167 种中文食物（如 鸡胸肉 / 米饭）", text: $query)
+                TextField(L10n.t("add_food.search_placeholder"), text: $query)
                     .textFieldStyle(.roundedBorder)
                 Button {
                     favoritesOnly.toggle()
@@ -89,15 +103,15 @@ public struct AddFoodSheet: View {
             if let food = selectedFood {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text(food.name)
+                        Text(LocalizedCatalog.shared.localizedName(for: food))
                             .font(.headline)
                         Spacer()
-                        Text("默认：\(food.defaultServingLabel) (\(Int(food.defaultServingG))g)")
+                        Text(L10n.f("add_food.default_serving", LocalizedCatalog.shared.localizedServingLabel(for: food), Int(food.defaultServingG)))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                     HStack {
-                        Text("克数 (g)")
+                        Text(L10n.t("add_food.grams_label"))
                         TextField("100", value: $grams, format: .number)
                             .textFieldStyle(.roundedBorder)
                             .frame(width: 90)
@@ -110,7 +124,7 @@ public struct AddFoodSheet: View {
                         try? store.addFoodMeal(food: food, mealType: mealType, grams: grams)
                         dismiss()
                     } label: {
-                        Text("确认记入\(mealType.zhTitle)")
+                        Text(L10n.f("add_food.confirm_log", mealType.localizedTitle))
                             .font(.subheadline.weight(.semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
@@ -131,9 +145,9 @@ public struct AddFoodSheet: View {
                         grams = food.defaultServingG
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(food.name)
+                            Text(LocalizedCatalog.shared.localizedName(for: food))
                                 .font(.subheadline.weight(.medium))
-                            Text("\(food.category) · \(Int(food.kcalPer100g)) kcal/100g · 蛋白 \(String(format: "%.1f", food.proteinG))g")
+                            Text(L10n.f("add_food.item_meta", LocalizedCatalog.shared.localizedCategory(for: food), Int(food.kcalPer100g), food.proteinG))
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                         }
@@ -158,27 +172,27 @@ public struct AddFoodSheet: View {
 
     private var quickEntryForm: some View {
         Form {
-            Section("纯快速记热量（名称与营养素均可留空）") {
-                TextField("名称（可选，如 外卖盖饭）", text: $quickName)
-                TextField("热量 kcal（必填）", text: $quickKcalText)
+            Section(L10n.t("add_food.quick.section")) {
+                TextField(L10n.t("add_food.quick.name_placeholder"), text: $quickName)
+                TextField(L10n.t("add_food.quick.kcal_placeholder"), text: $quickKcalText)
                     #if os(iOS)
                     .keyboardType(.decimalPad)
                     #endif
-                TextField("蛋白质 g（选填）", text: $quickProteinText)
+                TextField(L10n.t("add_food.quick.protein_placeholder"), text: $quickProteinText)
                     #if os(iOS)
                     .keyboardType(.decimalPad)
                     #endif
-                TextField("碳水 g（选填）", text: $quickCarbsText)
+                TextField(L10n.t("add_food.quick.carbs_placeholder"), text: $quickCarbsText)
                     #if os(iOS)
                     .keyboardType(.decimalPad)
                     #endif
-                TextField("脂肪 g（选填）", text: $quickFatText)
+                TextField(L10n.t("add_food.quick.fat_placeholder"), text: $quickFatText)
                     #if os(iOS)
                     .keyboardType(.decimalPad)
                     #endif
             }
             Section {
-                Button("立即记入\(mealType.zhTitle)") {
+                Button(L10n.f("add_food.quick.submit", mealType.localizedTitle)) {
                     if let kcal = Double(quickKcalText.trimmingCharacters(in: .whitespaces)), kcal > 0 {
                         try? store.addQuickCalorieMeal(
                             name: quickName,
@@ -199,27 +213,27 @@ public struct AddFoodSheet: View {
 
     private var customFoodForm: some View {
         Form {
-            Section("创建常用自定义食物（每 100g）") {
-                TextField("食物名称（如 自制燕麦碗）", text: $customName)
-                TextField("热量 kcal / 100g", text: $customKcalText)
-                TextField("蛋白 g / 100g", text: $customProteinText)
-                TextField("碳水 g / 100g", text: $customCarbsText)
-                TextField("脂肪 g / 100g", text: $customFatText)
+            Section(L10n.t("add_food.custom.section")) {
+                TextField(L10n.t("add_food.custom.name_placeholder"), text: $customName)
+                TextField(L10n.t("add_food.custom.kcal_placeholder"), text: $customKcalText)
+                TextField(L10n.t("add_food.custom.protein_placeholder"), text: $customProteinText)
+                TextField(L10n.t("add_food.custom.carbs_placeholder"), text: $customCarbsText)
+                TextField(L10n.t("add_food.custom.fat_placeholder"), text: $customFatText)
             }
             Section {
-                Button("保存并记入\(mealType.zhTitle)") {
+                Button(L10n.f("add_food.custom.submit", mealType.localizedTitle)) {
                     let trimmed = customName.trimmingCharacters(in: .whitespacesAndNewlines)
                     guard !trimmed.isEmpty, let kcal = Double(customKcalText), kcal >= 0 else { return }
                     let nowMs = DateKey.nowUnixMs()
                     let food = FoodItem(
                         id: UUID().uuidString,
                         name: trimmed,
-                        category: "自定义",
+                        category: L10n.t("add_food.custom.category"),
                         kcalPer100g: kcal,
                         proteinG: Double(customProteinText) ?? 0,
                         carbsG: Double(customCarbsText) ?? 0,
                         fatG: Double(customFatText) ?? 0,
-                        defaultServingLabel: "100克",
+                        defaultServingLabel: L10n.t("add_food.custom.default_serving"),
                         defaultServingG: 100,
                         isFavorite: true,
                         isCustom: true,

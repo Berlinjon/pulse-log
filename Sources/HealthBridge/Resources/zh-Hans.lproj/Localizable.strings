@@ -1,0 +1,26 @@
+/* Health Providers */
+"health.provider.coremotion" = "iPhone 运动协处理器（免费账号直读）";
+"health.provider.healthkit" = "Apple Health 直连";
+
+/* Shortcuts Sync Summary */
+"shortcuts.summary.sleep" = "睡眠 %d 条";
+"shortcuts.summary.workout" = "运动 %d 条";
+"shortcuts.summary.metric" = "体征 %d 条";
+"shortcuts.summary.separator" = "、";
+"shortcuts.summary.empty" = "未发现可导入的数据";
+"shortcuts.summary.prefix" = "已从快捷指令导入：%@";
+
+/* External Activity Types */
+"activity.swimming" = "游泳";
+"activity.running" = "慢跑";
+"activity.cycling" = "骑行";
+"activity.walking" = "步行";
+"activity.yoga" = "瑜伽";
+"activity.hiking" = "徒步";
+"activity.hiit" = "HIIT";
+"activity.strength" = "力量训练";
+"activity.badminton" = "羽毛球";
+"activity.basketball" = "篮球";
+"activity.stationary" = "静止";
+"activity.automotive" = "乘车";
+"activity.other" = "运动";

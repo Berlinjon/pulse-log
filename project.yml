@@ -1,6 +1,10 @@
 name: PulseLog
 options:
   bundleIdPrefix: com.pulselog
+  developmentRegion: zh-Hans
+  knownRegions:
+    - zh-Hans
+    - en
   deploymentTarget:
     iOS: "18.0"
   xcodeVersion: "16.0"

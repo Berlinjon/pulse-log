@@ -28,7 +28,9 @@ public final class HealthKitAdapter: HealthDataSourceProtocol, HealthDataSourceD
     private var _healthRepo: HealthMetricsRepository
     private let ownBundleId: String
 
-    public var providerDisplayName: String { "Apple Health 直连" }
+    public var providerDisplayName: String {
+        localizedString("health.provider.healthkit", bundle: .module)
+    }
 
     public var authorizationState: HealthAuthorizationState {
         HKHealthStore.isHealthDataAvailable() ? .notDetermined : .unavailable

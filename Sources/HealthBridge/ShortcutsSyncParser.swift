@@ -38,11 +38,25 @@ public struct ShortcutsSyncResult: Sendable, Equatable {
     }
 
     public var zhSummary: String {
+        localizedSummary(for: .zhHans)
+    }
+
+    public func localizedSummary(for language: AppLanguage = .current) -> String {
         var parts: [String] = []
-        if sleepCount > 0 { parts.append("睡眠 \(sleepCount) 条") }
-        if workoutCount > 0 { parts.append("运动 \(workoutCount) 条") }
-        if bodyMetricCount > 0 { parts.append("体征 \(bodyMetricCount) 条") }
-        return parts.isEmpty ? "未发现可导入的数据" : "已从快捷指令导入：" + parts.joined(separator: "、")
+        if sleepCount > 0 {
+            parts.append(localizedFormat("shortcuts.summary.sleep", bundle: .module, language: language, sleepCount))
+        }
+        if workoutCount > 0 {
+            parts.append(localizedFormat("shortcuts.summary.workout", bundle: .module, language: language, workoutCount))
+        }
+        if bodyMetricCount > 0 {
+            parts.append(localizedFormat("shortcuts.summary.metric", bundle: .module, language: language, bodyMetricCount))
+        }
+        if parts.isEmpty {
+            return localizedString("shortcuts.summary.empty", bundle: .module, language: language)
+        }
+        let sep = localizedString("shortcuts.summary.separator", bundle: .module, language: language)
+        return localizedFormat("shortcuts.summary.prefix", bundle: .module, language: language, parts.joined(separator: sep))
     }
 }
 

@@ -7,22 +7,23 @@ public struct WorkoutColumnSpec: Equatable, Sendable {
 }
 
 public enum WorkoutTrackingColumns {
-    public static func spec(for trackingType: ExerciseTrackingType) -> WorkoutColumnSpec {
+    public static func spec(for trackingType: ExerciseTrackingType, language: AppLanguage = .current) -> WorkoutColumnSpec {
         switch trackingType {
         case .weightedReps:
-            return WorkoutColumnSpec(primaryLabel: "kg", secondaryLabel: "次")
+            return WorkoutColumnSpec(primaryLabel: "kg", secondaryLabel: L10n.t("workout.col.reps", language: language))
         case .bodyweightReps:
-            return WorkoutColumnSpec(primaryLabel: "+kg", secondaryLabel: "次")
+            return WorkoutColumnSpec(primaryLabel: "+kg", secondaryLabel: L10n.t("workout.col.reps", language: language))
         case .duration:
-            return WorkoutColumnSpec(primaryLabel: "秒", secondaryLabel: nil)
+            return WorkoutColumnSpec(primaryLabel: L10n.t("workout.col.sec", language: language), secondaryLabel: nil)
         case .cardio:
-            return WorkoutColumnSpec(primaryLabel: "秒", secondaryLabel: "米")
+            return WorkoutColumnSpec(primaryLabel: L10n.t("workout.col.sec", language: language), secondaryLabel: L10n.t("workout.col.meters", language: language))
         }
     }
 }
 
 public struct ActiveWorkoutView: View {
     @Bindable public var store: AppStore
+    @AppStorage("pulselog.autoShow3DOnSetStart") private var autoShow3DOnSetStart: Bool = true
     @State private var showAddExerciseSheet = false
     @State private var detailExercise: Exercise?
     @State private var notes: String = ""
@@ -30,6 +31,10 @@ public struct ActiveWorkoutView: View {
     @State private var showEmptyFinishAlert = false
     @State private var showDiscardAlert = false
     @State private var setTimer = SetActionTimerController()
+    @State private var autoHideTimerTask: Task<Void, Never>?
+    #if os(iOS) && canImport(ExercisePlayer)
+    @State private var active3DFollowContext: Active3DFollowContext?
+    #endif
 
     public init(store: AppStore) {
         self.store = store
@@ -50,10 +55,13 @@ public struct ActiveWorkoutView: View {
     public var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                SetActionCountdownBar(controller: setTimer)
-                    .padding(.horizontal, 16)
-                    .padding(.top, 8)
-                    .padding(.bottom, 6)
+                if setTimer.phase != .idle {
+                    SetActionCountdownBar(controller: setTimer, stopOnDisappear: false)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 8)
+                        .padding(.bottom, 6)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                }
 
                 ScrollView {
                     VStack(spacing: 14) {
@@ -64,7 +72,7 @@ public struct ActiveWorkoutView: View {
                         Button {
                             showAddExerciseSheet = true
                         } label: {
-                            Label("添加动作（697 中文动作库）", systemImage: "plus.circle.fill")
+                            Label(L10n.t("active_workout.add_exercise"), systemImage: "plus.circle.fill")
                                 .font(.subheadline.weight(.semibold))
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
@@ -74,13 +82,13 @@ public struct ActiveWorkoutView: View {
                         }
                         .buttonStyle(.plain)
 
-                        TextField("训练备注（可选）", text: $notes)
+                        TextField(L10n.t("active_workout.notes_placeholder"), text: $notes)
                             .textFieldStyle(.roundedBorder)
 
                         Button(role: .destructive) {
                             showDiscardAlert = true
                         } label: {
-                            Label("放弃本次训练", systemImage: "trash")
+                            Label(L10n.t("active_workout.discard_button"), systemImage: "trash")
                                 .font(.subheadline.weight(.medium))
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
@@ -95,7 +103,8 @@ public struct ActiveWorkoutView: View {
                 }
             }
             .background(AppTheme.pageBackground)
-            .navigationTitle(store.activeSession?.title ?? "训练中")
+            .animation(.easeInOut(duration: 0.24), value: setTimer.phase == .idle)
+            .navigationTitle(store.activeSession?.title ?? L10n.t("active_workout.default_title"))
             .onAppear {
                 if notes.isEmpty, let existingNotes = store.activeSession?.notes {
                     notes = existingNotes
@@ -104,14 +113,49 @@ public struct ActiveWorkoutView: View {
                     completeSetById(completedSetId)
                 }
             }
+            .onDisappear {
+                autoHideTimerTask?.cancel()
+                autoHideTimerTask = nil
+                setTimer.stopAndReset()
+            }
+            .onChange(of: setTimer.phase) { _, newPhase in
+                autoHideTimerTask?.cancel()
+                autoHideTimerTask = nil
+                if newPhase == .finished {
+                    autoHideTimerTask = Task {
+                        try? await Task.sleep(for: .milliseconds(1600))
+                        guard !Task.isCancelled else { return }
+                        if setTimer.phase == .finished {
+                            setTimer.stopAndReset()
+                        }
+                    }
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("收起") {
+                    Button(L10n.t("active_workout.collapse")) {
                         store.isShowingActiveWorkout = false
                     }
                 }
+                #if os(iOS) && canImport(ExercisePlayer)
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        autoShow3DOnSetStart.toggle()
+                        Haptics.light()
+                    } label: {
+                        Image(systemName: autoShow3DOnSetStart ? "cube.fill" : "cube")
+                            .font(.subheadline)
+                            .foregroundStyle(autoShow3DOnSetStart ? AppTheme.coralAccent : .secondary)
+                    }
+                    .accessibilityLabel(
+                        autoShow3DOnSetStart
+                            ? L10n.t("active_workout.3d_follow.a11y_on")
+                            : L10n.t("active_workout.3d_follow.a11y_off")
+                    )
+                }
+                #endif
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完成训练") {
+                    Button(L10n.t("active_workout.finish")) {
                         if completedSetCount == 0 {
                             showEmptyFinishAlert = true
                         } else if incompleteSetCount > 0 {
@@ -125,35 +169,35 @@ public struct ActiveWorkoutView: View {
                 }
             }
             .confirmationDialog(
-                "还有 \(incompleteSetCount) 组未勾选完成",
+                L10n.f("active_workout.incomplete.title", incompleteSetCount),
                 isPresented: $showIncompleteFinishDialog,
                 titleVisibility: .visible
             ) {
-                Button("仅保存已完成的 \(completedSetCount) 组并结束") {
+                Button(L10n.f("active_workout.incomplete.save_completed", completedSetCount)) {
                     try? store.finishActiveWorkout(notes: notes.isEmpty ? nil : notes)
                 }
-                Button("放弃本次训练", role: .destructive) {
+                Button(L10n.t("active_workout.discard_button"), role: .destructive) {
                     try? store.discardActiveWorkout()
                 }
-                Button("继续训练", role: .cancel) {}
+                Button(L10n.t("active_workout.keep_training"), role: .cancel) {}
             } message: {
-                Text("已完成的组会保存；今天再点该计划的「继续」可接着练剩余组数。如果只是短暂休息，也可以点左上角「收起」。")
+                Text(L10n.t("active_workout.incomplete.message"))
             }
-            .alert("还没有已完成组", isPresented: $showEmptyFinishAlert) {
-                Button("放弃本次训练", role: .destructive) {
+            .alert(L10n.t("active_workout.empty.title"), isPresented: $showEmptyFinishAlert) {
+                Button(L10n.t("active_workout.discard_button"), role: .destructive) {
                     try? store.discardActiveWorkout()
                 }
-                Button("继续训练", role: .cancel) {}
+                Button(L10n.t("active_workout.keep_training"), role: .cancel) {}
             } message: {
-                Text("你还没有勾选任何已完成的组。请先勾选完成，或直接放弃本次训练。")
+                Text(L10n.t("active_workout.empty.message"))
             }
-            .alert("确定放弃本次训练？", isPresented: $showDiscardAlert) {
-                Button("放弃并删除", role: .destructive) {
+            .alert(L10n.t("active_workout.discard_confirm.title"), isPresented: $showDiscardAlert) {
+                Button(L10n.t("active_workout.discard_confirm.action"), role: .destructive) {
                     try? store.discardActiveWorkout()
                 }
-                Button("取消", role: .cancel) {}
+                Button(L10n.t("common.cancel"), role: .cancel) {}
             } message: {
-                Text("本次训练已填写的组数将被清除，不会记入历史记录。")
+                Text(L10n.t("active_workout.discard_confirm.message"))
             }
             .sheet(isPresented: $showAddExerciseSheet) {
                 NavigationStack {
@@ -161,10 +205,10 @@ public struct ActiveWorkoutView: View {
                         try? store.appendExerciseToActiveWorkout(selected)
                         showAddExerciseSheet = false
                     }
-                    .navigationTitle("选择动作加入")
+                    .navigationTitle(L10n.t("active_workout.pick_exercise_title"))
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button("关闭") { showAddExerciseSheet = false }
+                            Button(L10n.t("common.close")) { showAddExerciseSheet = false }
                         }
                     }
                 }
@@ -172,11 +216,28 @@ public struct ActiveWorkoutView: View {
             .sheet(item: $detailExercise) { ex in
                 ExerciseDetailView(store: store, exercise: ex)
             }
+            #if os(iOS) && canImport(ExercisePlayer)
+            .sheet(item: $active3DFollowContext) { context in
+                Workout3DFollowSheet(
+                    context: context,
+                    setTimer: setTimer,
+                    onFinishEarly: {
+                        finishCountingSetEarly(setId: context.setId)
+                        active3DFollowContext = nil
+                    },
+                    onDismissToList: {
+                        active3DFollowContext = nil
+                    }
+                )
+                .presentationDragIndicator(.visible)
+            }
+            #endif
         }
     }
 
     private func exerciseCard(_ group: ActiveWorkoutExerciseGroup) -> some View {
         let cols = WorkoutTrackingColumns.spec(for: group.exercise.trackingType)
+        let hasPreviousReference = !group.previousReferenceSets.isEmpty
         return VStack(alignment: .leading, spacing: 10) {
             Button {
                 detailExercise = group.exercise
@@ -185,7 +246,7 @@ public struct ActiveWorkoutView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 6) {
-                            Text(group.exercise.nameZh)
+                            Text(group.exercise.localizedName())
                                 .font(.headline)
                                 .foregroundStyle(.primary)
                             if case .local3DModel = store.mediaProvider.media(for: group.exercise) {
@@ -198,19 +259,14 @@ public struct ActiveWorkoutView: View {
                                     .clipShape(Capsule())
                             }
                         }
-                        Text(group.exercise.primaryMuscles.map(\.zhName).joined(separator: " · "))
+                        Text(group.exercise.primaryMuscles.map { $0.localizedName() }.joined(separator: " · "))
                             .font(.caption)
                             .foregroundStyle(AppTheme.coralAccent)
                     }
                     Spacer()
-                    HStack(spacing: 4) {
-                        Text(group.exercise.trackingType.zhLabel)
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                        Image(systemName: "chevron.right")
-                            .font(.caption2)
-                            .foregroundStyle(.tertiary)
-                    }
+                    Image(systemName: "chevron.right")
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
@@ -219,7 +275,7 @@ public struct ActiveWorkoutView: View {
 
             if group.exercise.trackingType == .weightedReps || group.exercise.trackingType == .bodyweightReps {
                 ExerciseWeightBar(
-                    label: group.exercise.trackingType == .bodyweightReps ? "附加负重" : "重量",
+                    label: group.exercise.trackingType == .bodyweightReps ? L10n.t("active_workout.added_weight") : L10n.t("active_workout.weight"),
                     initialWeightKg: group.sets.compactMap(\.weightKg).first,
                     onCommit: { newWeight in
                         try? store.updateExerciseWeight(exerciseId: group.exercise.id, weightKg: newWeight)
@@ -228,27 +284,34 @@ public struct ActiveWorkoutView: View {
             }
 
             HStack {
-                Text("组").frame(width: 34, alignment: .leading)
-                Text("上次").frame(width: 68, alignment: .leading)
+                Text(L10n.t("workout.col.set")).frame(width: 34, alignment: .leading)
+                if hasPreviousReference {
+                    Text(L10n.t("workout.col.prev")).frame(width: 68, alignment: .leading)
+                }
                 if group.exercise.trackingType == .weightedReps || group.exercise.trackingType == .bodyweightReps {
-                    Text("次").frame(maxWidth: .infinity)
+                    Text(L10n.t("workout.col.reps")).frame(maxWidth: .infinity)
                 } else {
                     Text(cols.primaryLabel).frame(maxWidth: .infinity)
                     if let sec = cols.secondaryLabel {
                         Text(sec).frame(maxWidth: .infinity)
                     }
                 }
-                Text("完成").frame(width: 40)
+                Text(L10n.t("workout.col.done")).frame(width: 40)
             }
             .font(.caption2.weight(.semibold))
             .foregroundStyle(.secondary)
 
             ForEach(Array(group.sets.enumerated()), id: \.element.id) { idx, set in
                 let prev = idx < group.previousReferenceSets.count ? group.previousReferenceSets[idx] : nil
+                let isCounting = setTimer.isCountingSet(set.id)
                 InlineSetRow(
                     set: set,
                     trackingType: group.exercise.trackingType,
                     previousRef: prev,
+                    showPreviousColumn: hasPreviousReference,
+                    isCounting: isCounting,
+                    isPaused: isCounting && setTimer.phase == .paused,
+                    isWarning: isCounting && setTimer.isWarningCountdown,
                     onUpdate: { updated in
                         try? store.updateActiveSet(updated, triggerRestTimerIfCompleted: false)
                     },
@@ -261,7 +324,7 @@ public struct ActiveWorkoutView: View {
             Button {
                 try? store.addSetToActiveExercise(exerciseId: group.exercise.id)
             } label: {
-                Text("+ 添加一组")
+                Text(L10n.t("active_workout.add_set"))
                     .font(.caption.weight(.semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 7)
@@ -287,11 +350,30 @@ public struct ActiveWorkoutView: View {
             var updated = set
             updated.isCompleted = true
             try? store.updateActiveSet(updated, triggerRestTimerIfCompleted: false)
+            Haptics.success()
             return
         }
 
-        // Start countdown for this set (right circle remains unchanged until finish or early tap)
+        // Start countdown for this set
         setTimer.start(exercise: exercise, set: set)
+
+        #if os(iOS) && canImport(ExercisePlayer)
+        if autoShow3DOnSetStart,
+           case let .local3DModel(exercise3DId, dataFolderURL) = store.mediaProvider.media(for: exercise) {
+            active3DFollowContext = Active3DFollowContext(
+                setId: set.id,
+                exerciseName: exercise.localizedName(),
+                exercise3DId: exercise3DId,
+                dataFolderURL: dataFolderURL
+            )
+        }
+        #endif
+    }
+
+    private func finishCountingSetEarly(setId: String) {
+        setTimer.stopAndReset()
+        completeSetById(setId)
+        Haptics.success()
     }
 
     private func completeSetById(_ setId: String) {
@@ -329,7 +411,7 @@ private struct ExerciseWeightBar: View {
             Text(label)
                 .font(.caption.weight(.medium))
                 .foregroundStyle(.secondary)
-            TextField("自重 / 输入重量", text: $weightText)
+            TextField(L10n.t("active_workout.weight_placeholder"), text: $weightText)
                 #if os(iOS)
                 .keyboardType(.decimalPad)
                 #endif
@@ -352,26 +434,53 @@ private struct ExerciseWeightBar: View {
     }
 }
 
+private struct SetCirclePressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.86 : 1.0)
+            .animation(.spring(response: 0.18, dampingFraction: 0.65), value: configuration.isPressed)
+    }
+}
+
 private struct InlineSetRow: View {
+    private enum Field: Hashable {
+        case primary
+        case secondary
+    }
+
     let set: WorkoutSet
     let trackingType: ExerciseTrackingType
     let previousRef: WorkoutSet?
+    let showPreviousColumn: Bool
+    let isCounting: Bool
+    let isPaused: Bool
+    let isWarning: Bool
     let onUpdate: (WorkoutSet) -> Void
     let onCircleTap: (WorkoutSet) -> Void
 
     @State private var primaryText: String
     @State private var secondaryText: String
+    @State private var isPulsing: Bool = false
+    @FocusState private var focusedField: Field?
 
     init(
         set: WorkoutSet,
         trackingType: ExerciseTrackingType,
         previousRef: WorkoutSet?,
+        showPreviousColumn: Bool,
+        isCounting: Bool,
+        isPaused: Bool,
+        isWarning: Bool,
         onUpdate: @escaping (WorkoutSet) -> Void,
         onCircleTap: @escaping (WorkoutSet) -> Void
     ) {
         self.set = set
         self.trackingType = trackingType
         self.previousRef = previousRef
+        self.showPreviousColumn = showPreviousColumn
+        self.isCounting = isCounting
+        self.isPaused = isPaused
+        self.isWarning = isWarning
         self.onUpdate = onUpdate
         self.onCircleTap = onCircleTap
 
@@ -404,28 +513,52 @@ private struct InlineSetRow: View {
             }
             .buttonStyle(.plain)
 
-            Text(previousText)
-                .font(.caption2.monospacedDigit())
-                .foregroundStyle(.secondary)
-                .frame(width: 68, alignment: .leading)
+            if showPreviousColumn {
+                Text(previousText)
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.tertiary)
+                    .frame(width: 68, alignment: .leading)
+            }
 
-            TextField("-", text: $primaryText)
+            TextField("—", text: $primaryText)
                 #if os(iOS)
                 .keyboardType(.numberPad)
                 #endif
+                .focused($focusedField, equals: .primary)
+                .font(.subheadline.weight(.semibold).monospacedDigit())
                 .multilineTextAlignment(.center)
-                .textFieldStyle(.roundedBorder)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
+                .background(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(focusedField == .primary ? AppTheme.coralAccent.opacity(0.10) : .clear)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .stroke(focusedField == .primary ? AppTheme.coralAccent.opacity(0.45) : .clear, lineWidth: 1)
+                )
                 .onChange(of: primaryText) { _, newValue in
                     commitValues(primary: newValue, secondary: secondaryText, completed: set.isCompleted)
                 }
 
             if trackingType == .cardio {
-                TextField("-", text: $secondaryText)
+                TextField("—", text: $secondaryText)
                     #if os(iOS)
                     .keyboardType(.decimalPad)
                     #endif
+                    .focused($focusedField, equals: .secondary)
+                    .font(.subheadline.weight(.semibold).monospacedDigit())
                     .multilineTextAlignment(.center)
-                    .textFieldStyle(.roundedBorder)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 6)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(focusedField == .secondary ? AppTheme.coralAccent.opacity(0.10) : .clear)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .stroke(focusedField == .secondary ? AppTheme.coralAccent.opacity(0.45) : .clear, lineWidth: 1)
+                    )
                     .onChange(of: secondaryText) { _, newValue in
                         commitValues(primary: primaryText, secondary: newValue, completed: set.isCompleted)
                     }
@@ -434,12 +567,75 @@ private struct InlineSetRow: View {
             Button {
                 onCircleTap(builtSet(primary: primaryText, secondary: secondaryText, completed: set.isCompleted))
             } label: {
-                Image(systemName: set.isCompleted ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(set.isCompleted ? AppTheme.nutritionGreen : .secondary)
-                    .frame(width: 40)
+                setActionCircle
+                    .frame(width: 40, height: 34)
+                    .contentShape(Circle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(SetCirclePressStyle())
+        }
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(isCounting ? activeRingColor.opacity(0.08) : .clear)
+                .padding(.horizontal, -6)
+                .padding(.vertical, -3)
+        )
+        .animation(.easeOut(duration: 0.2), value: isCounting)
+        .animation(.spring(response: 0.28, dampingFraction: 0.65), value: set.isCompleted)
+        .onChange(of: isCounting) { _, counting in
+            updatePulseAnimation(active: counting && !isPaused)
+        }
+        .onChange(of: isPaused) { _, paused in
+            updatePulseAnimation(active: isCounting && !paused)
+        }
+        .onAppear {
+            updatePulseAnimation(active: isCounting && !isPaused)
+        }
+    }
+
+    private var activeRingColor: Color {
+        (isPaused || isWarning) ? AppTheme.nutritionAmber : AppTheme.coralAccent
+    }
+
+    @ViewBuilder
+    private var setActionCircle: some View {
+        if set.isCompleted {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.title3)
+                .foregroundStyle(AppTheme.nutritionGreen)
+                .transition(.scale(scale: 0.75).combined(with: .opacity))
+        } else if isCounting {
+            ZStack {
+                Circle()
+                    .fill(activeRingColor.opacity(isPulsing ? 0.24 : 0.13))
+                    .frame(width: 28, height: 28)
+
+                Circle()
+                    .stroke(activeRingColor.opacity(0.50), lineWidth: 1.5)
+                    .frame(width: 26, height: 26)
+
+                Image(systemName: isPaused ? "pause.fill" : "checkmark")
+                    .font(.system(size: isPaused ? 9 : 11, weight: .bold))
+                    .foregroundStyle(activeRingColor)
+                    .scaleEffect(isPulsing ? 1.12 : 0.96)
+            }
+            .transition(.scale(scale: 0.85).combined(with: .opacity))
+        } else {
+            Image(systemName: "circle")
+                .font(.title3)
+                .foregroundStyle(.secondary)
+                .transition(.opacity)
+        }
+    }
+
+    private func updatePulseAnimation(active: Bool) {
+        if active {
+            withAnimation(.easeInOut(duration: 0.85).repeatForever(autoreverses: true)) {
+                isPulsing = true
+            }
+        } else {
+            withAnimation(.easeOut(duration: 0.15)) {
+                isPulsing = false
+            }
         }
     }
 
@@ -495,3 +691,91 @@ private struct InlineSetRow: View {
         }
     }
 }
+
+#if os(iOS) && canImport(ExercisePlayer)
+private struct Active3DFollowContext: Identifiable, Sendable {
+    let setId: String
+    let exerciseName: String
+    let exercise3DId: String
+    let dataFolderURL: URL
+
+    var id: String { setId }
+}
+
+private struct Workout3DFollowSheet: View {
+    let context: Active3DFollowContext
+    @Bindable var setTimer: SetActionTimerController
+    let onFinishEarly: () -> Void
+    let onDismissToList: () -> Void
+
+    @State private var autoDismissTask: Task<Void, Never>?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            SetActionCountdownBar(controller: setTimer, stopOnDisappear: false)
+                .padding(.horizontal, 16)
+                .padding(.top, 14)
+                .padding(.bottom, 10)
+
+            ScrollView {
+                Exercise3DPlayerCard(
+                    exercise3DId: context.exercise3DId,
+                    dataFolderURL: context.dataFolderURL,
+                    exerciseNameZh: context.exerciseName
+                )
+                .padding(.horizontal, 16)
+                .padding(.bottom, 16)
+            }
+
+            HStack(spacing: 12) {
+                Button {
+                    onDismissToList()
+                } label: {
+                    Text(L10n.t("active_workout.3d_follow.back_to_list"))
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 13)
+                        .background(AppTheme.cardBackground)
+                        .foregroundStyle(.primary)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    onFinishEarly()
+                } label: {
+                    Label(L10n.t("active_workout.3d_follow.finish_early"), systemImage: "checkmark.circle.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 13)
+                        .background(AppTheme.coralAccent)
+                        .foregroundStyle(.white)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 16)
+        }
+        .background(AppTheme.pageBackground)
+        .onChange(of: setTimer.phase) { _, newPhase in
+            autoDismissTask?.cancel()
+            autoDismissTask = nil
+            if newPhase == .idle {
+                onDismissToList()
+            } else if newPhase == .finished {
+                autoDismissTask = Task {
+                    try? await Task.sleep(for: .milliseconds(1100))
+                    guard !Task.isCancelled else { return }
+                    onDismissToList()
+                }
+            }
+        }
+        .onDisappear {
+            autoDismissTask?.cancel()
+            autoDismissTask = nil
+        }
+    }
+}
+#endif

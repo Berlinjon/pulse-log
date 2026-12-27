@@ -1,0 +1,8 @@
+"app.startup.db_error" = "数据库初始化失败";
+"app.startup.subtitle" = "极简健身";
+"app.startup.loading_catalog" = "正在加载 697 个动作库...";
+"watch.set.weighted" = "第 %d 组 · %@ kg × %d 次";
+"watch.set.bodyweight_added" = "第 %d 组 · +%@ kg × %d 次";
+"watch.set.bodyweight" = "第 %d 组 · 自重 × %d 次";
+"watch.set.duration" = "第 %d 组 · %d 秒";
+"watch.set.cardio" = "第 %d 组 · %d 分钟";

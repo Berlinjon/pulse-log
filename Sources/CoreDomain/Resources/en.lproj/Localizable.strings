@@ -1,0 +1,42 @@
+/* BMI Categories */
+"bmi.underweight" = "Underweight";
+"bmi.normal" = "Normal";
+"bmi.overweight" = "Overweight";
+"bmi.obese" = "Obese";
+
+/* Sleep Chart Stages */
+"sleep.stage.deep" = "Deep";
+"sleep.stage.core" = "Core";
+"sleep.stage.rem" = "REM";
+"sleep.stage.other" = "Light / Unstaged";
+
+/* AI Coach Presets */
+"ai.preset.deepseek" = "DeepSeek";
+"ai.preset.openai" = "OpenAI";
+"ai.preset.gemini" = "Google Gemini";
+"ai.preset.qwen" = "Qwen";
+"ai.preset.ollama" = "Ollama (Local)";
+"ai.preset.custom" = "Custom OpenAI-Compatible";
+
+/* AI Coach Errors */
+"ai.error.disabled" = "Enable and configure your endpoint in Settings → AI Coach first.";
+"ai.error.missing_endpoint" = "Enter a valid Base URL (e.g. https://api.openai.com/v1).";
+"ai.error.missing_model" = "Enter a model name (e.g. gpt-4o-mini).";
+"ai.error.missing_api_key" = "This provider requires an API Key (stored only in system Keychain).";
+"ai.error.invalid_response" = "Invalid API response: %@";
+"ai.error.http_error" = "Request failed (HTTP %d): %@";
+"ai.error.decoding_error" = "Unable to parse AI structured response: %@";
+"ai.error.json_not_found" = "No JSON object found";
+
+/* AI Coach Prompts */
+"ai.prompt.workout.system" = "You are the smart workout planner for Pulse Log.\nRules:\n1. Only choose `slug` values from the candidate exercise list below. Never invent slugs.\n2. Return strictly a single JSON object with no extra prose.\n3. JSON format:\n{\"title\":\"Concise English workout title\",\"notes\":\"Short coaching tip (max 15 words)\",\"exercises\":[{\"slug\":\"slug-from-list\",\"sets\":3,\"reps\":10,\"restSec\":90,\"note\":\"Optional brief cue\"}]}\n4. Choose 4 to 7 distinct, well-balanced exercises matching the user's goal, equipment, and duration.";
+"ai.prompt.workout.user" = "Goal: %@\nFocus area: %@\nAvailable equipment: %@\nTarget duration: ~%d min\nRecent trained muscles: %@\n\nCandidate exercises (slug: name):\n%@";
+
+"ai.prompt.digest.no_data" = "No data";
+"ai.prompt.digest.sleep_deep_suffix" = ", deep sleep ~%d%%";
+"ai.prompt.digest.sleep_value" = "%.1f h/night%@";
+"ai.prompt.digest.weight_delta_suffix" = " (%+.1f kg since start)";
+"ai.prompt.digest.bmi_suffix" = ", BMI %@";
+"ai.prompt.digest.weight_value" = "%.1f kg%@%@";
+"ai.prompt.digest.system" = "You are the health trends analyst for Pulse Log.\nBased on the user's anonymized local summary below, provide concise, grounded, actionable English feedback (no exaggerated claims or medical diagnoses).\nReturn strictly a single JSON object:\n{\"headline\":\"One-line summary (max 12 words)\",\"highlights\":[\"Highlight 1\",\"Highlight 2\"],\"suggestions\":[\"Suggestion 1\",\"Suggestion 2\",\"Suggestion 3\"]}";
+"ai.prompt.digest.user" = "Period: Last %d days\nWorkouts completed: %d\nTotal strength volume: %@ kg\nAverage sleep: %@\nLatest weight: %@\nDaily calorie target: %d kcal\nRecently active muscles: %@";

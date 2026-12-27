@@ -13,20 +13,20 @@ public struct QuickWeightSheet: View {
     public var body: some View {
         NavigationStack {
             Form {
-                Section("记录今日体重 (kg)") {
-                    TextField("例如 72.5", text: $weightText)
+                Section(L10n.t("quick_weight.weight_section")) {
+                    TextField(L10n.t("quick_weight.weight_placeholder"), text: $weightText)
                         #if os(iOS)
                         .keyboardType(.decimalPad)
                         #endif
                 }
-                Section("身高 (cm，用于计算 BMI)") {
-                    TextField("例如 175", text: $heightText)
+                Section(L10n.t("quick_weight.height_section")) {
+                    TextField(L10n.t("quick_weight.height_placeholder"), text: $heightText)
                         #if os(iOS)
                         .keyboardType(.decimalPad)
                         #endif
                 }
             }
-            .navigationTitle("记录体重")
+            .navigationTitle(L10n.t("quick_weight.title"))
             .onAppear {
                 if let latest = store.latestWeightKg {
                     weightText = String(format: "%.1f", latest)
@@ -37,10 +37,10 @@ public struct QuickWeightSheet: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
+                    Button(L10n.t("common.cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
+                    Button(L10n.t("common.save")) {
                         let parsedHeight = Double(heightText.trimmingCharacters(in: .whitespaces))
                         if let h = parsedHeight, h > 0, h != store.userProfile.heightCm {
                             var updated = store.userProfile
@@ -74,18 +74,18 @@ public struct QuickSleepSheet: View {
     public var body: some View {
         NavigationStack {
             Form {
-                Section("补录昨晚睡眠时长") {
-                    Stepper("小时：\(hours) 小时", value: $hours, in: 0...16)
-                    Stepper("分钟：\(minutes) 分钟", value: $minutes, in: 0...55, step: 5)
+                Section(L10n.t("quick_sleep.section")) {
+                    Stepper(L10n.f("quick_sleep.hours", hours), value: $hours, in: 0...16)
+                    Stepper(L10n.f("quick_sleep.minutes", minutes), value: $minutes, in: 0...55, step: 5)
                 }
             }
-            .navigationTitle("记录睡眠")
+            .navigationTitle(L10n.t("quick_sleep.title"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
+                    Button(L10n.t("common.cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
+                    Button(L10n.t("common.save")) {
                         let total = hours * 60 + minutes
                         if total > 0 {
                             try? store.logManualSleep(totalMinutes: total)

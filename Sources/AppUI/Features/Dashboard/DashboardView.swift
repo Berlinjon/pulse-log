@@ -1,5 +1,7 @@
 import SwiftUI
 import CoreDomain
+import MoveKitCatalog
+import HealthBridge
 #if canImport(UIKit)
 import UIKit
 #endif
@@ -29,8 +31,8 @@ public struct DashboardView: View {
 
     private var todayHeaderDateText: String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "zh_CN")
-        formatter.dateFormat = "M月d日 · EEEE"
+        formatter.locale = Locale(identifier: AppLanguage.current.rawValue)
+        formatter.dateFormat = L10n.t("dashboard.date_format")
         return formatter.string(from: Date())
     }
 
@@ -90,7 +92,7 @@ public struct DashboardView: View {
     private var todayHeaderRow: some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("今日")
+                Text(L10n.t("tab.today"))
                     .font(.largeTitle.bold())
                 Text(todayHeaderDateText)
                     .font(.caption.weight(.medium))
@@ -102,7 +104,7 @@ public struct DashboardView: View {
             HStack(spacing: 5) {
                 Image(systemName: store.currentStreakDays > 0 ? "flame.fill" : "flame")
                     .font(.caption.bold())
-                Text(store.currentStreakDays > 0 ? "连续 \(store.currentStreakDays) 天" : "开启打卡")
+                Text(store.currentStreakDays > 0 ? L10n.f("dashboard.streak_days", store.currentStreakDays) : L10n.t("dashboard.start_streak"))
                     .font(.caption.weight(.semibold).monospacedDigit())
             }
             .padding(.horizontal, 11)
@@ -133,7 +135,7 @@ public struct DashboardView: View {
     private var onboardingBanner: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("30 秒定制你的专属目标", systemImage: "sparkles")
+                Label(L10n.t("dashboard.onboarding.title"), systemImage: "sparkles")
                     .font(.headline)
                     .foregroundStyle(AppTheme.coralAccent)
                 Spacer()
@@ -145,14 +147,14 @@ public struct DashboardView: View {
                 }
                 .buttonStyle(.plain)
             }
-            Text("填写身高体重与目标方向，自动计算每日推荐热量，并可按需关联 Apple Health 同步体重与睡眠。")
+            Text(L10n.t("dashboard.onboarding.body"))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
             Button {
                 showOnboarding = true
             } label: {
-                Text("立即设置")
+                Text(L10n.t("dashboard.onboarding.cta"))
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
@@ -169,10 +171,10 @@ public struct DashboardView: View {
         Button(action: onSwitchToNutrition) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    Text("今日热量")
+                    Text(L10n.t("dashboard.calories.title"))
                         .font(.headline)
                     Spacer()
-                    Text("固定目标 · 点击记餐")
+                    Text(L10n.t("dashboard.calories.subtitle"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -185,7 +187,7 @@ public struct DashboardView: View {
                         VStack(spacing: 2) {
                             Text("\(max(0, store.todaySummary.remainingKcal))")
                                 .font(.title3.bold().monospacedDigit())
-                            Text(store.todaySummary.remainingKcal >= 0 ? "还可摄入" : "已超出")
+                            Text(store.todaySummary.remainingKcal >= 0 ? L10n.t("dashboard.calories.remaining") : L10n.t("dashboard.calories.over"))
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                         }
@@ -193,24 +195,24 @@ public struct DashboardView: View {
 
                     VStack(spacing: 8) {
                         HStack {
-                            Text("已摄入 \(store.todaySummary.totalKcal) / \(store.todaySummary.targetKcal) kcal")
+                            Text(L10n.f("nutrition.intake_progress", store.todaySummary.totalKcal, store.todaySummary.targetKcal))
                                 .font(.subheadline.weight(.medium).monospacedDigit())
                             Spacer()
                         }
                         MacroProgressBar(
-                            label: "蛋白质",
+                            label: L10n.t("macro.protein_full"),
                             current: store.todaySummary.totalProteinG,
                             target: store.userProfile.proteinTargetG,
                             color: AppTheme.coralAccent
                         )
                         MacroProgressBar(
-                            label: "碳水",
+                            label: L10n.t("macro.carbs"),
                             current: store.todaySummary.totalCarbsG,
                             target: store.userProfile.carbsTargetG,
                             color: AppTheme.nutritionAmber
                         )
                         MacroProgressBar(
-                            label: "脂肪",
+                            label: L10n.t("macro.fat"),
                             current: store.todaySummary.totalFatG,
                             target: store.userProfile.fatTargetG,
                             color: AppTheme.nutritionGreen
@@ -226,7 +228,7 @@ public struct DashboardView: View {
     private var quickWaterCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                Label("今日饮水", systemImage: "drop.fill")
+                Label(L10n.t("dashboard.water.title"), systemImage: "drop.fill")
                     .font(.headline)
                     .foregroundStyle(AppTheme.waterBlue)
                 Spacer()
@@ -283,11 +285,11 @@ public struct DashboardView: View {
     private var workoutCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("今日训练", systemImage: "dumbbell.fill")
+                Label(L10n.t("dashboard.workout.title"), systemImage: "dumbbell.fill")
                     .font(.headline)
                     .foregroundStyle(AppTheme.coralAccent)
                 Spacer()
-                Button("全部计划", action: onSwitchToWorkout)
+                Button(L10n.t("dashboard.workout.all_plans"), action: onSwitchToWorkout)
                     .font(.caption)
             }
 
@@ -297,9 +299,9 @@ public struct DashboardView: View {
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("正在进行：\(active.title)")
+                            Text(L10n.f("dashboard.workout.in_progress", active.title))
                                 .font(.subheadline.weight(.semibold))
-                            Text("点击返回记录组数与计时")
+                            Text(L10n.t("dashboard.workout.tap_to_resume"))
                                 .font(.caption)
                                 .foregroundStyle(.white.opacity(0.85))
                         }
@@ -319,9 +321,9 @@ public struct DashboardView: View {
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("继续训练：\(latestPartial.template.name)")
+                            Text(L10n.f("dashboard.workout.continue", LocalizedCatalog.shared.localizedTemplateName(for: latestPartial.template)))
                                 .font(.subheadline.weight(.semibold))
-                            Text("已完成 \(latestPartial.progress.completedSets)/\(latestPartial.progress.plannedSets) 组 · 点击接着上次继续")
+                            Text(L10n.f("dashboard.workout.partial_sets", latestPartial.progress.completedSets, latestPartial.progress.plannedSets))
                                 .font(.caption)
                                 .foregroundStyle(.white.opacity(0.85))
                         }
@@ -338,14 +340,14 @@ public struct DashboardView: View {
             } else if let first = store.templates.first {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(first.0.name)
+                        Text(LocalizedCatalog.shared.localizedTemplateName(for: first.0))
                             .font(.subheadline.weight(.semibold))
-                        Text("\(first.1.count) 个动作 · 含 16 肌群高亮指导")
+                        Text(L10n.f("dashboard.workout.template_meta", first.1.count))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Button("开始训练") {
+                    Button(L10n.t("dashboard.workout.start")) {
                         try? store.startWorkout(from: first.0, items: first.1)
                     }
                     .font(.subheadline.weight(.semibold))
@@ -367,7 +369,7 @@ public struct DashboardView: View {
                 showWeightSheet = true
             } label: {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("最新体重", systemImage: "scalemass.fill")
+                    Label(L10n.t("dashboard.weight.title"), systemImage: "scalemass.fill")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                     if let weight = store.latestWeightKg {
@@ -381,24 +383,24 @@ public struct DashboardView: View {
                                 BMIStatusPill(category: bmi.category)
                             }
                         } else {
-                            Text("补填身高即可算 BMI")
+                            Text(L10n.t("dashboard.weight.add_height_for_bmi"))
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                         }
                         if let prev = store.previousWeightKg {
                             let diff = weight - prev
-                            Text(String(format: "%+.1f kg 较上次", diff))
+                            Text(L10n.f("dashboard.weight.delta_prev", diff))
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                         } else if store.latestBMI != nil {
-                            Text("点击补录")
+                            Text(L10n.t("dashboard.weight.tap_to_log"))
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                         }
                     } else {
-                        Text("未记录")
+                        Text(L10n.t("common.not_recorded"))
                             .font(.title3.bold())
-                        Text("点击手动录入")
+                        Text(L10n.t("dashboard.tap_manual_log"))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
@@ -412,7 +414,7 @@ public struct DashboardView: View {
                 showSleepSheet = true
             } label: {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("昨晚睡眠", systemImage: "moon.zzz.fill")
+                    Label(L10n.t("dashboard.sleep.title"), systemImage: "moon.zzz.fill")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(AppTheme.sleepIndigo)
                     if let sleep = store.latestSleepLog {
@@ -424,9 +426,9 @@ public struct DashboardView: View {
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     } else {
-                        Text("未记录")
+                        Text(L10n.t("common.not_recorded"))
                             .font(.title3.bold())
-                        Text("点击手动录入")
+                        Text(L10n.t("dashboard.tap_manual_log"))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
@@ -441,7 +443,7 @@ public struct DashboardView: View {
     private var pedometerCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("今日步数与日常活动", systemImage: "figure.walk")
+                Label(L10n.t("dashboard.steps.title"), systemImage: "figure.walk")
                     .font(.headline)
                     .foregroundStyle(AppTheme.nutritionGreen)
                 Spacer()
@@ -452,12 +454,12 @@ public struct DashboardView: View {
                         HStack(spacing: 5) {
                             ProgressView()
                                 .controlSize(.small)
-                            Text("同步中")
+                            Text(L10n.t("dashboard.steps.syncing"))
                                 .font(.caption.weight(.medium))
                                 .foregroundStyle(.secondary)
                         }
                     } else {
-                        Label("同步", systemImage: "arrow.clockwise")
+                        Label(L10n.t("dashboard.steps.sync"), systemImage: "arrow.clockwise")
                             .font(.caption.weight(.medium))
                             .foregroundStyle(AppTheme.coralAccent)
                     }
@@ -471,7 +473,7 @@ public struct DashboardView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("\(ped.steps)")
                             .font(.title2.bold().monospacedDigit())
-                        Text("今日步数")
+                        Text(L10n.t("dashboard.steps.today_label"))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
@@ -479,16 +481,16 @@ public struct DashboardView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(String(format: "%.2f km", ped.distanceM / 1000.0))
                             .font(.title3.bold().monospacedDigit())
-                        Text("步行/慢跑距离")
+                        Text(L10n.t("dashboard.steps.distance_label"))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
                     if let floors = ped.floorsAscended {
                         Divider().frame(height: 28)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("\(floors) 层")
+                            Text(L10n.f("dashboard.steps.floors_value", floors))
                                 .font(.title3.bold().monospacedDigit())
-                            Text("已爬楼层")
+                            Text(L10n.t("dashboard.steps.floors_label"))
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                         }
@@ -496,7 +498,7 @@ public struct DashboardView: View {
                     Spacer()
                 }
             } else {
-                Text("连接 iPhone 运动协处理器自动读取步数、距离及步行/慢跑/骑行（免费账号真机可用，也可在设置里用快捷指令同步游泳与睡眠）。")
+                Text(L10n.t("dashboard.steps.empty_hint"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -523,7 +525,7 @@ public struct DashboardView: View {
                     .lineLimit(2)
                 Spacer(minLength: 4)
                 if let timeText = store.lastHealthSyncFormatted {
-                    Text("上次同步 \(timeText)")
+                    Text(L10n.f("settings.health.last_sync", timeText))
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
@@ -533,7 +535,7 @@ public struct DashboardView: View {
                 Button {
                     openSystemAppSettings()
                 } label: {
-                    Label("前往系统设置开启「运动与健身」权限", systemImage: "gearshape.fill")
+                    Label(L10n.t("settings.health.open_motion_settings"), systemImage: "gearshape.fill")
                         .font(.caption.weight(.semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
@@ -557,29 +559,29 @@ public struct DashboardView: View {
 
     private func sleepSourceLabel(_ source: String) -> String {
         switch source {
-        case "healthkit": return "来自 Apple Health"
-        case "shortcuts": return "来自快捷指令 / 健康"
-        default: return "手动记录"
+        case "healthkit": return L10n.t("dashboard.sleep.source_healthkit")
+        case "shortcuts": return L10n.t("dashboard.sleep.source_shortcuts")
+        default: return L10n.t("dashboard.sleep.source_manual")
         }
     }
 
     private func activitySourceBadge(_ source: String) -> String {
         switch source {
-        case "coremotion": return "协处理器"
-        case "shortcuts": return "快捷指令"
-        case "healthkit": return "健康"
+        case "coremotion": return L10n.t("dashboard.activity.source_coremotion")
+        case "shortcuts": return L10n.t("dashboard.activity.source_shortcuts")
+        case "healthkit": return L10n.t("dashboard.activity.source_healthkit")
         default: return source
         }
     }
 
     private var externalActivitiesBanner: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("iPhone 运动记录参考", systemImage: "figure.run")
+            Label(L10n.t("dashboard.activity.title"), systemImage: "figure.run")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
             ForEach(store.todayExternalActivities) { act in
                 HStack(spacing: 6) {
-                    Text(act.activityType)
+                    Text(LocalizedActivityType.displayName(act.activityType))
                         .font(.subheadline.weight(.medium))
                     Text(activitySourceBadge(act.source))
                         .font(.caption2)
@@ -589,7 +591,7 @@ public struct DashboardView: View {
                         .foregroundStyle(.secondary)
                         .clipShape(Capsule())
                     Spacer()
-                    Text("\(max(1, act.durationSec / 60)) 分钟")
+                    Text(L10n.f("common.minutes_short", max(1, act.durationSec / 60)))
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                     if let dist = act.distanceM, dist > 0 {
@@ -607,7 +609,7 @@ public struct DashboardView: View {
                     }
                 }
             }
-            Text("仅作展示参考，不计入力量容量，也不追加饮食热量额度。")
+            Text(L10n.t("dashboard.activity.footnote"))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }

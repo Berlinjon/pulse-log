@@ -1,4 +1,5 @@
 import SwiftUI
+import enum CoreDomain.AppLanguage
 
 #if os(iOS) && canImport(ExercisePlayer)
 import UIKit
@@ -55,7 +56,7 @@ public struct Exercise3DPlayerCard: View {
                     Image(systemName: "cube.transparent")
                         .font(.title2)
                         .foregroundStyle(.secondary)
-                    Text("3D 模型加载失败")
+                    Text(L10n.t("3d.load_failed"))
                         .font(.subheadline.weight(.medium))
                     Text(loadError)
                         .font(.caption2)
@@ -69,7 +70,7 @@ public struct Exercise3DPlayerCard: View {
             } else {
                 ZStack {
                     AppTheme.subtleFill
-                    ProgressView("正在准备 3D 动作模型...")
+                    ProgressView(L10n.t("3d.preparing"))
                         .font(.caption)
                 }
                 .frame(maxWidth: .infinity)
@@ -91,15 +92,15 @@ public struct Exercise3DPlayerCard: View {
 
     private var headerRow: some View {
         HStack(spacing: 10) {
-            Label("3D 动作示范", systemImage: "cube.fill")
+            Label(L10n.t("3d.title"), systemImage: "cube.fill")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(AppTheme.coralAccent)
 
             Spacer()
 
-            Picker("模型性别", selection: $sex) {
-                Text("男").tag(ExerciseSex.male)
-                Text("女").tag(ExerciseSex.female)
+            Picker(L10n.t("3d.model_sex"), selection: $sex) {
+                Text(L10n.t("settings.3d.male")).tag(ExerciseSex.male)
+                Text(L10n.t("settings.3d.female")).tag(ExerciseSex.female)
             }
             .pickerStyle(.segmented)
             .frame(width: 92)
@@ -136,7 +137,7 @@ public struct Exercise3DPlayerCard: View {
             if !isSceneReady {
                 ZStack {
                     Rectangle().fill(.ultraThinMaterial)
-                    ProgressView("加载 3D 模型...")
+                    ProgressView(L10n.t("3d.loading"))
                         .font(.caption)
                 }
             }
@@ -146,7 +147,9 @@ public struct Exercise3DPlayerCard: View {
                 if let mistake = selectedMistake {
                     HStack {
                         Label(
-                            showingWrongForm ? "错误姿势：\(Exercise3DZhTranslator.mistakeLabel(mistake.label))" : "正确姿势对比",
+                            showingWrongForm
+                                ? L10n.f("3d.wrong_form_prefix", Exercise3DZhTranslator.mistakeLabel(mistake.label))
+                                : L10n.t("3d.correct_form_compare"),
                             systemImage: showingWrongForm ? "exclamationmark.triangle.fill" : "checkmark.circle.fill"
                         )
                         .font(.caption2.weight(.semibold))
@@ -163,7 +166,7 @@ public struct Exercise3DPlayerCard: View {
                 Spacer()
 
                 HStack(spacing: 8) {
-                    Text("拖动旋转 · 双指缩放 · 点肌群高亮")
+                    Text(L10n.t("3d.gesture_hint"))
                         .font(.system(size: 10, weight: .medium))
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 8)
@@ -212,7 +215,7 @@ public struct Exercise3DPlayerCard: View {
     private func muscleChipsBar(for exercise: Exercise) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
-                muscleChip(title: "全部肌群", index: 0)
+                muscleChip(title: L10n.t("3d.all_muscles"), index: 0)
                 ForEach(Array(exercise.muscles.enumerated()), id: \.offset) { offset, muscle in
                     let idx = offset + 1
                     let pct = Int((muscle.share * 100).rounded())
@@ -245,14 +248,14 @@ public struct Exercise3DPlayerCard: View {
     private func mistakeSection(for exercise: Exercise) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("姿势纠错")
+                Text(L10n.t("3d.form_check"))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                 Spacer()
                 if selectedMistake != nil {
-                    Picker("姿势对比", selection: $showingWrongForm) {
-                        Text("错误示范").tag(true)
-                        Text("对比正确").tag(false)
+                    Picker(L10n.t("3d.form_compare"), selection: $showingWrongForm) {
+                        Text(L10n.t("3d.wrong_demo")).tag(true)
+                        Text(L10n.t("3d.compare_correct")).tag(false)
                     }
                     .pickerStyle(.segmented)
                     .frame(width: 156)
@@ -261,7 +264,7 @@ public struct Exercise3DPlayerCard: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
-                    mistakeChip(title: "标准全景", mistake: nil)
+                    mistakeChip(title: L10n.t("3d.standard_view"), mistake: nil)
                     ForEach(exercise.mistakes) { m in
                         mistakeChip(title: Exercise3DZhTranslator.mistakeLabel(m.label), mistake: m)
                     }
@@ -300,7 +303,7 @@ public struct Exercise3DPlayerCard: View {
                 loadedExercise = match
                 loadError = nil
             } else {
-                loadError = "未在本地 3D 目录中找到 \(exercise3DId)"
+                loadError = L10n.f("3d.not_found_in_catalog", exercise3DId)
             }
         } catch {
             loadError = error.localizedDescription
@@ -551,11 +554,13 @@ private enum Exercise3DZhTranslator {
     ]
 
     static func muscleName(_ english: String) -> String {
-        muscleMap[english] ?? english
+        guard AppLanguage.current == .zhHans else { return english }
+        return muscleMap[english] ?? english
     }
 
     static func mistakeLabel(_ english: String) -> String {
-        mistakeMap[english] ?? english
+        guard AppLanguage.current == .zhHans else { return english }
+        return mistakeMap[english] ?? english
     }
 }
 #endif
