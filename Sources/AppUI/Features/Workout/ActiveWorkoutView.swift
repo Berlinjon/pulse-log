@@ -264,14 +264,9 @@ public struct ActiveWorkoutView: View {
                             .foregroundStyle(AppTheme.coralAccent)
                     }
                     Spacer()
-                    HStack(spacing: 4) {
-                        Text(group.exercise.trackingType.localizedLabel)
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                        Image(systemName: "chevron.right")
-                            .font(.caption2)
-                            .foregroundStyle(.tertiary)
-                    }
+                    Image(systemName: "chevron.right")
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
