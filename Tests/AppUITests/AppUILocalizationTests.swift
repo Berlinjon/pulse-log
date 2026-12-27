@@ -14,11 +14,11 @@ struct AppUILocalizationTests {
         #expect(ExerciseTrackingType.weightedReps.localizedLabel(for: .en) == "Weighted Reps")
         #expect(ExerciseTrackingType.duration.localizedLabel(for: .en) == "Duration")
 
-        let weightedPR = ExercisePR.weighted(e1rmKg: 100.0, weightKg: 80.0, reps: 8)
+        let weightedPR = ExercisePR.weighted(estimated1RMKg: 100.0, bestWeightKg: 80.0, reps: 8)
         #expect(weightedPR.localizedSummary(for: .zhHans).contains("估算 1RM"))
         #expect(weightedPR.localizedSummary(for: .en).contains("Est. 1RM"))
 
-        let durationPR = ExercisePR.duration(seconds: 90)
+        let durationPR = ExercisePR.duration(maxSeconds: 90)
         #expect(durationPR.localizedSummary(for: .en) == "Best hold: 90 s")
     }
 

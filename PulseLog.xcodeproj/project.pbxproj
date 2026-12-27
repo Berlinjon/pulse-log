@@ -10,14 +10,18 @@
 		0941264BF50F36FD297F9422 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9784625A2E0E08CA2BC69F23 /* Assets.xcassets */; };
 		241DE6E81235B92C18A788EA /* LocalDatabase in Frameworks */ = {isa = PBXBuildFile; productRef = C7BFEE3C9D1FCADAF9210FA3 /* LocalDatabase */; };
 		3365F712F4898CD94D4EB3C2 /* CoreDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 8BD1F75DACD6CCA4746F848D /* CoreDomain */; };
+		3A81C04E003A9D6FC178473E /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 46D57A404F98604B4FC82564 /* InfoPlist.strings */; };
 		440FC0187E972E84AF8B5672 /* Exercise3DData in Resources */ = {isa = PBXBuildFile; fileRef = 596156EA009B966C678A514F /* Exercise3DData */; };
 		453C34BE62A5D94889EE4A66 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C31537F57CCABA618DC20A55 /* ContentView.swift */; };
 		520717697EA8F84EAA02D61E /* PhoneWatchBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6A03CAA82B66E37C7C5FFC4 /* PhoneWatchBridge.swift */; };
 		80D4B367D9D42995870CBCDF /* CoreDomain in Frameworks */ = {isa = PBXBuildFile; productRef = B1809BCD5F5368A7986A0C2A /* CoreDomain */; };
 		8727881D68E1B85D3E719EC4 /* HealthBridge in Frameworks */ = {isa = PBXBuildFile; productRef = 535BBBE38374A4CEAF27919A /* HealthBridge */; };
+		8B258768E242B3DF5AB6896E /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 1D17DFE237266B7BB53988F7 /* InfoPlist.strings */; };
 		8E379AD760B43CBC9F7DEF5D /* PulseLogWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5366A6F780B2D46F64487340 /* PulseLogWatchApp.swift */; };
+		9625F34F27ED7358793CE1D6 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = B72C84A38060FD3779CF2BEC /* Localizable.strings */; };
 		B55A373F8615C1A61E9409F5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7209F05D77BF219624EAF131 /* Assets.xcassets */; };
 		BD478B1BB4B01EA8716B57D1 /* AppUI in Frameworks */ = {isa = PBXBuildFile; productRef = 25F2CF92EF8C5206131DC4AB /* AppUI */; };
+		CD30012B94B5C09E0BF318F7 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = D26D2917DEE65102E81952B7 /* Localizable.strings */; };
 		DF5998532B72FA4204F01B67 /* PulseLogWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = D8A3873A132AEB7F25E3CB94 /* PulseLogWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		E3044488FB14C9AECB8A392B /* WatchSessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2B1BA35BB88147F6957E4A6 /* WatchSessionManager.swift */; };
 		E5EBDBDF5E7C7E1BBA74A70F /* PulseLogApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F08EFEEC4123F56314E78F43 /* PulseLogApp.swift */; };
@@ -49,12 +53,20 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		0BB54D8082921B858E8EAF96 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		10391EBF4625C101CB2524F4 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		1CC6229E293CAF2E78425D1E /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		2E7EADF77238F3A827464E17 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		485041591628EF4B1420CFD5 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		5366A6F780B2D46F64487340 /* PulseLogWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseLogWatchApp.swift; sourceTree = "<group>"; };
 		596156EA009B966C678A514F /* Exercise3DData */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Exercise3DData; path = App/Resources/Exercise3DData; sourceTree = SOURCE_ROOT; };
 		5CD154FCB4E306A21AE0CD80 /* PulseLog-Personal.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "PulseLog-Personal.entitlements"; sourceTree = "<group>"; };
 		7209F05D77BF219624EAF131 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		800319DCD43F6F882AC4875E /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		96042C29017613E835BF5E60 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		9784625A2E0E08CA2BC69F23 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A0ECBD317393BF7A47F1551D /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		A571455C2B2353A02EBB5F4E /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		A6A03CAA82B66E37C7C5FFC4 /* PhoneWatchBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneWatchBridge.swift; sourceTree = "<group>"; };
 		A7B8B8222AC1BF7D05C47B5E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		B9B63EED7804A03702DB8472 /* 健身app */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "健身app"; path = .; sourceTree = SOURCE_ROOT; };
@@ -101,6 +113,15 @@
 			);
 			sourceTree = "<group>";
 		};
+		6654BBC10BCE36978F61A750 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				46D57A404F98604B4FC82564 /* InfoPlist.strings */,
+				D26D2917DEE65102E81952B7 /* Localizable.strings */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
 		7079D2C7A527FC23F9DB27A3 /* App */ = {
 			isa = PBXGroup;
 			children = (
@@ -110,6 +131,7 @@
 				5CD154FCB4E306A21AE0CD80 /* PulseLog-Personal.entitlements */,
 				E83DECB540DDE6A2634BE7A1 /* PulseLog.entitlements */,
 				F08EFEEC4123F56314E78F43 /* PulseLogApp.swift */,
+				6654BBC10BCE36978F61A750 /* Resources */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -122,6 +144,15 @@
 			path = Packages;
 			sourceTree = "<group>";
 		};
+		85B98C836A6701BB09FAAE4C /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				1D17DFE237266B7BB53988F7 /* InfoPlist.strings */,
+				B72C84A38060FD3779CF2BEC /* Localizable.strings */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
 		94CF53FFF57E9320476BBF1D /* WatchApp */ = {
 			isa = PBXGroup;
 			children = (
@@ -130,6 +161,7 @@
 				A7B8B8222AC1BF7D05C47B5E /* Info.plist */,
 				5366A6F780B2D46F64487340 /* PulseLogWatchApp.swift */,
 				D2B1BA35BB88147F6957E4A6 /* WatchSessionManager.swift */,
+				85B98C836A6701BB09FAAE4C /* Resources */,
 			);
 			path = WatchApp;
 			sourceTree = "<group>";
@@ -141,13 +173,6 @@
 				D8A3873A132AEB7F25E3CB94 /* PulseLogWatch.app */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		"TEMP_560B4413-D042-486F-A1D9-A1814B188AE3" /* Resources */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = Resources;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -224,6 +249,7 @@
 			knownRegions = (
 				Base,
 				en,
+				"zh-Hans",
 			);
 			mainGroup = 52F36A3E766C5268A25E0E53;
 			minimizedProjectReferenceProxies = 1;
@@ -248,6 +274,8 @@
 			files = (
 				0941264BF50F36FD297F9422 /* Assets.xcassets in Resources */,
 				440FC0187E972E84AF8B5672 /* Exercise3DData in Resources */,
+				3A81C04E003A9D6FC178473E /* InfoPlist.strings in Resources */,
+				CD30012B94B5C09E0BF318F7 /* Localizable.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -256,6 +284,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				B55A373F8615C1A61E9409F5 /* Assets.xcassets in Resources */,
+				8B258768E242B3DF5AB6896E /* InfoPlist.strings in Resources */,
+				9625F34F27ED7358793CE1D6 /* Localizable.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -290,6 +320,45 @@
 			targetProxy = 240CA3F25621216D33A23DC1 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		1D17DFE237266B7BB53988F7 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				10391EBF4625C101CB2524F4 /* en */,
+				800319DCD43F6F882AC4875E /* zh-Hans */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+		46D57A404F98604B4FC82564 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				2E7EADF77238F3A827464E17 /* en */,
+				0BB54D8082921B858E8EAF96 /* zh-Hans */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+		B72C84A38060FD3779CF2BEC /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				1CC6229E293CAF2E78425D1E /* en */,
+				A0ECBD317393BF7A47F1551D /* zh-Hans */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+		D26D2917DEE65102E81952B7 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				485041591628EF4B1420CFD5 /* en */,
+				A571455C2B2353A02EBB5F4E /* zh-Hans */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		0968D44918C8232769243A8B /* Release */ = {

@@ -1,5 +1,5 @@
 import SwiftUI
-import CoreDomain
+import enum CoreDomain.AppLanguage
 
 #if os(iOS) && canImport(ExercisePlayer)
 import UIKit
