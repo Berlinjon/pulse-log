@@ -13,6 +13,10 @@
 "3d.title" = "3D Demo";
 "3d.wrong_demo" = "Common Mistake";
 "3d.wrong_form_prefix" = "Mistake: %@";
+"active_workout.3d_follow.a11y_off" = "3D Follow-Along Off, tap to enable";
+"active_workout.3d_follow.a11y_on" = "3D Follow-Along On, tap to disable";
+"active_workout.3d_follow.back_to_list" = "Back to List";
+"active_workout.3d_follow.finish_early" = "Finish Set Now";
 "active_workout.add_exercise" = "Add Exercise (697 Library)";
 "active_workout.add_set" = "+ Add Set";
 "active_workout.added_weight" = "Added Load";

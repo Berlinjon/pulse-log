@@ -468,9 +468,11 @@ private struct PulseLogoRingProgressView: View {
 
 public struct SetActionCountdownBar: View {
     @Bindable public var controller: SetActionTimerController
+    public let stopOnDisappear: Bool
 
-    public init(controller: SetActionTimerController) {
+    public init(controller: SetActionTimerController, stopOnDisappear: Bool = true) {
         self.controller = controller
+        self.stopOnDisappear = stopOnDisappear
     }
 
     private var statusTitle: String {
@@ -641,7 +643,9 @@ public struct SetActionCountdownBar: View {
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .shadow(color: .black.opacity(0.05), radius: 6, y: 2)
         .onDisappear {
-            controller.stopAndReset()
+            if stopOnDisappear {
+                controller.stopAndReset()
+            }
         }
     }
 }

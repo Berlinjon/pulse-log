@@ -13,6 +13,10 @@
 "3d.title" = "3D 动作示范";
 "3d.wrong_demo" = "错误示范";
 "3d.wrong_form_prefix" = "错误姿势：%@";
+"active_workout.3d_follow.a11y_off" = "3D 跟练已关闭，点击开启";
+"active_workout.3d_follow.a11y_on" = "3D 跟练已开启，点击关闭";
+"active_workout.3d_follow.back_to_list" = "返回列表";
+"active_workout.3d_follow.finish_early" = "提前完成本组";
 "active_workout.add_exercise" = "添加动作（697 动作库）";
 "active_workout.add_set" = "+ 添加一组";
 "active_workout.added_weight" = "附加负重";
