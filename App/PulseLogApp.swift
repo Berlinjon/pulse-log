@@ -21,7 +21,7 @@ struct PulseLogApp: App {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .font(.largeTitle)
                             .foregroundStyle(AppTheme.coralAccent)
-                        Text("数据库初始化失败")
+                        Text(localizedString("app.startup.db_error", bundle: .main))
                             .font(.headline)
                         Text(startupError)
                             .font(.caption)
@@ -33,10 +33,10 @@ struct PulseLogApp: App {
                     VStack(spacing: 10) {
                         Text("Pulse Log")
                             .font(.title2.bold())
-                        Text("极简健身")
+                        Text(localizedString("app.startup.subtitle", bundle: .main))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
-                        ProgressView("正在加载 697 个中文动作库...")
+                        ProgressView(localizedString("app.startup.loading_catalog", bundle: .main))
                             .padding(.top, 8)
                     }
                 }

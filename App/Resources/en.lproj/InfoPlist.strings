@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Pulse Log";
+"NSMotionUsageDescription" = "Pulse Log reads your Motion & Fitness pedometer and activity data locally to track daily steps, distance, and walking/running/cycling sessions (never uploaded to third-party servers).";
+"NSHealthShareUsageDescription" = "Pulse Log reads your weight, body fat, sleep analysis, and external workout data to display local health trends on your device (never uploaded to third-party servers).";
+"NSHealthUpdateUsageDescription" = "Pulse Log can save your logged strength workouts, water intake, and weight measurements to Apple Health to keep your health data in sync.";

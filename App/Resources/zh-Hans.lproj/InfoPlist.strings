@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Pulse Log";
+"NSMotionUsageDescription" = "Pulse Log 需要读取您的运动与健身步数数据，用于在本地自动统计今日步数、距离及步行/慢跑/骑行活动（无需付费开发者账号，绝不上传第三方服务器）。";
+"NSHealthShareUsageDescription" = "Pulse Log 需要读取您的体重、体脂、睡眠分析与外部运动数据，用于在本地趋势图中展示您的健康变化（绝不上传至第三方服务器）。";
+"NSHealthUpdateUsageDescription" = "Pulse Log 可将您记录的力量训练、饮水与体重数据同步写入 Apple Health，方便与其他健康设备保持一致。";

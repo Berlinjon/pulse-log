@@ -40,7 +40,7 @@ struct ContentView: View {
                         Text("\(snap.todayKcalRemaining)")
                             .font(.system(.title2, design: .rounded).bold().monospacedDigit())
                             .foregroundStyle(snap.todayKcalRemaining >= 0 ? .primary : coralAccent)
-                        Text("剩余 kcal / 目标 \(snap.todayKcalTarget)")
+                        Text(localizedFormat("watch.today.kcal_remaining_target", bundle: .main, snap.todayKcalTarget))
                             .font(.system(size: 11))
                             .foregroundStyle(.secondary)
                     }
@@ -49,14 +49,14 @@ struct ContentView: View {
                         Label("\(snap.todayWaterMl)ml", systemImage: "drop.fill")
                             .font(.caption2.monospacedDigit())
                             .foregroundStyle(waterBlue)
-                        Label("\(snap.streakDays)天", systemImage: "flame.fill")
+                        Label(localizedFormat("watch.today.streak_days", bundle: .main, snap.streakDays), systemImage: "flame.fill")
                             .font(.caption2.monospacedDigit())
                             .foregroundStyle(coralAccent)
                     }
                     .padding(.top, 2)
 
                     if let w = snap.activeWorkout {
-                        Text("训练中：\(w.completedSetsCount)/\(w.totalSetsCount) 组")
+                        Text(localizedFormat("watch.today.active_sets", bundle: .main, w.completedSetsCount, w.totalSetsCount))
                             .font(.caption2.weight(.semibold))
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3)
@@ -67,13 +67,13 @@ struct ContentView: View {
                 } else {
                     ProgressView()
                         .padding(.vertical, 6)
-                    Text("请在 iPhone 打开 Pulse Log 同步")
+                    Text(localizedString("watch.today.open_iphone_sync", bundle: .main))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                 }
 
-                Button("刷新") {
+                Button(localizedString("watch.today.refresh", bundle: .main)) {
                     manager.requestRefresh()
                 }
                 .font(.caption2)
@@ -91,7 +91,7 @@ struct ContentView: View {
             VStack(spacing: 8) {
                 if manager.localRestRemainingSec > 0 {
                     VStack(spacing: 4) {
-                        Text("组间休息")
+                        Text(localizedString("watch.workout.rest_title", bundle: .main))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                         Text("\(manager.localRestRemainingSec)s")
@@ -102,7 +102,7 @@ struct ContentView: View {
                                 .font(.caption2)
                             Button("+15") { manager.adjustRestTimer(deltaSec: 15) }
                                 .font(.caption2)
-                            Button("跳过") { manager.skipRestTimer() }
+                            Button(localizedString("watch.workout.skip", bundle: .main)) { manager.skipRestTimer() }
                                 .font(.caption2)
                         }
                         .buttonStyle(.bordered)
@@ -116,7 +116,7 @@ struct ContentView: View {
                             .multilineTextAlignment(.center)
                             .lineLimit(2)
 
-                        Text("已完成 \(workout.completedSetsCount) / \(workout.totalSetsCount) 组")
+                        Text(localizedFormat("watch.workout.completed_sets", bundle: .main, workout.completedSetsCount, workout.totalSetsCount))
                             .font(.caption2.monospacedDigit())
                             .foregroundStyle(.secondary)
 
@@ -129,14 +129,14 @@ struct ContentView: View {
                             Button {
                                 manager.completeNextSet()
                             } label: {
-                                Label("完成这一组", systemImage: "checkmark.circle.fill")
+                                Label(localizedString("watch.workout.complete_set", bundle: .main), systemImage: "checkmark.circle.fill")
                                     .font(.caption.bold())
                                     .frame(maxWidth: .infinity)
                             }
                             .tint(coralAccent)
                             .buttonStyle(.borderedProminent)
                         } else {
-                            Label("全部组已完成", systemImage: "trophy.fill")
+                            Label(localizedString("watch.workout.all_done", bundle: .main), systemImage: "trophy.fill")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(greenDone)
                                 .padding(.top, 4)
@@ -147,9 +147,9 @@ struct ContentView: View {
                         Image(systemName: "dumbbell.fill")
                             .font(.title3)
                             .foregroundStyle(.secondary)
-                        Text("当前无进行中训练")
+                        Text(localizedString("watch.workout.idle_title", bundle: .main))
                             .font(.caption.weight(.medium))
-                        Text("在 iPhone 点「开练」后，这里自动变身遥控器。")
+                        Text(localizedString("watch.workout.idle_hint", bundle: .main))
                             .font(.system(size: 11))
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
@@ -174,7 +174,7 @@ struct ContentView: View {
                     Text("\(snap.todayWaterMl) / \(snap.todayWaterTargetMl) ml")
                         .font(.caption.bold().monospacedDigit())
                 } else {
-                    Text("饮水记录")
+                    Text(localizedString("watch.water.title", bundle: .main))
                         .font(.caption.bold())
                 }
 
@@ -187,7 +187,7 @@ struct ContentView: View {
                         .buttonStyle(.bordered)
                 }
 
-                Button("撤销上一杯") {
+                Button(localizedString("watch.water.undo", bundle: .main)) {
                     manager.undoLastWater()
                 }
                 .font(.caption2)
