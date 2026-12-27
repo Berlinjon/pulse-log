@@ -11,13 +11,17 @@ public enum AICoachPreset: String, CaseIterable, Identifiable, Codable, Sendable
     public var id: String { rawValue }
 
     public var displayName: String {
+        localizedDisplayName()
+    }
+
+    public func localizedDisplayName(for language: AppLanguage = .current) -> String {
         switch self {
-        case .deepseek: return "DeepSeek"
-        case .openai: return "OpenAI"
-        case .gemini: return "Google Gemini"
-        case .qwen: return "通义千问 (Qwen)"
-        case .ollama: return "Ollama（本地）"
-        case .custom: return "自定义兼容接口"
+        case .deepseek: return localizedString("ai.preset.deepseek", bundle: .module, language: language)
+        case .openai: return localizedString("ai.preset.openai", bundle: .module, language: language)
+        case .gemini: return localizedString("ai.preset.gemini", bundle: .module, language: language)
+        case .qwen: return localizedString("ai.preset.qwen", bundle: .module, language: language)
+        case .ollama: return localizedString("ai.preset.ollama", bundle: .module, language: language)
+        case .custom: return localizedString("ai.preset.custom", bundle: .module, language: language)
         }
     }
 
@@ -188,20 +192,20 @@ public enum AICoachError: LocalizedError, Sendable {
     public var errorDescription: String? {
         switch self {
         case .disabled:
-            return "请先在「设置 → AI 教练」中启用并配置接口。"
+            return localizedString("ai.error.disabled", bundle: .module)
         case .missingEndpoint:
-            return "请填写有效的 Base URL（例如 https://api.deepseek.com/v1）。"
+            return localizedString("ai.error.missing_endpoint", bundle: .module)
         case .missingModel:
-            return "请填写模型名称（例如 deepseek-chat）。"
+            return localizedString("ai.error.missing_model", bundle: .module)
         case .missingAPIKey:
-            return "当前接口需要填写 API Key（密钥仅保存在系统 Keychain）。"
+            return localizedString("ai.error.missing_api_key", bundle: .module)
         case let .invalidResponse(reason):
-            return "接口返回异常：\(reason)"
+            return localizedFormat("ai.error.invalid_response", bundle: .module, reason)
         case let .httpError(code, body):
             let snippet = String(body.prefix(140))
-            return "请求失败 (HTTP \(code))：\(snippet)"
+            return localizedFormat("ai.error.http_error", bundle: .module, code, snippet)
         case let .decodingError(reason):
-            return "无法解析 AI 返回的结构化结果：\(reason)"
+            return localizedFormat("ai.error.decoding_error", bundle: .module, reason)
         }
     }
 }
@@ -221,32 +225,25 @@ public struct AICoachChatMessage: Identifiable, Equatable, Codable, Sendable {
 public enum AICoachPromptBuilder {
     public static func workoutDraftMessages(
         request: AICoachWorkoutRequest,
-        candidateSlugs: [(slug: String, nameZh: String)]
+        candidateSlugs: [(slug: String, nameZh: String)],
+        language: AppLanguage = .current
     ) -> [(role: String, content: String)] {
         let catalogLines = candidateSlugs
             .map { "\($0.slug): \($0.nameZh)" }
             .joined(separator: "\n")
 
-        let system = """
-        你是 Pulse Log 极简健身的智能训练计划助手。
-        规则：
-        1. 你只能从候选动作列表中选择 `slug`，严禁编造列表之外的 slug。
-        2. 严格只返回 JSON 对象，不要包含多余解释文字。
-        3. JSON 格式：
-        {"title":"中文计划名","notes":"简短训练提示（不超过40字）","exercises":[{"slug":"列表中的slug","sets":3,"reps":10,"restSec":90,"note":"可选简短提示"}]}
-        4. 根据目标、器械与时长选择 4 到 7 个不重复、结构合理的动作。
-        """
-
-        let user = """
-        训练目标：\(request.goal)
-        偏好部位：\(request.focusArea)
-        可用器械：\(request.equipment)
-        计划时长：约 \(request.durationMinutes) 分钟
-        近期肌群训练情况：\(request.recentTrainedMusclesSummary)
-
-        候选动作列表（slug: 中文名）：
-        \(catalogLines)
-        """
+        let system = localizedString("ai.prompt.workout.system", bundle: .module, language: language)
+        let user = localizedFormat(
+            "ai.prompt.workout.user",
+            bundle: .module,
+            language: language,
+            request.goal,
+            request.focusArea,
+            request.equipment,
+            request.durationMinutes,
+            request.recentTrainedMusclesSummary,
+            catalogLines
+        )
 
         return [
             (role: "system", content: system),
@@ -254,41 +251,48 @@ public enum AICoachPromptBuilder {
         ]
     }
 
-    public static func weeklyDigestMessages(input: AICoachWeeklyDigestInput) -> [(role: String, content: String)] {
+    public static func weeklyDigestMessages(
+        input: AICoachWeeklyDigestInput,
+        language: AppLanguage = .current
+    ) -> [(role: String, content: String)] {
+        let noData = localizedString("ai.prompt.digest.no_data", bundle: .module, language: language)
         let sleepText: String
         if let avg = input.averageSleepMinutes {
             let hrs = Double(avg) / 60.0
-            let deep = input.deepSleepPercent.map { "，深睡占比约 \($0)%" } ?? ""
-            sleepText = String(format: "%.1f 小时/晚%@", hrs, deep)
+            let deep = input.deepSleepPercent.map {
+                localizedFormat("ai.prompt.digest.sleep_deep_suffix", bundle: .module, language: language, $0)
+            } ?? ""
+            sleepText = localizedFormat("ai.prompt.digest.sleep_value", bundle: .module, language: language, hrs, deep)
         } else {
-            sleepText = "暂无记录"
+            sleepText = noData
         }
 
         let weightText: String
         if let w = input.latestWeightKg {
-            let delta = input.weightDeltaKg.map { String(format: "（较期初 %+.1f kg）", $0) } ?? ""
-            let bmi = input.bmiSummary.map { "，BMI \($0)" } ?? ""
-            weightText = String(format: "%.1f kg%@%@", w, delta, bmi)
+            let delta = input.weightDeltaKg.map {
+                localizedFormat("ai.prompt.digest.weight_delta_suffix", bundle: .module, language: language, $0)
+            } ?? ""
+            let bmi = input.bmiSummary.map {
+                localizedFormat("ai.prompt.digest.bmi_suffix", bundle: .module, language: language, $0)
+            } ?? ""
+            weightText = localizedFormat("ai.prompt.digest.weight_value", bundle: .module, language: language, w, delta, bmi)
         } else {
-            weightText = "暂无记录"
+            weightText = noData
         }
 
-        let system = """
-        你是 Pulse Log 极简健身的健康趋势分析师。
-        请基于用户本地脱敏汇总数据，给出简洁、克制、可执行的中文反馈（禁止夸大承诺或医疗诊断）。
-        严格只返回 JSON 对象：
-        {"headline":"一句话总结（不超过22字）","highlights":["亮点1","亮点2"],"suggestions":["建议1","建议2","建议3"]}
-        """
-
-        let user = """
-        统计周期：近 \(input.rangeDays) 天
-        完成训练次数：\(input.workoutSessionCount) 次
-        力量总容量：\(String(format: "%.0f", input.totalVolumeKg)) kg
-        平均睡眠：\(sleepText)
-        最新体重：\(weightText)
-        每日固定热量目标：\(input.dailyKcalTarget) kcal
-        近期活跃肌群：\(input.activeMusclesSummary)
-        """
+        let system = localizedString("ai.prompt.digest.system", bundle: .module, language: language)
+        let user = localizedFormat(
+            "ai.prompt.digest.user",
+            bundle: .module,
+            language: language,
+            input.rangeDays,
+            input.workoutSessionCount,
+            String(format: "%.0f", input.totalVolumeKg),
+            sleepText,
+            weightText,
+            input.dailyKcalTarget,
+            input.activeMusclesSummary
+        )
 
         return [
             (role: "system", content: system),
@@ -321,7 +325,7 @@ public enum AICoachJSONParser {
 
     public static func parseWorkoutDraft(from raw: String) throws -> AICoachWorkoutDraft {
         guard let data = extractJSONObject(from: raw) else {
-            throw AICoachError.decodingError("未找到 JSON 对象")
+            throw AICoachError.decodingError(localizedString("ai.error.json_not_found", bundle: .module))
         }
         do {
             return try JSONDecoder().decode(AICoachWorkoutDraft.self, from: data)
@@ -332,7 +336,7 @@ public enum AICoachJSONParser {
 
     public static func parseWeeklyDigest(from raw: String) throws -> AICoachWeeklyDigest {
         guard let data = extractJSONObject(from: raw) else {
-            throw AICoachError.decodingError("未找到 JSON 对象")
+            throw AICoachError.decodingError(localizedString("ai.error.json_not_found", bundle: .module))
         }
         do {
             return try JSONDecoder().decode(AICoachWeeklyDigest.self, from: data)

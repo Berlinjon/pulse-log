@@ -74,6 +74,13 @@ public enum MuscleGroup: String, CaseIterable, Codable, Sendable, Equatable, Has
         }
     }
 
+    public func localizedName(for language: AppLanguage = .current) -> String {
+        switch language {
+        case .zhHans: return zhName
+        case .en: return canonicalName
+        }
+    }
+
     public init?(canonicalOrSlug value: String) {
         if let exact = MuscleGroup(rawValue: value) {
             self = exact
