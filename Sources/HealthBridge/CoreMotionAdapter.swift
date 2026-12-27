@@ -16,7 +16,7 @@ public final class CoreMotionAdapter: HealthDataSourceProtocol, HealthDataSource
     private var _healthRepo: HealthMetricsRepository
 
     public var providerDisplayName: String {
-        "iPhone 运动协处理器（免费账号直读）"
+        localizedString("health.provider.coremotion", bundle: .module)
     }
 
     public var authorizationState: HealthAuthorizationState {

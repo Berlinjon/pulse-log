@@ -30,6 +30,9 @@ ALLOWED_SWIFT_CN_FILES = {
     "Sources/MoveKitCatalog/StarterTemplatesSeeder.swift",      # canonical Chinese seed strings
     "Sources/MoveKitCatalog/LocalizedCatalog.swift",            # Chinese category/starter/serving keys
     "Sources/HealthBridge/ShortcutsSyncParser.swift",           # Chinese keyword parsing for Shortcuts
+    "Sources/HealthBridge/LocalizedActivityType.swift",         # canonical Chinese activity keys
+    "Sources/HealthBridge/MotionActivityAggregator.swift",      # canonical Chinese activity storage
+    "Sources/HealthBridge/HealthKitAdapter.swift",              # canonical Chinese activity storage
 }
 
 
