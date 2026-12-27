@@ -32,37 +32,37 @@ public struct RootTabView: View {
                 #endif
             }
             .tabItem {
-                Label("今日", systemImage: "sun.max.fill")
+                Label(L10n.t("tab.today"), systemImage: "sun.max.fill")
             }
             .tag(Tab.dashboard)
 
             NavigationStack {
                 WorkoutTabView(store: store)
-                    .navigationTitle("训练")
+                    .navigationTitle(L10n.t("tab.workout"))
                     .toolbar { settingsToolbarItem }
             }
             .tabItem {
-                Label("训练", systemImage: "dumbbell.fill")
+                Label(L10n.t("tab.workout"), systemImage: "dumbbell.fill")
             }
             .tag(Tab.workout)
 
             NavigationStack {
                 NutritionView(store: store)
-                    .navigationTitle("饮食")
+                    .navigationTitle(L10n.t("tab.nutrition"))
                     .toolbar { settingsToolbarItem }
             }
             .tabItem {
-                Label("饮食", systemImage: "fork.knife")
+                Label(L10n.t("tab.nutrition"), systemImage: "fork.knife")
             }
             .tag(Tab.nutrition)
 
             NavigationStack {
                 TrendsView(store: store)
-                    .navigationTitle("趋势")
+                    .navigationTitle(L10n.t("tab.trends"))
                     .toolbar { settingsToolbarItem }
             }
             .tabItem {
-                Label("趋势", systemImage: "chart.xyaxis.line")
+                Label(L10n.t("tab.trends"), systemImage: "chart.xyaxis.line")
             }
             .tag(Tab.trends)
         }

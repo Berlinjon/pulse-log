@@ -6,8 +6,15 @@ public struct AICoachWorkoutSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     enum Mode: String, CaseIterable {
-        case plan = "生成计划"
-        case chat = "自由对话"
+        case plan
+        case chat
+
+        var title: String {
+            switch self {
+            case .plan: return L10n.t("ai_sheet.mode.plan")
+            case .chat: return L10n.t("ai_sheet.mode.chat")
+            }
+        }
     }
 
     struct EquipmentOption: Identifiable, Hashable {
@@ -16,22 +23,24 @@ public struct AICoachWorkoutSheet: View {
         let canonicalNames: Set<String>
     }
 
-    private let equipmentOptions: [EquipmentOption] = [
-        EquipmentOption(id: "all", label: "健身房全器械", canonicalNames: []),
-        EquipmentOption(id: "kettlebell", label: "壶铃", canonicalNames: ["Kettlebell"]),
-        EquipmentOption(id: "dumbbell", label: "哑铃", canonicalNames: ["Dumbbell"]),
-        EquipmentOption(id: "barbell", label: "杠铃", canonicalNames: ["Barbell"]),
-        EquipmentOption(id: "band", label: "弹力带", canonicalNames: ["Band"]),
-        EquipmentOption(id: "cable", label: "绳索", canonicalNames: ["Cable Machine"]),
-        EquipmentOption(id: "machine", label: "固定器械", canonicalNames: ["Machine"]),
-        EquipmentOption(id: "bodyweight", label: "自重", canonicalNames: ["Bodyweight"]),
-    ]
+    private var equipmentOptions: [EquipmentOption] {
+        [
+            EquipmentOption(id: "all", label: L10n.t("equip.all_gym"), canonicalNames: []),
+            EquipmentOption(id: "kettlebell", label: L10n.t("equip.kettlebell"), canonicalNames: ["Kettlebell"]),
+            EquipmentOption(id: "dumbbell", label: L10n.t("equip.dumbbell"), canonicalNames: ["Dumbbell"]),
+            EquipmentOption(id: "barbell", label: L10n.t("equip.barbell"), canonicalNames: ["Barbell"]),
+            EquipmentOption(id: "band", label: L10n.t("equip.band"), canonicalNames: ["Band"]),
+            EquipmentOption(id: "cable", label: L10n.t("equip.cable"), canonicalNames: ["Cable Machine"]),
+            EquipmentOption(id: "machine", label: L10n.t("equip.machine"), canonicalNames: ["Machine"]),
+            EquipmentOption(id: "bodyweight", label: L10n.t("equip.bodyweight"), canonicalNames: ["Bodyweight"]),
+        ]
+    }
 
     @State private var mode: Mode = .plan
 
     // Plan generator state
-    @State private var goal: String = "增肌塑形"
-    @State private var focusArea: String = "全身均衡"
+    @State private var goal: String = L10n.t("ai_sheet.goal.hypertrophy")
+    @State private var focusArea: String = L10n.t("ai_sheet.focus.full_body")
     @State private var selectedEquipmentIds: Set<String> = ["all"]
     @State private var durationMinutes: Int = 45
 
@@ -47,14 +56,33 @@ public struct AICoachWorkoutSheet: View {
     @State private var isSendingChat: Bool = false
     @State private var chatError: String?
 
-    private let goals = ["增肌塑形", "减脂燃脂", "力量提升", "体态与核心"]
-    private let focuses = ["全身均衡", "上肢推", "上肢拉", "下肢臀腿", "核心与灵活性"]
-    private let quickPrompts = [
-        "今天只有壶铃，练 30 分钟怎么安排？",
-        "最近睡得少，训练量要怎么调？",
-        "下背有点酸，还能做硬拉吗？",
-        "晚饭一碗牛肉面加个蛋大概多少热量？",
-    ]
+    private var goals: [String] {
+        [
+            L10n.t("ai_sheet.goal.hypertrophy"),
+            L10n.t("ai_sheet.goal.fat_loss"),
+            L10n.t("ai_sheet.goal.strength"),
+            L10n.t("ai_sheet.goal.posture_core"),
+        ]
+    }
+
+    private var focuses: [String] {
+        [
+            L10n.t("ai_sheet.focus.full_body"),
+            L10n.t("ai_sheet.focus.upper_push"),
+            L10n.t("ai_sheet.focus.upper_pull"),
+            L10n.t("ai_sheet.focus.lower_body"),
+            L10n.t("ai_sheet.focus.core_mobility"),
+        ]
+    }
+
+    private var quickPrompts: [String] {
+        [
+            L10n.t("ai_sheet.quick_prompt.1"),
+            L10n.t("ai_sheet.quick_prompt.2"),
+            L10n.t("ai_sheet.quick_prompt.3"),
+            L10n.t("ai_sheet.quick_prompt.4"),
+        ]
+    }
 
     private let client = OpenAICompatibleAICoachClient()
 
@@ -64,7 +92,7 @@ public struct AICoachWorkoutSheet: View {
 
     private var selectedEquipmentSummary: String {
         if selectedEquipmentIds.contains("all") || selectedEquipmentIds.isEmpty {
-            return "健身房全器械"
+            return L10n.t("equip.all_gym")
         }
         let labels = equipmentOptions
             .filter { selectedEquipmentIds.contains($0.id) }
@@ -75,9 +103,9 @@ public struct AICoachWorkoutSheet: View {
     public var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                Picker("模式", selection: $mode) {
+                Picker(L10n.t("ai_sheet.mode_picker"), selection: $mode) {
                     ForEach(Mode.allCases, id: \.self) { m in
-                        Text(m.rawValue).tag(m)
+                        Text(m.title).tag(m)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -93,14 +121,14 @@ public struct AICoachWorkoutSheet: View {
                 }
             }
             .background(AppTheme.pageBackground)
-            .navigationTitle("AI 教练")
+            .navigationTitle(L10n.t("ai_sheet.title"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("关闭") { dismiss() }
+                    Button(L10n.t("common.close")) { dismiss() }
                 }
                 if mode == .chat && !chatMessages.isEmpty {
                     ToolbarItem(placement: .automatic) {
-                        Button("清空") {
+                        Button(L10n.t("common.clear")) {
                             chatMessages.removeAll()
                             chatError = nil
                         }
@@ -115,17 +143,17 @@ public struct AICoachWorkoutSheet: View {
 
     private var planGeneratorView: some View {
         Form {
-            Section("训练偏好（仅向你配置的接口发送脱敏摘要）") {
-                Picker("目标", selection: $goal) {
+            Section(L10n.t("ai_sheet.prefs.section")) {
+                Picker(L10n.t("ai_sheet.prefs.goal"), selection: $goal) {
                     ForEach(goals, id: \.self) { Text($0).tag($0) }
                 }
-                Picker("部位重点", selection: $focusArea) {
+                Picker(L10n.t("ai_sheet.prefs.focus"), selection: $focusArea) {
                     ForEach(focuses, id: \.self) { Text($0).tag($0) }
                 }
 
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text("可用器械（可单选或多选）")
+                        Text(L10n.t("ai_sheet.prefs.equipment"))
                         Spacer()
                         Text(selectedEquipmentSummary)
                             .font(.caption)
@@ -153,7 +181,7 @@ public struct AICoachWorkoutSheet: View {
                 }
                 .padding(.vertical, 4)
 
-                Stepper("计划时长：约 \(durationMinutes) 分钟", value: $durationMinutes, in: 20...90, step: 5)
+                Stepper(L10n.f("ai_sheet.prefs.duration", durationMinutes), value: $durationMinutes, in: 20...90, step: 5)
             }
 
             Section {
@@ -165,9 +193,9 @@ public struct AICoachWorkoutSheet: View {
                         if isGenerating {
                             ProgressView()
                                 .padding(.trailing, 6)
-                            Text("正在起草训练计划...")
+                            Text(L10n.t("ai_sheet.generating"))
                         } else {
-                            Label(draft == nil ? "生成训练计划草稿" : "重新生成", systemImage: "sparkles")
+                            Label(draft == nil ? L10n.t("ai_sheet.generate_draft") : L10n.t("trends.ai.regenerate"), systemImage: "sparkles")
                                 .fontWeight(.semibold)
                         }
                         Spacer()
@@ -186,7 +214,7 @@ public struct AICoachWorkoutSheet: View {
             }
 
             if let draft {
-                Section("草稿预览（确认后才写入本地计划）") {
+                Section(L10n.t("ai_sheet.draft.section")) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(draft.title)
                             .font(.headline)
@@ -202,7 +230,7 @@ public struct AICoachWorkoutSheet: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 HStack(spacing: 6) {
-                                    Text(pair.exercise.nameZh)
+                                    Text(pair.exercise.localizedName())
                                         .font(.subheadline.weight(.medium))
                                     if case .local3DModel = store.mediaProvider.media(for: pair.exercise) {
                                         Text("3D")
@@ -228,7 +256,7 @@ public struct AICoachWorkoutSheet: View {
                     }
 
                     if !unmatchedSlugs.isEmpty {
-                        Text("已自动忽略 \(unmatchedSlugs.count) 个未匹配动作：\(unmatchedSlugs.joined(separator: ", "))")
+                        Text(L10n.f("ai_sheet.draft.unmatched", unmatchedSlugs.count, unmatchedSlugs.joined(separator: ", ")))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
@@ -238,7 +266,7 @@ public struct AICoachWorkoutSheet: View {
                     } label: {
                         HStack {
                             Spacer()
-                            Label("确认保存到我的计划", systemImage: "checkmark.circle.fill")
+                            Label(L10n.t("ai_sheet.draft.save_button"), systemImage: "checkmark.circle.fill")
                                 .fontWeight(.semibold)
                             Spacer()
                         }
@@ -263,11 +291,11 @@ public struct AICoachWorkoutSheet: View {
                     VStack(alignment: .leading, spacing: 12) {
                         if chatMessages.isEmpty {
                             VStack(alignment: .leading, spacing: 10) {
-                                Label("已自动附带本地脱敏训练与健康摘要", systemImage: "lock.shield.fill")
+                                Label(L10n.t("ai_sheet.chat.context_badge"), systemImage: "lock.shield.fill")
                                     .font(.caption.weight(.medium))
                                     .foregroundStyle(.secondary)
 
-                                Text("可以试试这样问：")
+                                Text(L10n.t("ai_sheet.chat.try_asking"))
                                     .font(.subheadline.weight(.semibold))
                                     .padding(.top, 4)
 
@@ -310,7 +338,7 @@ public struct AICoachWorkoutSheet: View {
                         if isSendingChat {
                             HStack(spacing: 8) {
                                 ProgressView()
-                                Text("正在思考...")
+                                Text(L10n.t("ai_sheet.chat.thinking"))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -348,7 +376,7 @@ public struct AICoachWorkoutSheet: View {
             Divider()
 
             HStack(spacing: 8) {
-                TextField("向 AI 教练提问...", text: $chatInput, axis: .vertical)
+                TextField(L10n.t("ai_sheet.chat.input_placeholder"), text: $chatInput, axis: .vertical)
                     .lineLimit(1...4)
                     .textFieldStyle(.roundedBorder)
 
@@ -391,26 +419,27 @@ public struct AICoachWorkoutSheet: View {
     }
 
     private func buildHealthContextSummary() -> String {
+        let sep = L10n.t("common.list_separator")
         let activeMuscles = MuscleGroup.allCases
             .compactMap { m -> String? in
                 guard let s = store.sevenDayHeatmap[m], s.effectiveSets > 0 else { return nil }
-                return "\(m.zhName)\(String(format: "%.1f", s.effectiveSets))组"
+                return L10n.f("trends.muscle_sets_item", m.localizedName(), s.effectiveSets)
             }
-            .joined(separator: "、")
+            .joined(separator: sep)
 
         var parts: [String] = []
-        parts.append("连续打卡：\(store.currentStreakDays) 天")
-        parts.append("每日热量目标：\(store.userProfile.dailyKcalTarget) kcal，今日已摄入 \(store.todaySummary.totalKcal) kcal")
-        parts.append("今日饮水：\(store.todayWaterMl) / \(store.userProfile.dailyWaterMlTarget) ml")
+        parts.append(L10n.f("ai_sheet.context.streak", store.currentStreakDays))
+        parts.append(L10n.f("ai_sheet.context.calories", store.userProfile.dailyKcalTarget, store.todaySummary.totalKcal))
+        parts.append(L10n.f("ai_sheet.context.water", store.todayWaterMl, store.userProfile.dailyWaterMlTarget))
         if let w = store.latestWeightKg {
-            let bmiText = store.latestBMI.map { String(format: "，BMI %.1f（%@）", $0.value, $0.category.zhLabel) } ?? ""
-            parts.append(String(format: "最新体重：%.1f kg%@", w, bmiText))
+            let bmiText = store.latestBMI.map { L10n.f("ai_sheet.context.bmi_suffix", $0.value, $0.category.localizedLabel()) } ?? ""
+            parts.append(L10n.f("ai_sheet.context.weight", w, bmiText))
         }
         if let s = store.latestSleepLog {
-            let deep = s.deepMinutes.map { "（深睡 \($0)m）" } ?? ""
-            parts.append(String(format: "最近睡眠：%.1f 小时%@", Double(s.totalMinutes) / 60.0, deep))
+            let deep = s.deepMinutes.map { L10n.f("ai_sheet.context.sleep_deep_suffix", $0) } ?? ""
+            parts.append(L10n.f("ai_sheet.context.sleep", Double(s.totalMinutes) / 60.0, deep))
         }
-        parts.append("近 7 天活跃肌群：\(activeMuscles.isEmpty ? "暂无" : activeMuscles)")
+        parts.append(L10n.f("ai_sheet.context.active_muscles", activeMuscles.isEmpty ? L10n.t("common.none") : activeMuscles))
         return parts.joined(separator: "\n")
     }
 
@@ -472,21 +501,22 @@ public struct AICoachWorkoutSheet: View {
                 return true
             }
             let ordered = with3D + without3D
-            let candidates = Array(ordered.prefix(120)).map { (slug: $0.slug, nameZh: $0.nameZh) }
+            let candidates = Array(ordered.prefix(120)).map { (slug: $0.slug, nameZh: $0.localizedName()) }
 
+            let sep = L10n.t("common.list_separator")
             let activeSummary = MuscleGroup.allCases
                 .compactMap { m -> String? in
                     guard let s = store.sevenDayHeatmap[m], s.effectiveSets > 0 else { return nil }
-                    return "\(m.zhName)\(String(format: "%.1f", s.effectiveSets))组"
+                    return L10n.f("trends.muscle_sets_item", m.localizedName(), s.effectiveSets)
                 }
-                .joined(separator: "、")
+                .joined(separator: sep)
 
             let req = AICoachWorkoutRequest(
                 goal: goal,
                 focusArea: focusArea,
                 equipment: selectedEquipmentSummary,
                 durationMinutes: durationMinutes,
-                recentTrainedMusclesSummary: activeSummary.isEmpty ? "近 7 天暂无记录" : activeSummary
+                recentTrainedMusclesSummary: activeSummary.isEmpty ? L10n.t("ai_sheet.context.no_7d_records") : activeSummary
             )
 
             let generated = try await client.generateWorkoutDraft(

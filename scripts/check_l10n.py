@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CN_RE = re.compile(r"[\u4e00-\u9fff]")
-FMT_RE = re.compile(r"%(?:\d+\$)?[-+# 0]*(?:\d+|\*)?(?:\.(?:\d+|\*))?(?:hh|h|ll|l|q|L|z|t|j)?[@dDuUxXoOfeEgGcCsSpaAF]")
+FMT_RE = re.compile(r"%(?:\d+\$)?[-+#0]*(?:\d+|\*)?(?:\.(?:\d+|\*))?(?:hh|h|ll|l|q|L|z|t|j)?[@dDuUxXoOfeEgGcCsSpaAF]")
 
 # Production Swift files allowed to contain Chinese literals (data/constants/fallbacks/keywords)
 ALLOWED_SWIFT_CN_FILES = {
@@ -33,6 +33,7 @@ ALLOWED_SWIFT_CN_FILES = {
     "Sources/HealthBridge/LocalizedActivityType.swift",         # canonical Chinese activity keys
     "Sources/HealthBridge/MotionActivityAggregator.swift",      # canonical Chinese activity storage
     "Sources/HealthBridge/HealthKitAdapter.swift",              # canonical Chinese activity storage
+    "Sources/AppUI/Features/Workout/Exercise3DPlayerCard.swift", # EN->ZH dictionary for 3D player (bypassed in en)
 }
 
 

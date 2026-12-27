@@ -92,7 +92,7 @@ public actor OpenAICompatibleAICoachClient {
             config: config,
             apiKey: apiKey,
             messages: [
-                (role: "system", content: "只需回复两个字：连接成功"),
+                (role: "system", content: L10n.t("ai.service.ping_system")),
                 (role: "user", content: "ping"),
             ],
             temperature: 0.0
@@ -140,12 +140,7 @@ public actor OpenAICompatibleAICoachClient {
         history: [AICoachChatMessage],
         healthContextSummary: String
     ) async throws -> String {
-        let system = """
-        你是 Pulse Log 极简健身的私人 AI 教练。
-        请用简洁、实用、克制的中文回答训练、恢复、动作选择、饮食热量等问题（不做医疗诊断）。
-        用户当前本地脱敏摘要：
-        \(healthContextSummary)
-        """
+        let system = L10n.f("ai.service.chat_system", healthContextSummary)
         var messages: [(role: String, content: String)] = [(role: "system", content: system)]
         for msg in history.suffix(12) {
             messages.append((role: msg.isUser ? "user" : "assistant", content: msg.content))
@@ -196,7 +191,7 @@ public actor OpenAICompatibleAICoachClient {
 
         let (data, response) = try await session.data(for: req)
         guard let http = response as? HTTPURLResponse else {
-            throw AICoachError.invalidResponse("非 HTTP 响应")
+            throw AICoachError.invalidResponse(L10n.t("ai.service.non_http"))
         }
         guard (200...299).contains(http.statusCode) else {
             let text = String(data: data, encoding: .utf8) ?? ""
@@ -205,7 +200,7 @@ public actor OpenAICompatibleAICoachClient {
         guard let decoded = try? JSONDecoder().decode(ResponseBody.self, from: data),
               let content = decoded.choices.first?.message.content,
               !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            throw AICoachError.invalidResponse("响应缺少 choices[0].message.content")
+            throw AICoachError.invalidResponse(L10n.t("ai.service.missing_content"))
         }
         return content
     }

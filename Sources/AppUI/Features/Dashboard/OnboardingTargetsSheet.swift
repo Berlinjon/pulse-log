@@ -16,12 +16,14 @@ public struct OnboardingTargetsSheet: View {
     @State private var goal: GoalType = .maintain
     @State private var isConnectingHealth = false
 
-    private let decadePresets: [(label: String, year: Int, range: ClosedRange<Int>)] = [
-        ("70后", 1975, 1970...1979),
-        ("80后", 1985, 1980...1989),
-        ("90后", 1995, 1990...1999),
-        ("00后", 2005, 2000...2009),
-    ]
+    private var decadePresets: [(label: String, year: Int, range: ClosedRange<Int>)] {
+        [
+            (L10n.t("onboarding.decade.70s"), 1975, 1970...1979),
+            (L10n.t("onboarding.decade.80s"), 1985, 1980...1989),
+            (L10n.t("onboarding.decade.90s"), 1995, 1990...1999),
+            (L10n.t("onboarding.decade.00s"), 2005, 2000...2009),
+        ]
+    }
 
     public init(store: AppStore) {
         self.store = store
@@ -46,10 +48,10 @@ public struct OnboardingTargetsSheet: View {
     public var body: some View {
         NavigationStack {
             Form {
-                Section("基本体征（用于 Mifflin-St Jeor 算法）") {
-                    Picker("生理性别", selection: $sex) {
-                        Text("男").tag(BiologicalSex.male)
-                        Text("女").tag(BiologicalSex.female)
+                Section(L10n.t("onboarding.vitals.section")) {
+                    Picker(L10n.t("onboarding.vitals.sex"), selection: $sex) {
+                        Text(L10n.t("settings.3d.male")).tag(BiologicalSex.male)
+                        Text(L10n.t("settings.3d.female")).tag(BiologicalSex.female)
                     }
                     .pickerStyle(.segmented)
 
@@ -59,13 +61,13 @@ public struct OnboardingTargetsSheet: View {
                         }
                     } label: {
                         HStack {
-                            Text("出生年月")
+                            Text(L10n.t("onboarding.vitals.birth_ym"))
                                 .foregroundStyle(.primary)
                             Spacer()
-                            Text(String(format: "%d年%02d月", birthYear, birthMonth))
+                            Text(L10n.f("onboarding.vitals.birth_ym_format", birthYear, birthMonth))
                                 .font(.subheadline.weight(.medium).monospacedDigit())
                                 .foregroundStyle(.primary)
-                            Text("\(exactAge) 岁")
+                            Text(L10n.f("onboarding.vitals.age_badge", exactAge))
                                 .font(.caption2.weight(.semibold).monospacedDigit())
                                 .padding(.horizontal, 7)
                                 .padding(.vertical, 2)
@@ -82,7 +84,7 @@ public struct OnboardingTargetsSheet: View {
                     if isBirthPickerExpanded {
                         VStack(spacing: 10) {
                             HStack(spacing: 8) {
-                                ForEach(decadePresets, id: \.label) { preset in
+                                ForEach(decadePresets, id: \.year) { preset in
                                     let isSelected = preset.range.contains(birthYear)
                                     Button {
                                         withAnimation(.easeOut(duration: 0.18)) {
@@ -103,9 +105,9 @@ public struct OnboardingTargetsSheet: View {
                             }
 
                             HStack(spacing: 0) {
-                                Picker("出生年份", selection: $birthYear) {
+                                Picker(L10n.t("onboarding.vitals.birth_year"), selection: $birthYear) {
                                     ForEach(1940...2015, id: \.self) { year in
-                                        Text("\(year)年").tag(year)
+                                        Text(L10n.f("onboarding.vitals.year_item", year)).tag(year)
                                     }
                                 }
                                 #if os(iOS)
@@ -113,9 +115,9 @@ public struct OnboardingTargetsSheet: View {
                                 #endif
                                 .frame(maxWidth: .infinity)
 
-                                Picker("出生月份", selection: $birthMonth) {
+                                Picker(L10n.t("onboarding.vitals.birth_month"), selection: $birthMonth) {
                                     ForEach(1...12, id: \.self) { month in
-                                        Text("\(month)月").tag(month)
+                                        Text(L10n.f("onboarding.vitals.month_item", month)).tag(month)
                                     }
                                 }
                                 #if os(iOS)
@@ -126,7 +128,7 @@ public struct OnboardingTargetsSheet: View {
                             .frame(height: 140)
                             .clipped()
 
-                            Text("当前实岁：\(exactAge) 周岁 · 已实时参与基础代谢计算")
+                            Text(L10n.f("onboarding.vitals.age_note", exactAge))
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                         }
@@ -134,7 +136,7 @@ public struct OnboardingTargetsSheet: View {
                     }
 
                     HStack {
-                        Text("身高 (cm)")
+                        Text(L10n.t("onboarding.vitals.height"))
                         Spacer()
                         TextField("175", value: $heightCm, format: .number)
                             #if os(iOS)
@@ -144,7 +146,7 @@ public struct OnboardingTargetsSheet: View {
                             .frame(width: 90)
                     }
                     HStack {
-                        Text("当前体重 (kg)")
+                        Text(L10n.t("onboarding.vitals.weight"))
                         Spacer()
                         TextField("72", value: $weightKg, format: .number)
                             #if os(iOS)
@@ -155,36 +157,36 @@ public struct OnboardingTargetsSheet: View {
                     }
                 }
 
-                Section("活动强度与目标") {
-                    Picker("日常活动量", selection: $activity) {
-                        Text("久坐少动").tag(ActivityLevel.sedentary)
-                        Text("轻度活动").tag(ActivityLevel.light)
-                        Text("中度训练（每周3-5练）").tag(ActivityLevel.moderate)
-                        Text("高强度训练").tag(ActivityLevel.active)
-                        Text("极高强度").tag(ActivityLevel.veryActive)
+                Section(L10n.t("onboarding.activity.section")) {
+                    Picker(L10n.t("onboarding.activity.level"), selection: $activity) {
+                        Text(L10n.t("onboarding.activity.sedentary")).tag(ActivityLevel.sedentary)
+                        Text(L10n.t("onboarding.activity.light")).tag(ActivityLevel.light)
+                        Text(L10n.t("onboarding.activity.moderate")).tag(ActivityLevel.moderate)
+                        Text(L10n.t("onboarding.activity.active")).tag(ActivityLevel.active)
+                        Text(L10n.t("onboarding.activity.very_active")).tag(ActivityLevel.veryActive)
                     }
 
-                    Picker("阶段目标", selection: $goal) {
-                        Text("减脂 (-400 kcal)").tag(GoalType.cut)
-                        Text("维持体重").tag(GoalType.maintain)
-                        Text("增肌 (+250 kcal)").tag(GoalType.bulk)
+                    Picker(L10n.t("onboarding.goal.label"), selection: $goal) {
+                        Text(L10n.t("onboarding.goal.cut")).tag(GoalType.cut)
+                        Text(L10n.t("onboarding.goal.maintain")).tag(GoalType.maintain)
+                        Text(L10n.t("onboarding.goal.bulk")).tag(GoalType.bulk)
                     }
                 }
 
-                Section("推荐固定每日目标（实时预览）") {
+                Section(L10n.t("onboarding.preview.section")) {
                     HStack {
-                        Text("每日热量目标")
+                        Text(L10n.t("onboarding.preview.daily_kcal"))
                         Spacer()
                         Text("\(previewTargets.dailyKcal) kcal")
                             .font(.headline.monospacedDigit())
                             .foregroundStyle(AppTheme.coralAccent)
                     }
-                    Text("蛋白 \(previewTargets.proteinG)g · 碳水 \(previewTargets.carbsG)g · 脂肪 \(previewTargets.fatG)g")
+                    Text(L10n.f("onboarding.preview.macros", previewTargets.proteinG, previewTargets.carbsG, previewTargets.fatG))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
 
-                Section("iPhone 运动与健康同步（可选）") {
+                Section(L10n.t("onboarding.health.section")) {
                     Button {
                         isConnectingHealth = true
                         Task {
@@ -193,7 +195,7 @@ public struct OnboardingTargetsSheet: View {
                         }
                     } label: {
                         HStack {
-                            Label("立即同步 iPhone 运动数据", systemImage: "heart.fill")
+                            Label(L10n.t("onboarding.health.sync_button"), systemImage: "heart.fill")
                                 .foregroundStyle(AppTheme.coralAccent)
                             Spacer()
                             if isConnectingHealth {
@@ -206,7 +208,7 @@ public struct OnboardingTargetsSheet: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .navigationTitle("30 秒定制目标")
+            .navigationTitle(L10n.t("onboarding.title"))
             .onAppear {
                 let profile = store.userProfile
                 if let savedSex = profile.biologicalSex { sex = savedSex }
@@ -226,10 +228,10 @@ public struct OnboardingTargetsSheet: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("稍后") { dismiss() }
+                    Button(L10n.t("common.later")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存目标") {
+                    Button(L10n.t("onboarding.save_targets")) {
                         let shouldLogWeight = store.latestWeightKg == nil
                             || abs(weightKg - (initialWeightKg ?? -1)) > 0.01
                         try? store.saveOnboardingTargets(

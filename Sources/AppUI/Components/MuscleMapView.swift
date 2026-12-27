@@ -67,13 +67,13 @@ public struct MuscleMapView: View {
         VStack(spacing: 10) {
             if showBothSides {
                 HStack(spacing: 12) {
-                    singleFigure(side: .front, label: "正面")
-                    singleFigure(side: .back, label: "背面")
+                    singleFigure(side: .front, label: L10n.t("muscle_map.front"))
+                    singleFigure(side: .back, label: L10n.t("muscle_map.back"))
                 }
             } else {
-                Picker("视图", selection: $activeSide) {
-                    Text("正面").tag(BodySide.front)
-                    Text("背面").tag(BodySide.back)
+                Picker(L10n.t("muscle_map.view"), selection: $activeSide) {
+                    Text(L10n.t("muscle_map.front")).tag(BodySide.front)
+                    Text(L10n.t("muscle_map.back")).tag(BodySide.back)
                 }
                 .pickerStyle(.segmented)
                 .frame(maxWidth: 180)

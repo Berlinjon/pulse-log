@@ -21,6 +21,7 @@ public struct SettingsView: View {
     @State private var aiAPIKey: String = AICoachKeychainStore.loadAPIKey()
     @State private var isTestingAI: Bool = false
     @State private var aiTestResult: String?
+    @State private var aiTestSucceeded: Bool = false
 
     @State private var showOnboardingSheet = false
     @State private var showShortcutsGuide = false
@@ -49,19 +50,45 @@ public struct SettingsView: View {
                     }
                 }
 
-                Section("每日固定目标") {
-                    Stepper("热量目标：\(kcalTarget) kcal", value: $kcalTarget, in: 1200...5000, step: 50)
-                    Stepper("饮水目标：\(waterTarget) ml", value: $waterTarget, in: 800...5000, step: 100)
-                    Stepper("睡眠目标：\(String(format: "%.1f", Double(sleepMinutesTarget) / 60.0)) 小时", value: $sleepMinutesTarget, in: 240...720, step: 15)
-                    Stepper("默认组间休息：\(restSeconds) 秒", value: $restSeconds, in: 30...300, step: 15)
+                Section {
+                    Button {
+                        #if canImport(UIKit)
+                        if let url = URL(string: UIApplication.openSettingsURLString) {
+                            openURL(url)
+                        }
+                        #endif
+                    } label: {
+                        HStack {
+                            Label(L10n.t("settings.language.row"), systemImage: "globe")
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Text(AppLanguage.current.nativeDisplayName)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                            Image(systemName: "chevron.right")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                    }
+                } header: {
+                    Text(L10n.t("settings.language.section"))
+                } footer: {
+                    Text(L10n.t("settings.language.footer"))
+                }
+
+                Section(L10n.t("settings.targets.section")) {
+                    Stepper(L10n.f("settings.targets.kcal", kcalTarget), value: $kcalTarget, in: 1200...5000, step: 50)
+                    Stepper(L10n.f("settings.targets.water", waterTarget), value: $waterTarget, in: 800...5000, step: 100)
+                    Stepper(L10n.f("settings.targets.sleep", Double(sleepMinutesTarget) / 60.0), value: $sleepMinutesTarget, in: 240...720, step: 15)
+                    Stepper(L10n.f("settings.targets.rest", restSeconds), value: $restSeconds, in: 30...300, step: 15)
                     HStack {
-                        Text("目标体重 (kg)")
+                        Text(L10n.t("settings.targets.target_weight"))
                         Spacer()
-                        TextField("可选", text: $targetWeightText)
+                        TextField(L10n.t("common.optional"), text: $targetWeightText)
                             .multilineTextAlignment(.trailing)
                             .frame(width: 90)
                     }
-                    Button("保存目标设定") {
+                    Button(L10n.t("settings.targets.save")) {
                         var updated = store.userProfile
                         updated.dailyKcalTarget = kcalTarget
                         updated.dailyWaterMlTarget = waterTarget
@@ -69,32 +96,32 @@ public struct SettingsView: View {
                         updated.defaultRestSec = restSeconds
                         updated.targetWeightKg = Double(targetWeightText.trimmingCharacters(in: .whitespaces))
                         try? store.updateProfile(updated)
-                        statusBanner = "已保存个人目标"
+                        statusBanner = L10n.t("settings.targets.saved_banner")
                     }
                     .foregroundStyle(AppTheme.coralAccent)
 
-                    Button("重新通过 Mifflin-St Jeor 计算 TDEE") {
+                    Button(L10n.t("settings.targets.recalculate_tdee")) {
                         showOnboardingSheet = true
                     }
                 }
 
-                Section("3D 动作演示") {
-                    Picker("默认 3D 人体模型", selection: $preferred3DModelSex) {
-                        Text("男").tag("male")
-                        Text("女").tag("female")
+                Section(L10n.t("settings.3d.section")) {
+                    Picker(L10n.t("settings.3d.default_model"), selection: $preferred3DModelSex) {
+                        Text(L10n.t("settings.3d.male")).tag("male")
+                        Text(L10n.t("settings.3d.female")).tag("female")
                     }
                     .pickerStyle(.segmented)
                 }
 
                 Section {
-                    Toggle("启用 AI 教练（默认关闭）", isOn: $aiConfig.isEnabled)
+                    Toggle(L10n.t("settings.ai.enable_toggle"), isOn: $aiConfig.isEnabled)
                         .tint(AppTheme.coralAccent)
                         .onChange(of: aiConfig.isEnabled) { _, _ in
                             AICoachConfigStore.save(aiConfig)
                         }
 
                     if aiConfig.isEnabled {
-                        Picker("模型服务", selection: $aiConfig.preset) {
+                        Picker(L10n.t("settings.ai.provider"), selection: $aiConfig.preset) {
                             ForEach(AICoachPreset.allCases) { p in
                                 Text(p.displayName).tag(p)
                             }
@@ -122,7 +149,7 @@ public struct SettingsView: View {
                         }
 
                         HStack {
-                            Text("模型名")
+                            Text(L10n.t("settings.ai.model_name"))
                             Spacer()
                             TextField("deepseek-chat", text: $aiConfig.model)
                                 .multilineTextAlignment(.trailing)
@@ -139,7 +166,7 @@ public struct SettingsView: View {
                             HStack {
                                 Text("API Key")
                                 Spacer()
-                                SecureField("仅保存在系统 Keychain", text: $aiAPIKey)
+                                SecureField(L10n.t("settings.ai.keychain_placeholder"), text: $aiAPIKey)
                                     .multilineTextAlignment(.trailing)
                                     #if os(iOS)
                                     .textInputAutocapitalization(.never)
@@ -155,7 +182,7 @@ public struct SettingsView: View {
                             Task { await testAIConnection() }
                         } label: {
                             HStack {
-                                Text(isTestingAI ? "正在测试连接..." : "测试接口连接")
+                                Text(isTestingAI ? L10n.t("settings.ai.testing") : L10n.t("settings.ai.test_connection"))
                                 Spacer()
                                 if isTestingAI {
                                     ProgressView()
@@ -168,12 +195,12 @@ public struct SettingsView: View {
                         if let aiTestResult {
                             Text(aiTestResult)
                                 .font(.caption)
-                                .foregroundStyle(aiTestResult.contains("成功") ? AppTheme.nutritionGreen : AppTheme.coralAccent)
+                                .foregroundStyle(aiTestSucceeded ? AppTheme.nutritionGreen : AppTheme.coralAccent)
                         }
                     }
                 } header: {
                     HStack(spacing: 6) {
-                        Text("AI 教练（BYOK · OpenAI 兼容）")
+                        Text(L10n.t("settings.ai.section_header"))
                         Text("NEW")
                             .font(.system(size: 9, weight: .bold))
                             .padding(.horizontal, 5)
@@ -183,19 +210,19 @@ public struct SettingsView: View {
                             .clipShape(Capsule())
                     }
                 } footer: {
-                    Text("密钥仅存本机系统 Keychain，不写入 SQLite 也不随备份导出。AI 仅起草建议，确认后才会保存。")
+                    Text(L10n.t("settings.ai.section_footer"))
                 }
 
-                Section("iPhone 运动与健康同步") {
+                Section(L10n.t("settings.health.section")) {
                     HStack {
-                        Text("当前模式")
+                        Text(L10n.t("settings.health.current_mode"))
                         Spacer()
                         Text(store.healthDataSource.providerDisplayName)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                     HStack {
-                        Text("状态")
+                        Text(L10n.t("settings.health.status"))
                         Spacer()
                         VStack(alignment: .trailing, spacing: 2) {
                             Text(store.healthSyncStatusText)
@@ -203,7 +230,7 @@ public struct SettingsView: View {
                                 .foregroundStyle(store.isMotionPermissionDenied || store.healthSyncDidFail ? AppTheme.coralAccent : .secondary)
                                 .multilineTextAlignment(.trailing)
                             if let timeText = store.lastHealthSyncFormatted {
-                                Text("上次同步 \(timeText)")
+                                Text(L10n.f("settings.health.last_sync", timeText))
                                     .font(.caption2.monospacedDigit())
                                     .foregroundStyle(.secondary)
                             }
@@ -216,7 +243,7 @@ public struct SettingsView: View {
                         }
                     } label: {
                         HStack {
-                            Text(store.isSyncingHealth ? "正在同步 iPhone 运动数据..." : "同步 iPhone 运动数据（步数 / 慢跑 / 骑行）")
+                            Text(store.isSyncingHealth ? L10n.t("settings.health.syncing") : L10n.t("settings.health.sync_button"))
                             Spacer()
                             if store.isSyncingHealth {
                                 ProgressView()
@@ -232,34 +259,34 @@ public struct SettingsView: View {
                             }
                             #endif
                         } label: {
-                            Label("前往系统设置开启「运动与健身」权限", systemImage: "gearshape.fill")
+                            Label(L10n.t("settings.health.open_motion_settings"), systemImage: "gearshape.fill")
                                 .foregroundStyle(AppTheme.coralAccent)
                         }
                     }
-                    Button("配置 iOS 快捷指令同步（睡眠 / 游泳 / 体能训练）") {
+                    Button(L10n.t("settings.health.shortcuts_button")) {
                         showShortcutsGuide = true
                     }
                     .foregroundStyle(AppTheme.coralAccent)
                 }
 
-                Section("数据主权（Local-First SQLite）") {
-                    Button("导出完整 SQLite 数据库备份 (.sqlite)") {
+                Section(L10n.t("settings.backup.section")) {
+                    Button(L10n.t("settings.backup.export_sqlite")) {
                         prepareSQLiteExport()
                     }
-                    Button("从 .sqlite 备份恢复（原子替换）", role: .destructive) {
+                    Button(L10n.t("settings.backup.restore_sqlite"), role: .destructive) {
                         showSQLiteImporter = true
                     }
-                    Button("导出人类可读 JSON 归档 (.json)") {
+                    Button(L10n.t("settings.backup.export_json")) {
                         prepareJSONExport()
                     }
                 }
 
-                Section("关于与开源致谢") {
+                Section(L10n.t("settings.about.section")) {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(alignment: .center, spacing: 6) {
                             Text("Pulse Log")
                                 .font(.subheadline.weight(.semibold))
-                            Text("极简健身")
+                            Text(L10n.t("app.subtitle"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             Spacer()
@@ -277,17 +304,17 @@ public struct SettingsView: View {
                         Text(AppStore.muscleMapAttributionNotice)
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                        Text("3D 动作播放器与人体动画数据采用 MIT 许可证（Copyright © 2026 Mustafa Cihat Aykaş）；部分 3D 健身器械模型来自 gym3d，采用 MIT 许可证（Copyright © 2026 devteamdrew）。")
+                        Text(L10n.t("settings.about.3d_license"))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
-                        Text("内置中式与健身基础食物营养数据整理自 USDA FoodData Central (CC0) 及公开基础营养参考值。")
+                        Text(L10n.t("settings.about.food_license"))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 4)
                 }
             }
-            .navigationTitle("设置与数据")
+            .navigationTitle(L10n.t("settings.title"))
             .onAppear {
                 syncFieldsFromProfile()
             }
@@ -296,7 +323,7 @@ public struct SettingsView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") { dismiss() }
+                    Button(L10n.t("common.done")) { dismiss() }
                 }
             }
             .sheet(isPresented: $showOnboardingSheet) {
@@ -313,9 +340,9 @@ public struct SettingsView: View {
             ) { result in
                 switch result {
                 case .success:
-                    statusBanner = "导出成功：\(exportDefaultFilename)"
+                    statusBanner = L10n.f("settings.backup.export_success", exportDefaultFilename)
                 case let .failure(error):
-                    statusBanner = "导出失败：\(error.localizedDescription)"
+                    statusBanner = L10n.f("settings.backup.export_failed", error.localizedDescription)
                 }
             }
             .fileImporter(
@@ -338,33 +365,33 @@ public struct SettingsView: View {
                         pendingRestoreURL = stagedURL
                         showRestoreConfirmAlert = true
                     } catch {
-                        statusBanner = "读取备份文件失败：\(error.localizedDescription)"
+                        statusBanner = L10n.f("settings.backup.read_backup_failed", error.localizedDescription)
                     }
                 case let .failure(error):
-                    statusBanner = "读取文件失败：\(error.localizedDescription)"
+                    statusBanner = L10n.f("settings.backup.read_file_failed", error.localizedDescription)
                 }
             }
-            .alert("确认恢复 SQLite 备份？", isPresented: $showRestoreConfirmAlert) {
-                Button("确认替换恢复", role: .destructive) {
+            .alert(L10n.t("settings.backup.restore_confirm_title"), isPresented: $showRestoreConfirmAlert) {
+                Button(L10n.t("settings.backup.restore_confirm_action"), role: .destructive) {
                     guard let stagedURL = pendingRestoreURL else { return }
                     pendingRestoreURL = nil
                     defer { try? FileManager.default.removeItem(at: stagedURL) }
                     do {
                         try store.restoreBackup(from: stagedURL)
                         syncFieldsFromProfile()
-                        statusBanner = "已安全校验并恢复 SQLite 备份"
+                        statusBanner = L10n.t("settings.backup.restore_success")
                     } catch {
-                        statusBanner = "备份文件校验失败，现有数据未被修改：\(error)"
+                        statusBanner = L10n.f("settings.backup.restore_failed", "\(error)")
                     }
                 }
-                Button("取消", role: .cancel) {
+                Button(L10n.t("common.cancel"), role: .cancel) {
                     if let stagedURL = pendingRestoreURL {
                         try? FileManager.default.removeItem(at: stagedURL)
                         pendingRestoreURL = nil
                     }
                 }
             } message: {
-                Text("将对备份文件执行完整性校验并原子替换当前全部本地数据，此操作不可撤销。")
+                Text(L10n.t("settings.backup.restore_confirm_message"))
             }
         }
     }
@@ -395,7 +422,7 @@ public struct SettingsView: View {
             exportDefaultFilename = "pulselog-\(DateKey.from(Date())).sqlite"
             isExportingFile = true
         } catch {
-            statusBanner = "SQLite 备份失败：\(error)"
+            statusBanner = L10n.f("settings.backup.sqlite_failed", "\(error)")
         }
     }
 
@@ -407,7 +434,7 @@ public struct SettingsView: View {
             exportDefaultFilename = "pulselog-\(DateKey.from(Date())).json"
             isExportingFile = true
         } catch {
-            statusBanner = "JSON 导出失败：\(error)"
+            statusBanner = L10n.f("settings.backup.json_failed", "\(error)")
         }
     }
 
@@ -416,13 +443,16 @@ public struct SettingsView: View {
         AICoachKeychainStore.saveAPIKey(aiAPIKey)
         isTestingAI = true
         aiTestResult = nil
+        aiTestSucceeded = false
         defer { isTestingAI = false }
         let client = OpenAICompatibleAICoachClient()
         do {
             let reply = try await client.testConnection(config: aiConfig, apiKey: aiAPIKey)
-            aiTestResult = "连接成功：\(reply)"
+            aiTestSucceeded = true
+            aiTestResult = L10n.f("settings.ai.test_success", reply)
             Haptics.success()
         } catch {
+            aiTestSucceeded = false
             aiTestResult = error.localizedDescription
         }
     }

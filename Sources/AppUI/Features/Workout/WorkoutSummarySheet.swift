@@ -20,7 +20,7 @@ public struct WorkoutSummarySheet: View {
                         Image(systemName: "flame.fill")
                             .font(.largeTitle)
                             .foregroundStyle(AppTheme.coralAccent)
-                        Text("训练完成！")
+                        Text(L10n.t("workout.summary.completed_banner"))
                             .font(.title2.bold())
                         Text(summary.session.title)
                             .font(.subheadline)
@@ -28,14 +28,14 @@ public struct WorkoutSummarySheet: View {
                     }
 
                     HStack(spacing: 12) {
-                        statTile(title: "总容量", value: String(format: "%.0f kg", summary.session.totalVolumeKg))
-                        statTile(title: "有效组数", value: "\(summary.completedSetCount) 组")
-                        statTile(title: "耗时", value: "\(max(1, summary.durationSeconds / 60)) 分钟")
+                        statTile(title: L10n.t("workout.summary.total_volume"), value: String(format: "%.0f kg", summary.session.totalVolumeKg))
+                        statTile(title: L10n.t("workout.summary.completed_sets"), value: L10n.f("workout.summary.sets_value", summary.completedSetCount))
+                        statTile(title: L10n.t("workout.summary.duration"), value: L10n.f("common.minutes_short", max(1, summary.durationSeconds / 60)))
                     }
 
                     if let map = muscleMap {
                         VStack(spacing: 8) {
-                            Text("本次发力肌群")
+                            Text(L10n.t("workout.summary.muscles_worked"))
                                 .font(.headline)
                             MuscleMapView(
                                 geometry: map,
@@ -53,10 +53,10 @@ public struct WorkoutSummarySheet: View {
                 .padding(16)
             }
             .background(AppTheme.pageBackground)
-            .navigationTitle("训练总结")
+            .navigationTitle(L10n.t("workout.summary.title"))
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") { dismiss() }
+                    Button(L10n.t("common.done")) { dismiss() }
                         .fontWeight(.semibold)
                 }
             }

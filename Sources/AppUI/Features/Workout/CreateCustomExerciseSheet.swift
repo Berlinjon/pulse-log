@@ -18,29 +18,29 @@ public struct CreateCustomExerciseSheet: View {
     public var body: some View {
         NavigationStack {
             Form {
-                Section("自定义动作") {
-                    TextField("动作名称（如 泽奇深蹲）", text: $nameZh)
-                    Picker("主练肌群", selection: $primaryMuscle) {
+                Section(L10n.t("custom_exercise.section")) {
+                    TextField(L10n.t("custom_exercise.name_placeholder"), text: $nameZh)
+                    Picker(L10n.t("custom_exercise.primary_muscle"), selection: $primaryMuscle) {
                         ForEach(MuscleGroup.allCases, id: \.self) { m in
-                            Text(m.zhName).tag(m)
+                            Text(m.localizedName()).tag(m)
                         }
                     }
-                    Picker("记录方式", selection: $trackingType) {
+                    Picker(L10n.t("custom_exercise.tracking_type"), selection: $trackingType) {
                         ForEach(ExerciseTrackingType.allCases, id: \.self) { t in
-                            Text(t.zhLabel).tag(t)
+                            Text(t.localizedLabel).tag(t)
                         }
                     }
-                    TextField("器械（如 Barbell / Bodyweight）", text: $equipment)
-                    TextField("动作要点（可选）", text: $descriptionZh)
+                    TextField(L10n.t("custom_exercise.equipment_placeholder"), text: $equipment)
+                    TextField(L10n.t("custom_exercise.notes_placeholder"), text: $descriptionZh)
                 }
             }
-            .navigationTitle("新建动作")
+            .navigationTitle(L10n.t("custom_exercise.title"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
+                    Button(L10n.t("common.cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
+                    Button(L10n.t("common.save")) {
                         let trimmed = nameZh.trimmingCharacters(in: .whitespacesAndNewlines)
                         guard !trimmed.isEmpty else { return }
                         let nowMs = DateKey.nowUnixMs()

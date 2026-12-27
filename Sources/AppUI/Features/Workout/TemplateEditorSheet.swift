@@ -22,20 +22,20 @@ public struct TemplateEditorSheet: View {
     public var body: some View {
         NavigationStack {
             Form {
-                Section("计划信息") {
-                    TextField("计划名称（如 胸背超级组）", text: $name)
-                    TextField("备注（可选）", text: $notes)
+                Section(L10n.t("template_editor.info_section")) {
+                    TextField(L10n.t("template_editor.name_placeholder"), text: $name)
+                    TextField(L10n.t("template_editor.notes_placeholder"), text: $notes)
                 }
 
-                Section("已选动作（\(selectedExercises.count)）") {
+                Section(L10n.f("template_editor.selected_section", selectedExercises.count)) {
                     if selectedExercises.isEmpty {
-                        Text("从下方动作库点选加入计划")
+                        Text(L10n.t("template_editor.selected_empty"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     } else {
                         ForEach(selectedExercises) { ex in
                             HStack {
-                                Text(ex.nameZh)
+                                Text(ex.localizedName())
                                 Spacer()
                                 Button {
                                     selectedExercises.removeAll { $0.id == ex.id }
@@ -49,8 +49,8 @@ public struct TemplateEditorSheet: View {
                     }
                 }
 
-                Section("添加动作") {
-                    TextField("搜索动作（中英文/别名）", text: $searchQuery)
+                Section(L10n.t("template_editor.add_section")) {
+                    TextField(L10n.t("template_editor.search_placeholder"), text: $searchQuery)
                     ForEach(candidates) { ex in
                         Button {
                             if !selectedExercises.contains(where: { $0.id == ex.id }) {
@@ -59,9 +59,9 @@ public struct TemplateEditorSheet: View {
                         } label: {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(ex.nameZh)
+                                    Text(ex.localizedName())
                                         .foregroundStyle(.primary)
-                                    Text(ex.primaryMuscles.map(\.zhName).joined(separator: " · "))
+                                    Text(ex.primaryMuscles.map { $0.localizedName() }.joined(separator: " · "))
                                         .font(.caption2)
                                         .foregroundStyle(.secondary)
                                 }
@@ -74,13 +74,13 @@ public struct TemplateEditorSheet: View {
                     }
                 }
             }
-            .navigationTitle("新建训练计划")
+            .navigationTitle(L10n.t("template_editor.title"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
+                    Button(L10n.t("common.cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
+                    Button(L10n.t("common.save")) {
                         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
                         guard !trimmed.isEmpty, !selectedExercises.isEmpty else { return }
                         let nowMs = DateKey.nowUnixMs()

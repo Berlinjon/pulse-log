@@ -12,15 +12,17 @@ public struct ExerciseLibraryView: View {
     @State private var detailExercise: Exercise?
     @State private var showCreateCustom = false
 
-    private let quickEquipments: [(label: String, canonical: String)] = [
-        ("自重", "Bodyweight"),
-        ("杠铃", "Barbell"),
-        ("哑铃", "Dumbbell"),
-        ("绳索", "Cable Machine"),
-        ("固定器械", "Machine"),
-        ("弹力带", "Band"),
-        ("壶铃", "Kettlebell"),
-    ]
+    private var quickEquipments: [(label: String, canonical: String)] {
+        [
+            (L10n.t("equip.bodyweight"), "Bodyweight"),
+            (L10n.t("equip.barbell"), "Barbell"),
+            (L10n.t("equip.dumbbell"), "Dumbbell"),
+            (L10n.t("equip.cable"), "Cable Machine"),
+            (L10n.t("equip.machine"), "Machine"),
+            (L10n.t("equip.band"), "Band"),
+            (L10n.t("equip.kettlebell"), "Kettlebell"),
+        ]
+    }
 
     public init(store: AppStore, onSelectForActiveSession: ((Exercise) -> Void)? = nil) {
         self.store = store
@@ -41,7 +43,7 @@ public struct ExerciseLibraryView: View {
     public var body: some View {
         VStack(spacing: 8) {
             HStack(spacing: 8) {
-                TextField("搜索 697 动作（中文 / 英文 / 别名）", text: $query)
+                TextField(L10n.t("library.search_placeholder"), text: $query)
                     .textFieldStyle(.roundedBorder)
 
                 Button {
@@ -73,12 +75,12 @@ public struct ExerciseLibraryView: View {
             if showMuscleMapFilter, let map = store.muscleMap {
                 VStack(spacing: 6) {
                     HStack {
-                        Text(selectedMuscle.map { "已筛选肌群：\($0.zhName)" } ?? "点击人体肌群快速筛选")
+                        Text(selectedMuscle.map { L10n.f("library.filtered_muscle", $0.localizedName()) } ?? L10n.t("library.tap_muscle_hint"))
                             .font(.caption.weight(.medium))
                             .foregroundStyle(selectedMuscle == nil ? .secondary : AppTheme.coralAccent)
                         Spacer()
                         if selectedMuscle != nil {
-                            Button("清除") { selectedMuscle = nil }
+                            Button(L10n.t("common.clear")) { selectedMuscle = nil }
                                 .font(.caption)
                         }
                     }
@@ -97,7 +99,7 @@ public struct ExerciseLibraryView: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    filterChip(title: "全部器械", isSelected: selectedEquipment == nil) {
+                    filterChip(title: L10n.t("library.all_equipment"), isSelected: selectedEquipment == nil) {
                         selectedEquipment = nil
                     }
                     ForEach(quickEquipments, id: \.canonical) { item in
@@ -120,7 +122,7 @@ public struct ExerciseLibraryView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 3) {
                             HStack(spacing: 6) {
-                                Text(ex.nameZh)
+                                Text(ex.localizedName())
                                     .font(.subheadline.weight(.semibold))
                                     .foregroundStyle(.primary)
                                 if case .local3DModel = store.mediaProvider.media(for: ex) {
@@ -133,7 +135,7 @@ public struct ExerciseLibraryView: View {
                                         .clipShape(Capsule())
                                 }
                                 if ex.isCustom {
-                                    Text("自定义")
+                                    Text(L10n.t("common.custom"))
                                         .font(.caption2)
                                         .padding(.horizontal, 5)
                                         .padding(.vertical, 1)
@@ -142,7 +144,7 @@ public struct ExerciseLibraryView: View {
                                         .clipShape(Capsule())
                                 }
                             }
-                            Text("\(ex.primaryMuscles.map(\.zhName).joined(separator: "·")) | \(ex.equipment.joined(separator: ", "))")
+                            Text("\(ex.primaryMuscles.map { $0.localizedName() }.joined(separator: "·")) | \(ex.equipment.joined(separator: ", "))")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }

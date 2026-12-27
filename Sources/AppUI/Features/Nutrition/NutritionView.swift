@@ -1,5 +1,6 @@
 import SwiftUI
 import CoreDomain
+import MoveKitCatalog
 
 public struct NutritionView: View {
     @Bindable public var store: AppStore
@@ -38,10 +39,10 @@ public struct NutritionView: View {
         .sheet(item: $addFoodMealType) { mealType in
             AddFoodSheet(store: store, mealType: mealType)
         }
-        .alert("自定义饮水量 (ml)", isPresented: $showCustomWaterAlert) {
-            TextField("例如 350", text: $customWaterMlText)
-            Button("取消", role: .cancel) {}
-            Button("记录") {
+        .alert(L10n.t("nutrition.custom_water.title"), isPresented: $showCustomWaterAlert) {
+            TextField(L10n.t("nutrition.custom_water.placeholder"), text: $customWaterMlText)
+            Button(L10n.t("common.cancel"), role: .cancel) {}
+            Button(L10n.t("common.log")) {
                 if let ml = Int(customWaterMlText.trimmingCharacters(in: .whitespaces)), ml > 0 {
                     try? store.addQuickWater(ml, dateKey: store.selectedDateKey)
                 }
@@ -63,7 +64,7 @@ public struct NutritionView: View {
             .buttonStyle(.plain)
 
             Spacer()
-            Text(store.selectedDateKey == DateKey.from(Date()) ? "今天 · \(store.selectedDateKey)" : store.selectedDateKey)
+            Text(store.selectedDateKey == DateKey.from(Date()) ? L10n.f("nutrition.date.today", store.selectedDateKey) : store.selectedDateKey)
                 .font(.headline.monospacedDigit())
             Spacer()
 
@@ -83,20 +84,29 @@ public struct NutritionView: View {
     private var daySummaryBanner: some View {
         VStack(spacing: 8) {
             HStack {
-                Text("已摄入 \(daySummary.totalKcal) / \(daySummary.targetKcal) kcal")
+                Text(L10n.f("nutrition.intake_progress", daySummary.totalKcal, daySummary.targetKcal))
                     .font(.headline.monospacedDigit())
                 Spacer()
-                Text("剩 \(daySummary.remainingKcal) kcal")
+                Text(L10n.f("nutrition.remaining_kcal", daySummary.remainingKcal))
                     .font(.subheadline.weight(.semibold).monospacedDigit())
                     .foregroundStyle(daySummary.remainingKcal >= 0 ? AppTheme.nutritionGreen : AppTheme.coralAccent)
             }
             HStack(spacing: 12) {
-                MacroProgressBar(label: "蛋白", current: daySummary.totalProteinG, target: store.userProfile.proteinTargetG, color: AppTheme.coralAccent)
-                MacroProgressBar(label: "碳水", current: daySummary.totalCarbsG, target: store.userProfile.carbsTargetG, color: AppTheme.nutritionAmber)
-                MacroProgressBar(label: "脂肪", current: daySummary.totalFatG, target: store.userProfile.fatTargetG, color: AppTheme.nutritionGreen)
+                MacroProgressBar(label: L10n.t("macro.protein"), current: daySummary.totalProteinG, target: store.userProfile.proteinTargetG, color: AppTheme.coralAccent)
+                MacroProgressBar(label: L10n.t("macro.carbs"), current: daySummary.totalCarbsG, target: store.userProfile.carbsTargetG, color: AppTheme.nutritionAmber)
+                MacroProgressBar(label: L10n.t("macro.fat"), current: daySummary.totalFatG, target: store.userProfile.fatTargetG, color: AppTheme.nutritionGreen)
             }
         }
         .pulseCard()
+    }
+
+    private func displayName(for entry: MealEntry) -> String {
+        if AppLanguage.current == .en,
+           let fid = entry.foodItemId,
+           let overlay = LocalizedCatalog.shared.foodsEn[fid] {
+            return overlay.name
+        }
+        return entry.foodNameSnapshot
     }
 
     private func mealSectionCard(_ mealType: MealType) -> some View {
@@ -105,14 +115,14 @@ public struct NutritionView: View {
 
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text(mealType.zhTitle)
+                Text(mealType.localizedTitle)
                     .font(.headline)
                 Text("\(mealKcal) kcal")
                     .font(.subheadline.monospacedDigit())
                     .foregroundStyle(.secondary)
                 Spacer()
 
-                Button("复制昨日") {
+                Button(L10n.t("nutrition.copy_yesterday")) {
                     _ = try? store.copyPreviousDayMeal(mealType: mealType, toDateKey: store.selectedDateKey)
                 }
                 .font(.caption.weight(.medium))
@@ -133,16 +143,16 @@ public struct NutritionView: View {
             }
 
             if items.isEmpty {
-                Text("暂无记录，点击 + 添加或复制昨日同餐")
+                Text(L10n.t("nutrition.empty_meal"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
                 ForEach(items) { entry in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(entry.foodNameSnapshot)
+                            Text(displayName(for: entry))
                                 .font(.subheadline.weight(.medium))
-                            Text(String(format: "蛋白 %.0fg · 碳水 %.0fg · 脂肪 %.0fg", entry.proteinG, entry.carbsG, entry.fatG))
+                            Text(L10n.f("nutrition.macro_line", entry.proteinG, entry.carbsG, entry.fatG))
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                         }
@@ -168,13 +178,13 @@ public struct NutritionView: View {
     private var waterTimelineCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("当日饮水明细", systemImage: "drop.fill")
+                Label(L10n.t("nutrition.water_card.title"), systemImage: "drop.fill")
                     .font(.headline)
                     .foregroundStyle(AppTheme.waterBlue)
                 Spacer()
                 Text("\(daySummary.totalWaterMl) ml")
                     .font(.subheadline.bold().monospacedDigit())
-                Button("自定义") {
+                Button(L10n.t("common.custom")) {
                     showCustomWaterAlert = true
                 }
                 .font(.caption)
@@ -196,7 +206,7 @@ public struct NutritionView: View {
             }
 
             if store.selectedDayWaterLogs.isEmpty {
-                Text("今日暂无饮水记录")
+                Text(L10n.t("nutrition.water_card.empty"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
@@ -225,11 +235,19 @@ extension MealType: Identifiable {
     public var id: String { rawValue }
 
     public var zhTitle: String {
+        localizedTitle(for: .zhHans)
+    }
+
+    public var localizedTitle: String {
+        localizedTitle(for: .current)
+    }
+
+    public func localizedTitle(for language: AppLanguage) -> String {
         switch self {
-        case .breakfast: return "早餐"
-        case .lunch: return "午餐"
-        case .dinner: return "晚餐"
-        case .snack: return "加餐"
+        case .breakfast: return L10n.t("meal.breakfast", language: language)
+        case .lunch: return L10n.t("meal.lunch", language: language)
+        case .dinner: return L10n.t("meal.dinner", language: language)
+        case .snack: return L10n.t("meal.snack", language: language)
         }
     }
 }

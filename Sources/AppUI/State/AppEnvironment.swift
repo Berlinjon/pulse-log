@@ -105,7 +105,7 @@ public final class AppStore {
     @ObservationIgnored private var restTimerTask: Task<Void, Never>?
 
     // Health / Activity sync status message
-    public var healthSyncStatusText: String = "未同步（点击「同步」读取步数与活动）"
+    public var healthSyncStatusText: String = L10n.t("health.sync.not_synced")
     public var isHealthAuthorized: Bool = false
     public private(set) var isSyncingHealth: Bool = false
     public private(set) var lastHealthSyncAt: Date?
@@ -443,7 +443,7 @@ public final class AppStore {
         dateKey: String? = nil
     ) throws {
         let nowMs = DateKey.nowUnixMs()
-        let displayName = name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "快捷记录" : name
+        let displayName = name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? L10n.t("nutrition.quick_log") : name
         _ = try nutritionRepo.addMealEntry(MealEntry(
             id: UUID().uuidString,
             dateKey: dateKey ?? selectedDateKey,
@@ -482,8 +482,9 @@ public final class AppStore {
 
     // MARK: - Active Workout Runner Actions
 
-    public func startBlankWorkout(title: String = "自由训练") throws {
-        let session = try workoutRepo.startSession(title: title, templateId: nil, startedAt: DateKey.nowUnixMs())
+    public func startBlankWorkout(title: String? = nil) throws {
+        let resolvedTitle = title ?? L10n.t("workout.free_workout")
+        let session = try workoutRepo.startSession(title: resolvedTitle, templateId: nil, startedAt: DateKey.nowUnixMs())
         activeSession = session
         activeExerciseGroups = []
         isShowingActiveWorkout = true
@@ -491,7 +492,11 @@ public final class AppStore {
 
     public func startWorkout(from template: WorkoutTemplate, items: [WorkoutTemplateItem]) throws {
         let nowMs = DateKey.nowUnixMs()
-        let session = try workoutRepo.startSession(title: template.name, templateId: template.id, startedAt: nowMs)
+        let session = try workoutRepo.startSession(
+            title: LocalizedCatalog.shared.localizedTemplateName(for: template),
+            templateId: template.id,
+            startedAt: nowMs
+        )
         var groups: [ActiveWorkoutExerciseGroup] = []
 
         for (groupIdx, item) in items.enumerated() {
@@ -1008,14 +1013,14 @@ public final class AppStore {
 
             if authState == .denied {
                 healthSyncDidFail = true
-                healthSyncStatusText = "「运动与健身」权限已拒绝，请前往系统设置开启"
+                healthSyncStatusText = L10n.t("health.sync.motion_denied")
                 Haptics.light()
                 return
             }
 
             if authState == .unavailable {
                 healthSyncDidFail = false
-                healthSyncStatusText = "当前设备无运动协处理器（真机可用，也可通过快捷指令同步）"
+                healthSyncStatusText = L10n.t("health.sync.motion_unavailable")
                 Haptics.light()
                 return
             }
@@ -1025,19 +1030,19 @@ public final class AppStore {
                 todayPedometer = await healthDataSource.fetchTodayPedometerSummary()
                 lastHealthSyncAt = Date()
                 healthSyncDidFail = false
-                healthSyncStatusText = "同步成功"
+                healthSyncStatusText = L10n.t("health.sync.success")
                 try reloadAll()
                 Haptics.success()
             } else {
                 todayPedometer = await healthDataSource.fetchTodayPedometerSummary()
                 healthSyncDidFail = true
-                healthSyncStatusText = "未授予权限，暂无法读取运动数据"
+                healthSyncStatusText = L10n.t("health.sync.not_authorized")
                 Haptics.light()
             }
         } catch {
             healthAuthorizationState = healthDataSource.authorizationState
             healthSyncDidFail = true
-            healthSyncStatusText = "同步失败：\(error.localizedDescription)"
+            healthSyncStatusText = L10n.f("health.sync.failed", error.localizedDescription)
             Haptics.light()
         }
     }
@@ -1046,7 +1051,7 @@ public final class AppStore {
         healthAuthorizationState = healthDataSource.authorizationState
         if healthAuthorizationState == .denied {
             healthSyncDidFail = true
-            healthSyncStatusText = "「运动与健身」权限已拒绝，请前往系统设置开启"
+            healthSyncStatusText = L10n.t("health.sync.motion_denied")
             return
         }
         if let summary = await healthDataSource.fetchTodayPedometerSummary() {
@@ -1055,7 +1060,7 @@ public final class AppStore {
             healthSyncDidFail = false
             if lastHealthSyncAt == nil {
                 lastHealthSyncAt = Date()
-                healthSyncStatusText = "已自动更新步数"
+                healthSyncStatusText = L10n.t("health.sync.steps_auto_updated")
             }
         }
     }
@@ -1066,12 +1071,13 @@ public final class AppStore {
             let batch = try ShortcutsSyncParser.parse(url: url)
             let result = try ShortcutsSyncParser.apply(batch, to: healthRepo)
             try reloadAll()
-            lastShortcutsImportBanner = result.zhSummary
-            healthSyncStatusText = result.zhSummary
+            let summary = result.localizedSummary()
+            lastShortcutsImportBanner = summary
+            healthSyncStatusText = summary
             Haptics.success()
             return result
         } catch {
-            lastShortcutsImportBanner = "快捷指令数据格式无效，请检查参数"
+            lastShortcutsImportBanner = L10n.t("health.sync.shortcuts_invalid")
             return nil
         }
     }
@@ -1081,8 +1087,9 @@ public final class AppStore {
         let batch = try ShortcutsSyncParser.parseText(text)
         let result = try ShortcutsSyncParser.apply(batch, to: healthRepo)
         try reloadAll()
-        lastShortcutsImportBanner = result.zhSummary
-        healthSyncStatusText = result.zhSummary
+        let summary = result.localizedSummary()
+        lastShortcutsImportBanner = summary
+        healthSyncStatusText = summary
         Haptics.success()
         return result
     }
@@ -1130,8 +1137,8 @@ public final class AppStore {
             guard granted else { return }
             center.removePendingNotificationRequests(withIdentifiers: ["pulselog.rest.timer"])
             let content = UNMutableNotificationContent()
-            content.title = "组间休息结束"
-            content.body = "准备好开始下一组训练！"
+            content.title = L10n.t("notification.rest_done.title")
+            content.body = L10n.t("notification.rest_done.body")
             content.sound = .default
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: TimeInterval(seconds), repeats: false)
             let req = UNNotificationRequest(identifier: "pulselog.rest.timer", content: content, trigger: trigger)

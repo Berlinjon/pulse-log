@@ -20,7 +20,7 @@ public struct BMIStatusPill: View {
     }
 
     public var body: some View {
-        Text(category.zhLabel)
+        Text(category.localizedLabel())
             .font(.caption2.weight(.semibold))
             .padding(.horizontal, 7)
             .padding(.vertical, 2)
