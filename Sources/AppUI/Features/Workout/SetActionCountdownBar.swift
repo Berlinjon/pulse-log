@@ -149,6 +149,16 @@ public final class SetActionTimerController {
         (phase == .running || phase == .paused) && activeSetId == setId
     }
 
+    public func phaseForSet(_ setId: String) -> Phase? {
+        guard activeSetId == setId else { return nil }
+        switch phase {
+        case .running, .paused:
+            return phase
+        case .idle, .finished:
+            return nil
+        }
+    }
+
     public func start(exercise: Exercise, set: WorkoutSet) {
         let overrides = SetTimerDurationStore.loadAll()
         let seconds = SetCountdownLogic.recommendedDuration(for: exercise, set: set, savedOverrides: overrides)
@@ -640,8 +650,5 @@ public struct SetActionCountdownBar: View {
         .background(AppTheme.cardBackground)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .shadow(color: .black.opacity(0.05), radius: 6, y: 2)
-        .onDisappear {
-            controller.stopAndReset()
-        }
     }
 }

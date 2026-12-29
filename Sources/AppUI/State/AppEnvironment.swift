@@ -104,6 +104,9 @@ public final class AppStore {
     public private(set) var restTimerEndDate: Date?
     @ObservationIgnored private var restTimerTask: Task<Void, Never>?
 
+    // Per-set action countdown timer (persists across view collapse / 3D detail sheet)
+    public let setActionTimer = SetActionTimerController()
+
     // Health / Activity sync status message
     public var healthSyncStatusText: String = "未同步（点击「同步」读取步数与活动）"
     public var isHealthAuthorized: Bool = false
@@ -153,6 +156,9 @@ public final class AppStore {
         self.todaySummary = NutritionCalculator.dailySummary(entries: [], waterLogs: [], profile: profile)
         self.aiCoachConfig = AICoachConfigStore.load()
         self.aiCoachHasAPIKey = !AICoachKeychainStore.loadAPIKey().trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        self.setActionTimer.onAutoCompleteSet = { [weak self] completedSetId in
+            self?.completeActiveSetById(completedSetId)
+        }
     }
 
     public func updateAICoachConfig(_ config: AICoachConfiguration) {
@@ -507,6 +513,7 @@ public final class AppStore {
     // MARK: - Active Workout Runner Actions
 
     public func startBlankWorkout(title: String = "自由训练") throws {
+        setActionTimer.stopAndReset()
         let session = try workoutRepo.startSession(title: title, templateId: nil, startedAt: DateKey.nowUnixMs())
         activeSession = session
         activeExerciseGroups = []
@@ -514,6 +521,7 @@ public final class AppStore {
     }
 
     public func startWorkout(from template: WorkoutTemplate, items: [WorkoutTemplateItem]) throws {
+        setActionTimer.stopAndReset()
         let nowMs = DateKey.nowUnixMs()
         let session = try workoutRepo.startSession(title: template.name, templateId: template.id, startedAt: nowMs)
         var groups: [ActiveWorkoutExerciseGroup] = []
@@ -656,9 +664,22 @@ public final class AppStore {
         activeExerciseGroups[gIdx].sets.removeAll { $0.id == setId }
     }
 
+    public func completeActiveSetById(_ setId: String) {
+        for group in activeExerciseGroups {
+            if var target = group.sets.first(where: { $0.id == setId }) {
+                if !target.isCompleted {
+                    target.isCompleted = true
+                    try? updateActiveSet(target, triggerRestTimerIfCompleted: false)
+                }
+                return
+            }
+        }
+    }
+
     public func finishActiveWorkout(notes: String? = nil) throws {
         guard let session = activeSession else { return }
         skipRestTimer()
+        setActionTimer.stopAndReset()
         let endedAt = DateKey.nowUnixMs()
         try workoutRepo.softDeleteIncompleteSets(sessionId: session.id, at: endedAt)
         let completed = try workoutRepo.completeSession(id: session.id, endedAt: endedAt, notes: notes)
@@ -703,6 +724,7 @@ public final class AppStore {
     public func discardActiveWorkout() throws {
         guard let session = activeSession else { return }
         skipRestTimer()
+        setActionTimer.stopAndReset()
         try workoutRepo.discardSession(id: session.id, at: DateKey.nowUnixMs())
         activeSession = nil
         activeExerciseGroups = []
@@ -717,6 +739,7 @@ public final class AppStore {
 
     public func reopenWorkoutSession(_ session: WorkoutSession) throws {
         guard activeSession == nil else { return }
+        setActionTimer.stopAndReset()
         let reopened = try workoutRepo.reopenSession(id: session.id, at: DateKey.nowUnixMs())
         let groups = try buildExerciseGroups(forSessionId: reopened.id)
         activeSession = reopened
@@ -835,6 +858,7 @@ public final class AppStore {
         items: [WorkoutTemplateItem]
     ) throws {
         guard activeSession == nil else { return }
+        setActionTimer.stopAndReset()
         let nowMs = DateKey.nowUnixMs()
         let reopened = try workoutRepo.reopenSession(id: session.id, at: nowMs)
         let existingSets = try workoutRepo.fetchSessionSets(sessionId: reopened.id)

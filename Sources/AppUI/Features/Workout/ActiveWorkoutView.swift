@@ -29,7 +29,6 @@ public struct ActiveWorkoutView: View {
     @State private var showIncompleteFinishDialog = false
     @State private var showEmptyFinishAlert = false
     @State private var showDiscardAlert = false
-    @State private var setTimer = SetActionTimerController()
 
     public init(store: AppStore) {
         self.store = store
@@ -50,7 +49,7 @@ public struct ActiveWorkoutView: View {
     public var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                SetActionCountdownBar(controller: setTimer)
+                SetActionCountdownBar(controller: store.setActionTimer)
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
                     .padding(.bottom, 6)
@@ -99,9 +98,6 @@ public struct ActiveWorkoutView: View {
             .onAppear {
                 if notes.isEmpty, let existingNotes = store.activeSession?.notes {
                     notes = existingNotes
-                }
-                setTimer.onAutoCompleteSet = { completedSetId in
-                    completeSetById(completedSetId)
                 }
             }
             .toolbar {
@@ -249,6 +245,7 @@ public struct ActiveWorkoutView: View {
                     set: set,
                     trackingType: group.exercise.trackingType,
                     previousRef: prev,
+                    timerPhase: store.setActionTimer.phaseForSet(set.id),
                     onUpdate: { updated in
                         try? store.updateActiveSet(updated, triggerRestTimerIfCompleted: false)
                     },
@@ -281,29 +278,17 @@ public struct ActiveWorkoutView: View {
             return
         }
 
-        if setTimer.isCountingSet(set.id) {
+        if store.setActionTimer.isCountingSet(set.id) {
             // Finished early: immediately mark completed and stop countdown
-            setTimer.stopAndReset()
+            store.setActionTimer.stopAndReset()
             var updated = set
             updated.isCompleted = true
             try? store.updateActiveSet(updated, triggerRestTimerIfCompleted: false)
             return
         }
 
-        // Start countdown for this set (right circle remains unchanged until finish or early tap)
-        setTimer.start(exercise: exercise, set: set)
-    }
-
-    private func completeSetById(_ setId: String) {
-        for group in store.activeExerciseGroups {
-            if var target = group.sets.first(where: { $0.id == setId }) {
-                if !target.isCompleted {
-                    target.isCompleted = true
-                    try? store.updateActiveSet(target, triggerRestTimerIfCompleted: false)
-                }
-                return
-            }
-        }
+        // Start countdown for this set (row highlights immediately while counting down)
+        store.setActionTimer.start(exercise: exercise, set: set)
     }
 }
 
@@ -357,6 +342,7 @@ private struct InlineSetRow: View {
     let trackingType: ExerciseTrackingType
     let previousRef: WorkoutSet?
     let onUpdate: (WorkoutSet) -> Void
+    let timerPhase: SetActionTimerController.Phase?
     let onCircleTap: (WorkoutSet) -> Void
 
     @State private var primaryText: String
@@ -366,12 +352,14 @@ private struct InlineSetRow: View {
         set: WorkoutSet,
         trackingType: ExerciseTrackingType,
         previousRef: WorkoutSet?,
+        timerPhase: SetActionTimerController.Phase?,
         onUpdate: @escaping (WorkoutSet) -> Void,
         onCircleTap: @escaping (WorkoutSet) -> Void
     ) {
         self.set = set
         self.trackingType = trackingType
         self.previousRef = previousRef
+        self.timerPhase = timerPhase
         self.onUpdate = onUpdate
         self.onCircleTap = onCircleTap
 
@@ -434,12 +422,57 @@ private struct InlineSetRow: View {
             Button {
                 onCircleTap(builtSet(primary: primaryText, secondary: secondaryText, completed: set.isCompleted))
             } label: {
-                Image(systemName: set.isCompleted ? "checkmark.circle.fill" : "circle")
+                Image(systemName: circleIconName)
                     .font(.title3)
-                    .foregroundStyle(set.isCompleted ? AppTheme.nutritionGreen : .secondary)
+                    .foregroundStyle(circleIconColor)
                     .frame(width: 40)
             }
             .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 6)
+        .padding(.vertical, 5)
+        .background(rowBackgroundColor)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .stroke(rowBorderColor, lineWidth: rowBorderColor == .clear ? 0 : 1)
+        )
+        .animation(.easeInOut(duration: 0.2), value: timerPhase)
+        .animation(.easeInOut(duration: 0.2), value: set.isCompleted)
+    }
+
+    private var circleIconName: String {
+        if set.isCompleted { return "checkmark.circle.fill" }
+        switch timerPhase {
+        case .running: return "timer.circle.fill"
+        case .paused: return "pause.circle.fill"
+        default: return "circle"
+        }
+    }
+
+    private var circleIconColor: Color {
+        if set.isCompleted { return AppTheme.nutritionGreen }
+        switch timerPhase {
+        case .running: return AppTheme.coralAccent
+        case .paused: return AppTheme.nutritionAmber
+        default: return .secondary
+        }
+    }
+
+    private var rowBackgroundColor: Color {
+        switch timerPhase {
+        case .running: return AppTheme.coralAccent.opacity(0.11)
+        case .paused: return AppTheme.nutritionAmber.opacity(0.12)
+        default:
+            return set.isCompleted ? AppTheme.nutritionGreen.opacity(0.07) : .clear
+        }
+    }
+
+    private var rowBorderColor: Color {
+        switch timerPhase {
+        case .running: return AppTheme.coralAccent.opacity(0.35)
+        case .paused: return AppTheme.nutritionAmber.opacity(0.35)
+        default: return .clear
         }
     }
 

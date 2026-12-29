@@ -817,4 +817,39 @@ struct AppStoreTests {
         _ = TrendsView(store: store, onOpenSettings: {})
         _ = DashboardView(store: store, onSwitchToNutrition: {}, onSwitchToWorkout: {}, onOpenSettings: {}, onOpenAICoach: {})
     }
+
+    @Test("AppStore owns setActionTimer so it persists across collapse, exposes row phase, and resets on discard")
+    func testSetActionTimerOwnedByAppStore() throws {
+        let db = try AppDatabase.makeInMemory()
+        let store = try AppStore(database: db, healthDataSource: NoOpHealthDataSource())
+        try store.bootstrapCatalogIfNeeded()
+
+        let firstTemplate = try #require(store.templates.first)
+        try store.startWorkout(from: firstTemplate.0, items: firstTemplate.1)
+        let firstGroup = try #require(store.activeExerciseGroups.first)
+        let firstSet = try #require(firstGroup.sets.first)
+
+        store.setActionTimer.start(exercise: firstGroup.exercise, set: firstSet)
+        #expect(store.setActionTimer.phase == .running)
+        #expect(store.setActionTimer.phaseForSet(firstSet.id) == .running)
+
+        // Collapsing active workout sheet does not reset the timer
+        store.isShowingActiveWorkout = false
+        #expect(store.setActionTimer.phase == .running)
+        #expect(store.setActionTimer.activeSetId == firstSet.id)
+
+        // Pausing updates per-set phase to .paused
+        store.setActionTimer.pause()
+        #expect(store.setActionTimer.phaseForSet(firstSet.id) == .paused)
+
+        // Auto-complete callback completes the target set even while collapsed
+        store.completeActiveSetById(firstSet.id)
+        let updatedSet = store.activeExerciseGroups.first?.sets.first(where: { $0.id == firstSet.id })
+        #expect(updatedSet?.isCompleted == true)
+
+        // Discarding the workout resets the set timer cleanly
+        try store.discardActiveWorkout()
+        #expect(store.setActionTimer.phase == .idle)
+        #expect(store.setActionTimer.activeSetId == nil)
+    }
 }
