@@ -229,4 +229,92 @@ struct AICoachClientTests {
         #expect(sentRequest.value(forHTTPHeaderField: "Content-Type") == "application/json")
         #expect(sentRequest.value(forHTTPHeaderField: "Authorization") == nil)
     }
+
+    @Test("Parses multipart array content, reasoning_content fallback, SSE streams, and HTTP 200 error payloads")
+    func testFlexibleOpenAIResponseParsing() throws {
+        // 1. Multipart content array
+        let multipart = Data(#"{"choices":[{"message":{"content":[{"type":"text","text":"壶铃摇摆 4x15"},{"type":"text","text":"，波比跳 3x10"}]}}]}"#.utf8)
+        #expect(try OpenAICompatibleAICoachClient.extractAssistantContent(from: multipart) == "壶铃摇摆 4x15，波比跳 3x10")
+
+        // 2. Reasoning model fallback when content is empty
+        let reasoning = Data(#"{"choices":[{"message":{"content":"","reasoning_content":"建议安排30分钟壶铃循环"}}]}"#.utf8)
+        #expect(try OpenAICompatibleAICoachClient.extractAssistantContent(from: reasoning) == "建议安排30分钟壶铃循环")
+
+        // 3. Forced SSE stream response
+        let sse = Data("""
+        data: {"choices":[{"delta":{"content":"今天"}}]}
+
+        data: {"choices":[{"delta":{"content":"练壶铃"}}]}
+
+        data: [DONE]
+        """.utf8)
+        #expect(try OpenAICompatibleAICoachClient.extractAssistantContent(from: sse) == "今天练壶铃")
+
+        // 4. HTTP 200 wrapped error object surfaces real error message
+        let wrappedErr = Data(#"{"error":{"message":"Model not found: foo"}}"#.utf8)
+        do {
+            _ = try OpenAICompatibleAICoachClient.extractAssistantContent(from: wrappedErr)
+            Issue.record("Expected invalidResponse for wrapped error")
+        } catch let error as AICoachError {
+            if case let .invalidResponse(reason) = error {
+                #expect(reason.contains("Model not found: foo"))
+            } else {
+                Issue.record("Unexpected error: \(error)")
+            }
+        }
+
+        // 5. tool_calls response with null content surfaces clear tool_calls explanation
+        let toolCalls = Data(#"{"choices":[{"finish_reason":"tool_calls","message":{"role":"assistant","content":null,"tool_calls":[{"id":"call_1","type":"function","function":{"name":"read","arguments":"{}"}}]}}]}"#.utf8)
+        do {
+            _ = try OpenAICompatibleAICoachClient.extractAssistantContent(from: toolCalls)
+            Issue.record("Expected invalidResponse for tool_calls")
+        } catch let error as AICoachError {
+            if case let .invalidResponse(reason) = error {
+                #expect(reason.contains("tool_calls"))
+            } else {
+                Issue.record("Unexpected error: \(error)")
+            }
+        }
+    }
+
+    @Test("generateWorkoutDraftFromConversation converts chat transcript into structured workout draft")
+    func testGenerateWorkoutDraftFromConversation() async throws {
+        let baseURL = "https://stub-conv-\(UUID().uuidString).pulselog.test/v1"
+        let config = AICoachConfiguration(
+            isEnabled: true,
+            preset: .deepseek,
+            baseURL: baseURL,
+            model: "deepseek-chat"
+        )
+        let endpoint = try #require(config.chatCompletionsURL)
+        let draftJSON = #"{"title":"30分钟壶铃自重循环","notes":"组间休60秒","exercises":[{"slug":"kettlebell-swing","sets":4,"reps":15,"restSec":60},{"slug":"push-up","sets":3,"reps":12,"restSec":60}]}"#
+        let payload = try JSONSerialization.data(withJSONObject: [
+            "choices": [
+                ["message": ["role": "assistant", "content": draftJSON]]
+            ]
+        ])
+
+        StubURLProtocol.registry.register(urlString: endpoint.absoluteString) { _ in
+            (try Self.makeHTTPResponse(url: endpoint, statusCode: 200), payload)
+        }
+        defer { StubURLProtocol.registry.unregister(urlString: endpoint.absoluteString) }
+
+        let client = makeStubbedClient()
+        let draft = try await client.generateWorkoutDraftFromConversation(
+            config: config,
+            apiKey: "sk-test",
+            history: [
+                AICoachChatMessage(isUser: true, content: "只有壶铃和自重，练30分钟"),
+                AICoachChatMessage(isUser: false, content: "安排壶铃摇摆和俯卧撑。"),
+            ],
+            healthContextSummary: "连续打卡：1 天",
+            candidateSlugs: [
+                (slug: "kettlebell-swing", nameZh: "壶铃摇摆"),
+                (slug: "push-up", nameZh: "俯卧撑"),
+            ]
+        )
+        #expect(draft.title == "30分钟壶铃自重循环")
+        #expect(draft.exercises.count == 2)
+        #expect(draft.exercises[0].slug == "kettlebell-swing")
+    }
 }

@@ -90,7 +90,7 @@ public struct SettingsView: View {
                     Toggle("启用 AI 教练（默认关闭）", isOn: $aiConfig.isEnabled)
                         .tint(AppTheme.coralAccent)
                         .onChange(of: aiConfig.isEnabled) { _, _ in
-                            AICoachConfigStore.save(aiConfig)
+                            store.updateAICoachConfig(aiConfig)
                         }
 
                     if aiConfig.isEnabled {
@@ -104,7 +104,7 @@ public struct SettingsView: View {
                                 aiConfig.baseURL = next.defaultBaseURL
                                 aiConfig.model = next.defaultModel
                             }
-                            AICoachConfigStore.save(aiConfig)
+                            store.updateAICoachConfig(aiConfig)
                         }
 
                         HStack {
@@ -117,7 +117,7 @@ public struct SettingsView: View {
                                 #endif
                                 .autocorrectionDisabled()
                                 .onChange(of: aiConfig.baseURL) { _, _ in
-                                    AICoachConfigStore.save(aiConfig)
+                                    store.updateAICoachConfig(aiConfig)
                                 }
                         }
 
@@ -131,7 +131,7 @@ public struct SettingsView: View {
                                 #endif
                                 .autocorrectionDisabled()
                                 .onChange(of: aiConfig.model) { _, _ in
-                                    AICoachConfigStore.save(aiConfig)
+                                    store.updateAICoachConfig(aiConfig)
                                 }
                         }
 
@@ -146,7 +146,7 @@ public struct SettingsView: View {
                                     #endif
                                     .autocorrectionDisabled()
                                     .onChange(of: aiAPIKey) { _, next in
-                                        AICoachKeychainStore.saveAPIKey(next)
+                                        store.updateAICoachAPIKey(next)
                                     }
                             }
                         }
@@ -412,8 +412,8 @@ public struct SettingsView: View {
     }
 
     private func testAIConnection() async {
-        AICoachConfigStore.save(aiConfig)
-        AICoachKeychainStore.saveAPIKey(aiAPIKey)
+        store.updateAICoachConfig(aiConfig)
+        store.updateAICoachAPIKey(aiAPIKey)
         isTestingAI = true
         aiTestResult = nil
         defer { isTestingAI = false }

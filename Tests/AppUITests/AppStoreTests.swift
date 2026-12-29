@@ -791,4 +791,30 @@ struct AppStoreTests {
         }
         #expect(totalCompleted == 2)
     }
+
+    @Test("AppStore synchronizes AI Coach config state immediately across views")
+    func testAICoachStateSynchronization() throws {
+        let previousConfig = AICoachConfigStore.load()
+        defer { AICoachConfigStore.save(previousConfig) }
+
+        let db = try AppDatabase.makeInMemory()
+        let store = try AppStore(database: db, healthDataSource: NoOpHealthDataSource())
+
+        let disabled = AICoachConfiguration(isEnabled: false, preset: .ollama, baseURL: AICoachPreset.ollama.defaultBaseURL, model: AICoachPreset.ollama.defaultModel)
+        store.updateAICoachConfig(disabled)
+        #expect(store.isAICoachEnabled == false)
+        #expect(store.isAICoachReady == false)
+
+        var enabledOllama = disabled
+        enabledOllama.isEnabled = true
+        store.updateAICoachConfig(enabledOllama)
+        #expect(store.isAICoachEnabled == true)
+        #expect(store.isAICoachReady == true)
+
+        _ = AICoachWorkoutSheet(store: store, initialMode: .chat)
+        _ = AICoachWorkoutSheet(store: store, initialMode: .plan)
+        _ = WorkoutTabView(store: store, onOpenAICoachPlan: {})
+        _ = TrendsView(store: store, onOpenSettings: {})
+        _ = DashboardView(store: store, onSwitchToNutrition: {}, onSwitchToWorkout: {}, onOpenSettings: {}, onOpenAICoach: {})
+    }
 }

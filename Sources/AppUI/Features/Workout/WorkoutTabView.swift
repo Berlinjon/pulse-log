@@ -3,6 +3,7 @@ import CoreDomain
 
 public struct WorkoutTabView: View {
     @Bindable public var store: AppStore
+    public var onOpenAICoachPlan: (() -> Void)?
 
     enum SubTab: String, CaseIterable {
         case plans = "我的计划"
@@ -11,15 +12,15 @@ public struct WorkoutTabView: View {
 
     @State private var subTab: SubTab = .plans
     @State private var showTemplateEditor = false
-    @State private var showAICoachSheet = false
-    @State private var aiCoachEnabled = AICoachConfigStore.load().isEnabled
+    @State private var showFallbackAICoachSheet = false
     @State private var selectedHistorySession: WorkoutSession?
     @State private var pendingNewWorkoutAction: (() -> Void)?
     @State private var showReplaceActiveAlert = false
     @State private var pendingPartialResume: (template: WorkoutTemplate, items: [WorkoutTemplateItem], progress: TemplatePartialProgress)?
 
-    public init(store: AppStore) {
+    public init(store: AppStore, onOpenAICoachPlan: (() -> Void)? = nil) {
         self.store = store
+        self.onOpenAICoachPlan = onOpenAICoachPlan
     }
 
     public var body: some View {
@@ -41,14 +42,11 @@ public struct WorkoutTabView: View {
             }
         }
         .background(AppTheme.pageBackground)
-        .onAppear {
-            aiCoachEnabled = AICoachConfigStore.load().isEnabled
-        }
         .sheet(isPresented: $showTemplateEditor) {
             TemplateEditorSheet(store: store)
         }
-        .sheet(isPresented: $showAICoachSheet) {
-            AICoachWorkoutSheet(store: store)
+        .sheet(isPresented: $showFallbackAICoachSheet) {
+            AICoachWorkoutSheet(store: store, initialMode: .plan)
         }
         .sheet(item: $selectedHistorySession) { session in
             WorkoutHistoryDetailSheet(store: store, session: session)
@@ -191,20 +189,33 @@ public struct WorkoutTabView: View {
                     .buttonStyle(.plain)
                 }
 
-                if aiCoachEnabled {
-                    Button {
-                        showAICoachSheet = true
-                    } label: {
+                Button {
+                    if let onOpenAICoachPlan {
+                        onOpenAICoachPlan()
+                    } else {
+                        showFallbackAICoachSheet = true
+                    }
+                    Haptics.light()
+                } label: {
+                    HStack(spacing: 8) {
                         Label("AI 智能生成训练计划草稿", systemImage: "sparkles")
                             .font(.subheadline.weight(.semibold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
-                            .background(AppTheme.coralAccent.opacity(0.12))
-                            .foregroundStyle(AppTheme.coralAccent)
-                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        if !store.isAICoachReady {
+                            Text("去配置")
+                                .font(.caption2.weight(.semibold))
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(AppTheme.coralAccent.opacity(0.16))
+                                .clipShape(Capsule())
+                        }
                     }
-                    .buttonStyle(.plain)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background(AppTheme.coralAccent.opacity(store.isAICoachReady ? 0.12 : 0.08))
+                    .foregroundStyle(AppTheme.coralAccent)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
+                .buttonStyle(.plain)
 
                 ForEach(store.templates, id: \.0.id) { template, items in
                     let partial = store.recentPartialProgress(for: template, items: items)

@@ -4,13 +4,14 @@ import CoreDomain
 
 public struct TrendsView: View {
     @Bindable public var store: AppStore
-    @State private var aiCoachEnabled = AICoachConfigStore.load().isEnabled
+    public var onOpenSettings: (() -> Void)?
     @State private var isGeneratingDigest = false
     @State private var digest: AICoachWeeklyDigest?
     @State private var digestError: String?
 
-    public init(store: AppStore) {
+    public init(store: AppStore, onOpenSettings: (() -> Void)? = nil) {
         self.store = store
+        self.onOpenSettings = onOpenSettings
     }
 
     private var gregorianCalendar: Calendar {
@@ -71,16 +72,11 @@ public struct TrendsView: View {
                 weightTrendCard
                 sleepTrendCard
                 workoutVolumeCard
-                if aiCoachEnabled {
-                    aiDigestCard
-                }
+                aiDigestCard
             }
             .padding(16)
         }
         .background(AppTheme.pageBackground)
-        .onAppear {
-            aiCoachEnabled = AICoachConfigStore.load().isEnabled
-        }
     }
 
     private var muscleHeatmapCard: some View {
@@ -464,13 +460,30 @@ public struct TrendsView: View {
                     .font(.headline)
                     .foregroundStyle(AppTheme.coralAccent)
                 Spacer()
-                Button {
-                    Task { await generateDigest() }
-                } label: {
-                    if isGeneratingDigest {
-                        ProgressView()
-                    } else {
-                        Text(digest == nil ? "生成小结" : "重新生成")
+                if store.isAICoachReady {
+                    Button {
+                        Task { await generateDigest() }
+                    } label: {
+                        if isGeneratingDigest {
+                            ProgressView()
+                        } else {
+                            Text(digest == nil ? "生成小结" : "重新生成")
+                                .font(.caption.weight(.semibold))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(AppTheme.coralAccent.opacity(0.14))
+                                .foregroundStyle(AppTheme.coralAccent)
+                                .clipShape(Capsule())
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(isGeneratingDigest)
+                } else if let onOpenSettings {
+                    Button {
+                        onOpenSettings()
+                        Haptics.light()
+                    } label: {
+                        Text("去配置")
                             .font(.caption.weight(.semibold))
                             .padding(.horizontal, 10)
                             .padding(.vertical, 5)
@@ -478,12 +491,15 @@ public struct TrendsView: View {
                             .foregroundStyle(AppTheme.coralAccent)
                             .clipShape(Capsule())
                     }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
-                .disabled(isGeneratingDigest)
             }
 
-            if let digestError {
+            if !store.isAICoachReady {
+                Text("在「设置 → AI 教练」启用并填写个人接口后，可一键生成本周期的训练、睡眠与体重脱敏小结。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else if let digestError {
                 Text(digestError)
                     .font(.caption)
                     .foregroundStyle(AppTheme.coralAccent)

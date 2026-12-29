@@ -113,6 +113,13 @@ public final class AppStore {
     public private(set) var healthSyncDidFail: Bool = false
     public var lastShortcutsImportBanner: String?
 
+    // AI Coach state (synchronized across tabs; API key stays strictly in Keychain)
+    public private(set) var aiCoachConfig: AICoachConfiguration
+    public private(set) var aiCoachHasAPIKey: Bool
+
+    public var isAICoachEnabled: Bool { aiCoachConfig.isEnabled }
+    public var isAICoachReady: Bool { aiCoachConfig.isReady(hasAPIKey: aiCoachHasAPIKey) }
+
     public var isMotionPermissionDenied: Bool {
         healthAuthorizationState == .denied
     }
@@ -144,6 +151,23 @@ public final class AppStore {
         let profile = try pRepo.fetchOrCreateDefault()
         self.userProfile = profile
         self.todaySummary = NutritionCalculator.dailySummary(entries: [], waterLogs: [], profile: profile)
+        self.aiCoachConfig = AICoachConfigStore.load()
+        self.aiCoachHasAPIKey = !AICoachKeychainStore.loadAPIKey().trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    public func updateAICoachConfig(_ config: AICoachConfiguration) {
+        aiCoachConfig = config
+        AICoachConfigStore.save(config)
+    }
+
+    public func updateAICoachAPIKey(_ key: String) {
+        AICoachKeychainStore.saveAPIKey(key)
+        aiCoachHasAPIKey = !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    public func refreshAICoachState() {
+        aiCoachConfig = AICoachConfigStore.load()
+        aiCoachHasAPIKey = !AICoachKeychainStore.loadAPIKey().trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     public func bootstrapCatalogIfNeeded() throws {

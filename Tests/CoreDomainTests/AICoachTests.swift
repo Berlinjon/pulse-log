@@ -71,4 +71,60 @@ struct AICoachTests {
             _ = try AICoachJSONParser.parseWorkoutDraft(from: "这不是有效的 JSON 回复")
         }
     }
+
+    @Test("AICoachConfiguration.isReady checks enabled, URL, model, and preset API key requirements")
+    func configurationReadinessChecks() {
+        let disabled = AICoachConfiguration(isEnabled: false, preset: .deepseek)
+        #expect(disabled.isReady(hasAPIKey: true) == false)
+
+        let missingKey = AICoachConfiguration(isEnabled: true, preset: .deepseek)
+        #expect(missingKey.isReady(hasAPIKey: false) == false)
+        #expect(missingKey.isReady(hasAPIKey: true) == true)
+
+        let ollamaNoKey = AICoachConfiguration(
+            isEnabled: true,
+            preset: .ollama,
+            baseURL: AICoachPreset.ollama.defaultBaseURL,
+            model: AICoachPreset.ollama.defaultModel
+        )
+        #expect(ollamaNoKey.isReady(hasAPIKey: false) == true)
+
+        let blankModel = AICoachConfiguration(
+            isEnabled: true,
+            preset: .ollama,
+            baseURL: AICoachPreset.ollama.defaultBaseURL,
+            model: "   "
+        )
+        #expect(blankModel.isReady(hasAPIKey: false) == false)
+
+        let blankURL = AICoachConfiguration(
+            isEnabled: true,
+            preset: .custom,
+            baseURL: "",
+            model: "custom-model"
+        )
+        #expect(blankURL.isReady(hasAPIKey: true) == false)
+    }
+
+    @Test("Builds conversation-to-workout-draft prompt including transcript and candidate slugs")
+    func buildsConversationToDraftPrompt() {
+        let history = [
+            AICoachChatMessage(isUser: true, content: "我现在只有壶铃和自重，练30分钟"),
+            AICoachChatMessage(isUser: false, content: "建议做壶铃摇摆、高脚杯深蹲和俯卧撑循环。"),
+        ]
+        let msgs = AICoachPromptBuilder.workoutDraftFromConversationMessages(
+            history: history,
+            healthContextSummary: "连续打卡：3 天",
+            candidateSlugs: [
+                (slug: "kettlebell-swing", nameZh: "壶铃摇摆"),
+                (slug: "push-up", nameZh: "俯卧撑"),
+            ]
+        )
+        #expect(msgs.count == 2)
+        #expect(msgs[0].role == "system")
+        #expect(msgs[1].role == "user")
+        #expect(msgs[1].content.contains("壶铃和自重"))
+        #expect(msgs[1].content.contains("kettlebell-swing: 壶铃摇摆"))
+        #expect(msgs[1].content.contains("连续打卡：3 天"))
+    }
 }

@@ -13,6 +13,8 @@ public struct RootTabView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab: Tab = .dashboard
     @State private var showSettings = false
+    @State private var aiCoachSheetMode: AICoachWorkoutSheet.Mode?
+    @State private var openSettingsAfterAICoachDismiss = false
 
     public init(store: AppStore) {
         self.store = store
@@ -25,7 +27,8 @@ public struct RootTabView: View {
                     store: store,
                     onSwitchToNutrition: { selectedTab = .nutrition },
                     onSwitchToWorkout: { selectedTab = .workout },
-                    onOpenSettings: { showSettings = true }
+                    onOpenSettings: { showSettings = true },
+                    onOpenAICoach: { aiCoachSheetMode = .chat }
                 )
                 #if os(iOS)
                 .toolbar(.hidden, for: .navigationBar)
@@ -37,9 +40,12 @@ public struct RootTabView: View {
             .tag(Tab.dashboard)
 
             NavigationStack {
-                WorkoutTabView(store: store)
+                WorkoutTabView(
+                    store: store,
+                    onOpenAICoachPlan: { aiCoachSheetMode = .plan }
+                )
                     .navigationTitle("训练")
-                    .toolbar { settingsToolbarItem }
+                    .toolbar { topBarItems }
             }
             .tabItem {
                 Label("训练", systemImage: "dumbbell.fill")
@@ -49,7 +55,7 @@ public struct RootTabView: View {
             NavigationStack {
                 NutritionView(store: store)
                     .navigationTitle("饮食")
-                    .toolbar { settingsToolbarItem }
+                    .toolbar { topBarItems }
             }
             .tabItem {
                 Label("饮食", systemImage: "fork.knife")
@@ -57,9 +63,12 @@ public struct RootTabView: View {
             .tag(Tab.nutrition)
 
             NavigationStack {
-                TrendsView(store: store)
+                TrendsView(
+                    store: store,
+                    onOpenSettings: { showSettings = true }
+                )
                     .navigationTitle("趋势")
-                    .toolbar { settingsToolbarItem }
+                    .toolbar { topBarItems }
             }
             .tabItem {
                 Label("趋势", systemImage: "chart.xyaxis.line")
@@ -69,6 +78,21 @@ public struct RootTabView: View {
         .tint(AppTheme.coralAccent)
         .sheet(isPresented: $showSettings) {
             SettingsView(store: store)
+        }
+        .sheet(item: $aiCoachSheetMode, onDismiss: {
+            if openSettingsAfterAICoachDismiss {
+                openSettingsAfterAICoachDismiss = false
+                showSettings = true
+            }
+        }) { mode in
+            AICoachWorkoutSheet(
+                store: store,
+                initialMode: mode,
+                onOpenSettings: {
+                    openSettingsAfterAICoachDismiss = true
+                    aiCoachSheetMode = nil
+                }
+            )
         }
         .sheet(item: $store.lastCompletedSummary) { summary in
             WorkoutSummarySheet(summary: summary, muscleMap: store.muscleMap)
@@ -91,13 +115,25 @@ public struct RootTabView: View {
     }
 
     @ToolbarContentBuilder
-    private var settingsToolbarItem: some ToolbarContent {
+    private var topBarItems: some ToolbarContent {
         ToolbarItem(placement: .automatic) {
-            Button {
-                showSettings = true
-            } label: {
-                Image(systemName: "gearshape.fill")
-                    .foregroundStyle(.secondary)
+            HStack(spacing: 12) {
+                Button {
+                    aiCoachSheetMode = .chat
+                    Haptics.light()
+                } label: {
+                    Image(systemName: "sparkles")
+                        .foregroundStyle(store.isAICoachReady ? AppTheme.coralAccent : .secondary)
+                }
+                .accessibilityLabel("AI 教练")
+
+                Button {
+                    showSettings = true
+                } label: {
+                    Image(systemName: "gearshape.fill")
+                        .foregroundStyle(.secondary)
+                }
+                .accessibilityLabel("设置")
             }
         }
     }

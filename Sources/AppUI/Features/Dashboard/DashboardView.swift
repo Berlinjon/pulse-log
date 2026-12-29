@@ -9,6 +9,7 @@ public struct DashboardView: View {
     public var onSwitchToNutrition: () -> Void
     public var onSwitchToWorkout: () -> Void
     public var onOpenSettings: (() -> Void)?
+    public var onOpenAICoach: (() -> Void)?
 
     @Environment(\.openURL) private var openURL
     @State private var showOnboarding = false
@@ -19,12 +20,14 @@ public struct DashboardView: View {
         store: AppStore,
         onSwitchToNutrition: @escaping () -> Void,
         onSwitchToWorkout: @escaping () -> Void,
-        onOpenSettings: (() -> Void)? = nil
+        onOpenSettings: (() -> Void)? = nil,
+        onOpenAICoach: (() -> Void)? = nil
     ) {
         self.store = store
         self.onSwitchToNutrition = onSwitchToNutrition
         self.onSwitchToWorkout = onSwitchToWorkout
         self.onOpenSettings = onOpenSettings
+        self.onOpenAICoach = onOpenAICoach
     }
 
     private var todayHeaderDateText: String {
@@ -110,6 +113,26 @@ public struct DashboardView: View {
             .background(store.currentStreakDays > 0 ? AppTheme.coralAccent.opacity(0.14) : AppTheme.subtleFill)
             .foregroundStyle(store.currentStreakDays > 0 ? AppTheme.coralAccent : .secondary)
             .clipShape(Capsule())
+
+            if let onOpenAICoach {
+                Button {
+                    onOpenAICoach()
+                    Haptics.light()
+                } label: {
+                    Image(systemName: "sparkles")
+                        .font(.body)
+                        .foregroundStyle(store.isAICoachReady ? AppTheme.coralAccent : .secondary)
+                        .frame(width: 34, height: 34)
+                        .background(
+                            store.isAICoachReady
+                                ? AppTheme.coralAccent.opacity(0.12)
+                                : AppTheme.cardBackground
+                        )
+                        .clipShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("AI 教练")
+            }
 
             if let onOpenSettings {
                 Button {

@@ -75,6 +75,16 @@ public struct AICoachConfiguration: Equatable, Codable, Sendable {
         }
         return URL(string: trimmed + "/chat/completions")
     }
+
+    public func isReady(hasAPIKey: Bool) -> Bool {
+        guard isEnabled else { return false }
+        guard chatCompletionsURL != nil else { return false }
+        guard !model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+        if preset.requiresAPIKey && !hasAPIKey {
+            return false
+        }
+        return true
+    }
 }
 
 public struct AICoachWorkoutRequest: Equatable, Sendable {
@@ -243,6 +253,47 @@ public enum AICoachPromptBuilder {
         可用器械：\(request.equipment)
         计划时长：约 \(request.durationMinutes) 分钟
         近期肌群训练情况：\(request.recentTrainedMusclesSummary)
+
+        候选动作列表（slug: 中文名）：
+        \(catalogLines)
+        """
+
+        return [
+            (role: "system", content: system),
+            (role: "user", content: user),
+        ]
+    }
+
+    public static func workoutDraftFromConversationMessages(
+        history: [AICoachChatMessage],
+        healthContextSummary: String,
+        candidateSlugs: [(slug: String, nameZh: String)]
+    ) -> [(role: String, content: String)] {
+        let catalogLines = candidateSlugs
+            .map { "\($0.slug): \($0.nameZh)" }
+            .joined(separator: "\n")
+
+        let transcript = history.suffix(12)
+            .map { ($0.isUser ? "用户：" : "教练：") + $0.content }
+            .joined(separator: "\n")
+
+        let system = """
+        你是 Pulse Log 极简健身的智能训练计划整理助手。
+        请把用户与 AI 教练刚才讨论的训练方案整理为可直接保存的结构化训练计划 JSON。
+        规则：
+        1. 你只能从候选动作列表中选择 `slug`，严禁编造列表之外的 slug；如果对话中提到的动作名称与候选略有差异，请选择最贴近的内置候选动作。
+        2. 严格只返回 JSON 对象，不要包含多余解释文字，也不要调用任何工具。
+        3. JSON 格式：
+        {"title":"中文计划名","notes":"简短训练提示（不超过40字）","exercises":[{"slug":"列表中的slug","sets":3,"reps":10,"restSec":90,"note":"可选简短提示"}]}
+        4. 忠实保留对话中提到的器械限制、时长、部位重点与动作数量（通常 4 到 7 个不重复动作）。
+        """
+
+        let user = """
+        用户本地脱敏摘要：
+        \(healthContextSummary)
+
+        最近对话记录：
+        \(transcript)
 
         候选动作列表（slug: 中文名）：
         \(catalogLines)

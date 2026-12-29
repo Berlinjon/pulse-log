@@ -3,11 +3,14 @@ import CoreDomain
 
 public struct AICoachWorkoutSheet: View {
     @Bindable public var store: AppStore
+    public var onOpenSettings: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
 
-    enum Mode: String, CaseIterable {
+    public enum Mode: String, CaseIterable, Identifiable, Sendable {
         case plan = "生成计划"
         case chat = "自由对话"
+
+        public var id: String { rawValue }
     }
 
     struct EquipmentOption: Identifiable, Hashable {
@@ -45,6 +48,7 @@ public struct AICoachWorkoutSheet: View {
     @State private var chatMessages: [AICoachChatMessage] = []
     @State private var chatInput: String = ""
     @State private var isSendingChat: Bool = false
+    @State private var isConvertingChatToPlan: Bool = false
     @State private var chatError: String?
 
     private let goals = ["增肌塑形", "减脂燃脂", "力量提升", "体态与核心"]
@@ -58,8 +62,14 @@ public struct AICoachWorkoutSheet: View {
 
     private let client = OpenAICompatibleAICoachClient()
 
-    public init(store: AppStore) {
+    public init(
+        store: AppStore,
+        initialMode: Mode = .plan,
+        onOpenSettings: (() -> Void)? = nil
+    ) {
         self.store = store
+        self._mode = State(initialValue: initialMode)
+        self.onOpenSettings = onOpenSettings
     }
 
     private var selectedEquipmentSummary: String {
@@ -74,22 +84,28 @@ public struct AICoachWorkoutSheet: View {
 
     public var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                Picker("模式", selection: $mode) {
-                    ForEach(Mode.allCases, id: \.self) { m in
-                        Text(m.rawValue).tag(m)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .background(AppTheme.pageBackground)
+            Group {
+                if store.isAICoachReady {
+                    VStack(spacing: 0) {
+                        Picker("模式", selection: $mode) {
+                            ForEach(Mode.allCases, id: \.self) { m in
+                                Text(m.rawValue).tag(m)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .background(AppTheme.pageBackground)
 
-                switch mode {
-                case .plan:
-                    planGeneratorView
-                case .chat:
-                    chatView
+                        switch mode {
+                        case .plan:
+                            planGeneratorView
+                        case .chat:
+                            chatView
+                        }
+                    }
+                } else {
+                    setupGuideView
                 }
             }
             .background(AppTheme.pageBackground)
@@ -98,7 +114,7 @@ public struct AICoachWorkoutSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("关闭") { dismiss() }
                 }
-                if mode == .chat && !chatMessages.isEmpty {
+                if store.isAICoachReady && mode == .chat && !chatMessages.isEmpty {
                     ToolbarItem(placement: .automatic) {
                         Button("清空") {
                             chatMessages.removeAll()
@@ -107,6 +123,89 @@ public struct AICoachWorkoutSheet: View {
                         .font(.caption)
                     }
                 }
+            }
+        }
+    }
+
+    private var setupGuideView: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                VStack(spacing: 10) {
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 36))
+                        .foregroundStyle(AppTheme.coralAccent)
+                        .frame(width: 68, height: 68)
+                        .background(AppTheme.coralAccent.opacity(0.12))
+                        .clipShape(Circle())
+
+                    Text(store.isAICoachEnabled ? "还差一步完成接口配置" : "开启你的私人 AI 教练")
+                        .font(.title3.bold())
+
+                    Text(
+                        store.isAICoachEnabled
+                            ? "你已开启 AI 教练开关，补全模型接口或 API Key 后即可开始对话与生成计划。"
+                            : "接入你自己的 OpenAI 兼容接口（DeepSeek / OpenAI / Gemini / Qwen / Ollama），全程按需调用。"
+                    )
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, 16)
+
+                VStack(alignment: .leading, spacing: 12) {
+                    setupFeatureRow(
+                        icon: "dumbbell.fill",
+                        title: "智能生成训练计划",
+                        detail: "按器械、时长与近期肌群热力图，从 697 个内置动作中起草可执行方案。"
+                    )
+                    setupFeatureRow(
+                        icon: "bubble.left.and.bubble.right.fill",
+                        title: "随时自由问答",
+                        detail: "结合你的今日热量、睡眠、体重与训练进度，解答动作替代、恢复与饮食问题。"
+                    )
+                    setupFeatureRow(
+                        icon: "lock.shield.fill",
+                        title: "本地优先 · 密钥不离机",
+                        detail: "API Key 仅存于系统 Keychain，不写入 SQLite 也不随备份导出。"
+                    )
+                }
+                .pulseCard()
+
+                Button {
+                    if let onOpenSettings {
+                        onOpenSettings()
+                    } else {
+                        dismiss()
+                    }
+                    Haptics.light()
+                } label: {
+                    Label("前往「设置 → AI 教练」配置", systemImage: "gearshape.fill")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 13)
+                        .background(AppTheme.coralAccent)
+                        .foregroundStyle(.white)
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(20)
+        }
+    }
+
+    private func setupFeatureRow(icon: String, title: String, detail: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: icon)
+                .font(.subheadline)
+                .foregroundStyle(AppTheme.coralAccent)
+                .frame(width: 24, height: 24)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                Text(detail)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
     }
@@ -345,6 +444,37 @@ public struct AICoachWorkoutSheet: View {
                 }
             }
 
+            if chatMessages.contains(where: { !$0.isUser }) {
+                Divider()
+                HStack(spacing: 10) {
+                    Button {
+                        Task { await convertConversationToPlan() }
+                    } label: {
+                        HStack(spacing: 6) {
+                            if isConvertingChatToPlan {
+                                ProgressView()
+                                    .controlSize(.small)
+                                Text("正在整理为可保存的训练计划...")
+                            } else {
+                                Image(systemName: "wand.and.stars")
+                                Text("将对话一键转为训练计划")
+                            }
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 9)
+                        .background(AppTheme.coralAccent.opacity(0.14))
+                        .foregroundStyle(AppTheme.coralAccent)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(isSendingChat || isConvertingChatToPlan)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(AppTheme.pageBackground)
+            }
+
             Divider()
 
             HStack(spacing: 8) {
@@ -358,13 +488,13 @@ public struct AICoachWorkoutSheet: View {
                     Image(systemName: "arrow.up.circle.fill")
                         .font(.title2)
                         .foregroundStyle(
-                            chatInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isSendingChat
+                            chatInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isSendingChat || isConvertingChatToPlan
                                 ? Color.secondary.opacity(0.4)
                                 : AppTheme.coralAccent
                         )
                 }
                 .buttonStyle(.plain)
-                .disabled(chatInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isSendingChat)
+                .disabled(chatInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isSendingChat || isConvertingChatToPlan)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
@@ -416,7 +546,7 @@ public struct AICoachWorkoutSheet: View {
 
     private func sendChatMessage() async {
         let text = chatInput.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, !isSendingChat else { return }
+        guard !text.isEmpty, !isSendingChat, !isConvertingChatToPlan else { return }
         chatInput = ""
         chatError = nil
         chatMessages.append(AICoachChatMessage(isUser: true, content: text))
@@ -437,6 +567,106 @@ public struct AICoachWorkoutSheet: View {
         }
     }
 
+    private func convertConversationToPlan() async {
+        guard !chatMessages.isEmpty, !isConvertingChatToPlan, !isSendingChat else { return }
+        let config = AICoachConfigStore.load()
+        let apiKey = AICoachKeychainStore.loadAPIKey()
+        isConvertingChatToPlan = true
+        chatError = nil
+        errorMessage = nil
+        defer { isConvertingChatToPlan = false }
+
+        do {
+            let all = (try? store.exerciseRepo.search(query: "", muscle: nil, equipment: nil, difficulty: nil, limit: 697)) ?? []
+            let inferredIds = inferredEquipmentIds(from: chatMessages)
+            if !inferredIds.isEmpty {
+                selectedEquipmentIds = inferredIds
+            }
+            let candidates = buildCandidateSlugs(for: inferredIds.isEmpty ? ["all"] : inferredIds, from: all)
+
+            let generated = try await client.generateWorkoutDraftFromConversation(
+                config: config,
+                apiKey: apiKey,
+                history: chatMessages,
+                healthContextSummary: buildHealthContextSummary(),
+                candidateSlugs: candidates
+            )
+
+            applyDraft(generated, allExercises: all)
+            Haptics.success()
+            withAnimation {
+                mode = .plan
+            }
+        } catch {
+            chatError = error.localizedDescription
+        }
+    }
+
+    private func inferredEquipmentIds(from history: [AICoachChatMessage]) -> Set<String> {
+        let combined = history.suffix(12).map(\.content).joined(separator: "\n").lowercased()
+        var matched: Set<String> = []
+        let keywordMap: [(id: String, keywords: [String])] = [
+            ("kettlebell", ["壶铃", "kettlebell"]),
+            ("dumbbell", ["哑铃", "dumbbell"]),
+            ("barbell", ["杠铃", "barbell"]),
+            ("band", ["弹力带", "阻力带", "band"]),
+            ("cable", ["绳索", "龙门架", "拉力器", "cable"]),
+            ("machine", ["固定器械", "史密斯", "machine"]),
+            ("bodyweight", ["自重", "徒手", "无器械", "bodyweight"]),
+        ]
+        for entry in keywordMap {
+            if entry.keywords.contains(where: { combined.contains($0) }) {
+                matched.insert(entry.id)
+            }
+        }
+        return matched
+    }
+
+    private func buildCandidateSlugs(for equipmentIds: Set<String>, from all: [Exercise]) -> [(slug: String, nameZh: String)] {
+        let filteredByEquip: [Exercise]
+        if equipmentIds.contains("all") || equipmentIds.isEmpty {
+            filteredByEquip = all
+        } else {
+            let allowedCanonical = equipmentOptions
+                .filter { equipmentIds.contains($0.id) }
+                .reduce(into: Set<String>()) { $0.formUnion($1.canonicalNames) }
+            let strict = all.filter { ex in
+                let exEquip = Set(ex.equipment)
+                return !exEquip.isDisjoint(with: allowedCanonical)
+            }
+            filteredByEquip = strict.isEmpty ? all : strict
+        }
+
+        // Prefer 3D-enabled movements first so plans come with 3D demos when available.
+        let with3D = filteredByEquip.filter {
+            if case .local3DModel = store.mediaProvider.media(for: $0) { return true }
+            return false
+        }
+        let without3D = filteredByEquip.filter {
+            if case .local3DModel = store.mediaProvider.media(for: $0) { return false }
+            return true
+        }
+        return Array((with3D + without3D).prefix(120)).map { (slug: $0.slug, nameZh: $0.nameZh) }
+    }
+
+    private func applyDraft(_ generated: AICoachWorkoutDraft, allExercises: [Exercise]) {
+        let bySlug = Dictionary(uniqueKeysWithValues: allExercises.map { ($0.slug, $0) })
+        var matched: [(AICoachDraftItem, Exercise)] = []
+        var missed: [String] = []
+        var seen = Set<String>()
+        for item in generated.exercises {
+            guard seen.insert(item.slug).inserted else { continue }
+            if let ex = bySlug[item.slug] {
+                matched.append((item, ex))
+            } else {
+                missed.append(item.slug)
+            }
+        }
+        draft = generated
+        resolvedExercises = matched
+        unmatchedSlugs = missed
+    }
+
     private func generateDraft() async {
         let config = AICoachConfigStore.load()
         let apiKey = AICoachKeychainStore.loadAPIKey()
@@ -446,33 +676,7 @@ public struct AICoachWorkoutSheet: View {
 
         do {
             let all = (try? store.exerciseRepo.search(query: "", muscle: nil, equipment: nil, difficulty: nil, limit: 697)) ?? []
-
-            // Filter by selected equipment strictly when specific items are chosen (e.g. only Kettlebell!).
-            let filteredByEquip: [Exercise]
-            if selectedEquipmentIds.contains("all") || selectedEquipmentIds.isEmpty {
-                filteredByEquip = all
-            } else {
-                let allowedCanonical = equipmentOptions
-                    .filter { selectedEquipmentIds.contains($0.id) }
-                    .reduce(into: Set<String>()) { $0.formUnion($1.canonicalNames) }
-                let strict = all.filter { ex in
-                    let exEquip = Set(ex.equipment)
-                    return !exEquip.isDisjoint(with: allowedCanonical)
-                }
-                filteredByEquip = strict.isEmpty ? all : strict
-            }
-
-            // Prefer 3D-enabled movements first so plans come with 3D demos when available.
-            let with3D = filteredByEquip.filter {
-                if case .local3DModel = store.mediaProvider.media(for: $0) { return true }
-                return false
-            }
-            let without3D = filteredByEquip.filter {
-                if case .local3DModel = store.mediaProvider.media(for: $0) { return false }
-                return true
-            }
-            let ordered = with3D + without3D
-            let candidates = Array(ordered.prefix(120)).map { (slug: $0.slug, nameZh: $0.nameZh) }
+            let candidates = buildCandidateSlugs(for: selectedEquipmentIds, from: all)
 
             let activeSummary = MuscleGroup.allCases
                 .compactMap { m -> String? in
@@ -496,22 +700,7 @@ public struct AICoachWorkoutSheet: View {
                 candidateSlugs: candidates
             )
 
-            let bySlug = Dictionary(uniqueKeysWithValues: all.map { ($0.slug, $0) })
-            var matched: [(AICoachDraftItem, Exercise)] = []
-            var missed: [String] = []
-            var seen = Set<String>()
-            for item in generated.exercises {
-                guard seen.insert(item.slug).inserted else { continue }
-                if let ex = bySlug[item.slug] {
-                    matched.append((item, ex))
-                } else {
-                    missed.append(item.slug)
-                }
-            }
-
-            draft = generated
-            resolvedExercises = matched
-            unmatchedSlugs = missed
+            applyDraft(generated, allExercises: all)
             Haptics.success()
         } catch {
             errorMessage = error.localizedDescription

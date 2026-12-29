@@ -75,16 +75,7 @@ public actor OpenAICompatibleAICoachClient {
         let model: String
         let messages: [Message]
         let temperature: Double
-    }
-
-    private struct ResponseBody: Decodable {
-        struct Choice: Decodable {
-            struct Message: Decodable {
-                let content: String?
-            }
-            let message: Message
-        }
-        let choices: [Choice]
+        let stream: Bool
     }
 
     public func testConnection(config: AICoachConfiguration, apiKey: String) async throws -> String {
@@ -115,6 +106,27 @@ public actor OpenAICompatibleAICoachClient {
             apiKey: apiKey,
             messages: messages,
             temperature: 0.4
+        )
+        return try AICoachJSONParser.parseWorkoutDraft(from: raw)
+    }
+
+    public func generateWorkoutDraftFromConversation(
+        config: AICoachConfiguration,
+        apiKey: String,
+        history: [AICoachChatMessage],
+        healthContextSummary: String,
+        candidateSlugs: [(slug: String, nameZh: String)]
+    ) async throws -> AICoachWorkoutDraft {
+        let messages = AICoachPromptBuilder.workoutDraftFromConversationMessages(
+            history: history,
+            healthContextSummary: healthContextSummary,
+            candidateSlugs: candidateSlugs
+        )
+        let raw = try await sendChat(
+            config: config,
+            apiKey: apiKey,
+            messages: messages,
+            temperature: 0.3
         )
         return try AICoachJSONParser.parseWorkoutDraft(from: raw)
     }
@@ -190,7 +202,8 @@ public actor OpenAICompatibleAICoachClient {
         let body = RequestBody(
             model: model,
             messages: messages.map { .init(role: $0.role, content: $0.content) },
-            temperature: temperature
+            temperature: temperature,
+            stream: false
         )
         req.httpBody = try JSONEncoder().encode(body)
 
@@ -202,11 +215,131 @@ public actor OpenAICompatibleAICoachClient {
             let text = String(data: data, encoding: .utf8) ?? ""
             throw AICoachError.httpError(http.statusCode, text)
         }
-        guard let decoded = try? JSONDecoder().decode(ResponseBody.self, from: data),
-              let content = decoded.choices.first?.message.content,
-              !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            throw AICoachError.invalidResponse("响应缺少 choices[0].message.content")
+        return try Self.extractAssistantContent(from: data)
+    }
+
+    static func extractAssistantContent(from data: Data) throws -> String {
+        let rawText = String(data: data, encoding: .utf8) ?? ""
+        let trimmedRaw = rawText.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        // 1. Handle SSE streams returned by gateways that ignore `stream: false`.
+        if trimmedRaw.hasPrefix("data:") {
+            var chunks: [String] = []
+            for line in trimmedRaw.components(separatedBy: .newlines) {
+                let trimmedLine = line.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard trimmedLine.hasPrefix("data:") else { continue }
+                let payload = trimmedLine.dropFirst(5).trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !payload.isEmpty, payload != "[DONE]",
+                      let chunkData = payload.data(using: .utf8),
+                      let obj = try? JSONSerialization.jsonObject(with: chunkData) as? [String: Any],
+                      let piece = extractText(from: obj) else {
+                    continue
+                }
+                chunks.append(piece)
+            }
+            let combined = chunks.joined()
+            if !combined.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                return combined
+            }
         }
-        return content
+
+        // 2. Standard JSON response (OpenAI Chat Completions, multipart content, reasoning models, etc.).
+        if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            if let text = extractText(from: json) {
+                return text
+            }
+
+            // Surface HTTP-200 wrapped API errors (common on OpenAI-compatible gateways/relays).
+            if let errObj = json["error"] as? [String: Any],
+               let msg = (errObj["message"] as? String) ?? (errObj["msg"] as? String),
+               !msg.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                throw AICoachError.invalidResponse(msg)
+            }
+            if let errStr = json["error"] as? String,
+               !errStr.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                throw AICoachError.invalidResponse(errStr)
+            }
+            if let msg = (json["message"] as? String) ?? (json["msg"] as? String),
+               !msg.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                throw AICoachError.invalidResponse(msg)
+            }
+
+            if let choices = json["choices"] as? [[String: Any]], let first = choices.first {
+                if let finishReason = first["finish_reason"] as? String, finishReason == "tool_calls" {
+                    throw AICoachError.invalidResponse("当前模型/中转接口返回了工具调用（tool_calls）而非文本回复，请在「设置 → AI 教练」更换纯对话模型或关闭中转站的工具注入。")
+                }
+                if let choiceData = try? JSONSerialization.data(withJSONObject: first, options: [.sortedKeys]),
+                   let choiceStr = String(data: choiceData, encoding: .utf8) {
+                    let preview = choiceStr.prefix(320)
+                    throw AICoachError.invalidResponse("响应缺少 choices[0].message.content（choices[0]：\(preview)）")
+                }
+            }
+        }
+
+        let preview = trimmedRaw
+            .replacingOccurrences(of: "\n", with: " ")
+            .replacingOccurrences(of: "\r", with: " ")
+            .prefix(260)
+        if preview.isEmpty {
+            throw AICoachError.invalidResponse("响应缺少 choices[0].message.content（响应体为空）")
+        }
+        throw AICoachError.invalidResponse("响应缺少 choices[0].message.content（预览：\(preview)）")
+    }
+
+    private static func extractText(from json: [String: Any]) -> String? {
+        if let choices = json["choices"] as? [[String: Any]], let first = choices.first {
+            if let message = first["message"] as? [String: Any] {
+                if let text = extractContentValue(message["content"]) {
+                    return text
+                }
+                if let reasoning = extractContentValue(message["reasoning_content"])
+                    ?? extractContentValue(message["reasoning"])
+                    ?? extractContentValue(message["reasoning_details"])
+                    ?? extractContentValue(message["thinking"])
+                    ?? extractContentValue(message["thought"])
+                    ?? extractContentValue(message["text"]) {
+                    return reasoning
+                }
+                if let refusal = extractContentValue(message["refusal"]) {
+                    return refusal
+                }
+            }
+            if let delta = first["delta"] as? [String: Any] {
+                if let text = extractContentValue(delta["content"])
+                    ?? extractContentValue(delta["reasoning_content"]) {
+                    return text
+                }
+            }
+            if let legacyText = extractContentValue(first["text"]) {
+                return legacyText
+            }
+        }
+
+        // OpenAI Responses API / Ollama native fallback
+        if let outputText = extractContentValue(json["output_text"]) {
+            return outputText
+        }
+        if let message = json["message"] as? [String: Any],
+           let text = extractContentValue(message["content"]) {
+            return text
+        }
+        return nil
+    }
+
+    private static func extractContentValue(_ value: Any?) -> String? {
+        if let str = value as? String {
+            return str.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : str
+        }
+        if let parts = value as? [[String: Any]] {
+            let texts = parts.compactMap { part -> String? in
+                if let t = part["text"] as? String, !t.isEmpty { return t }
+                if let c = part["content"] as? String, !c.isEmpty { return c }
+                if let s = part["summary"] as? String, !s.isEmpty { return s }
+                return nil
+            }
+            let joined = texts.joined()
+            return joined.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : joined
+        }
+        return nil
     }
 }
