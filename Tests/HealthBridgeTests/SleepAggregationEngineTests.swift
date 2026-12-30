@@ -213,4 +213,45 @@ struct SleepAggregationEngineTests {
         #expect(SleepAggregationEngine.classifySourceTier(productType: "iPhone16,2", bundleIdentifier: "com.garmin.connect.mobile") == .thirdPartyWearable)
         #expect(SleepAggregationEngine.classifySourceTier(productType: "iPhone16,2", bundleIdentifier: "com.apple.health.999") == .iphone)
     }
+
+    @Test("Wake-up night bucketing follows Asia/Shanghai even when America/New_York is still the previous evening")
+    func testSleepBucketingUsesInjectedStatisticsTimeZone() {
+        let newYork = TimeZone(identifier: "America/New_York")!
+        let shanghai = StatsTimeZone.chinaStandard
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(secondsFromGMT: 0)!
+        // 2026-12-21 13:00 UTC = 08:00 EST (NY still Dec 21) and 21:00 CST (Shanghai).
+        // +6h wake bucket: NY 14:00 Dec 21 vs Shanghai 03:00 Dec 22.
+        let start = utc.date(from: DateComponents(year: 2026, month: 12, day: 21, hour: 5, minute: 0))!
+        let end = utc.date(from: DateComponents(year: 2026, month: 12, day: 21, hour: 13, minute: 0))!
+        let samples = [
+            RawSleepSample(
+                start: start,
+                end: end,
+                stage: .asleepCore,
+                sourceTier: .appleWatch,
+                bundleIdentifier: "com.apple.health.watch"
+            )
+        ]
+
+        let nyLogs = SleepAggregationEngine.aggregate(
+            samples: samples,
+            excludingBundleId: "com.pulselog.app",
+            timeZone: newYork,
+            nowMs: 10_000
+        )
+        let shLogs = SleepAggregationEngine.aggregate(
+            samples: samples,
+            excludingBundleId: "com.pulselog.app",
+            timeZone: shanghai,
+            nowMs: 10_000
+        )
+
+        #expect(nyLogs.count == 1)
+        #expect(shLogs.count == 1)
+        #expect(nyLogs[0].dateKey == "2026-12-21")
+        #expect(shLogs[0].dateKey == "2026-12-22")
+        #expect(nyLogs[0].totalMinutes == 480)
+        #expect(shLogs[0].totalMinutes == 480)
+    }
 }

@@ -327,7 +327,7 @@ public struct WorkoutTabView: View {
 
     private static func sessionSubtitle(_ session: WorkoutSession) -> String {
         let start = Date(timeIntervalSince1970: Double(session.startedAt) / 1000.0)
-        let dateStr = DateKey.from(start)
+        let dateStr = DateKey.from(start, timeZone: StatsTimeZone.resolvedTimeZone())
         if let ended = session.endedAt {
             let mins = max(1, Int((ended - session.startedAt) / 60_000))
             return "\(dateStr) · 约 \(mins) 分钟"
@@ -355,7 +355,7 @@ private struct WorkoutHistoryDetailSheet: View {
                             .font(.title3.bold())
                         HStack(spacing: 12) {
                             let start = Date(timeIntervalSince1970: Double(session.startedAt) / 1000.0)
-                            Label(DateKey.from(start), systemImage: "calendar")
+                            Label(DateKey.from(start, timeZone: store.statsTimeZone), systemImage: "calendar")
                             if let ended = session.endedAt {
                                 let mins = max(1, Int((ended - session.startedAt) / 60_000))
                                 Label("\(mins) 分钟", systemImage: "clock")

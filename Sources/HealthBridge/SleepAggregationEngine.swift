@@ -83,7 +83,7 @@ public enum SleepAggregationEngine {
     public static func aggregate(
         samples: [RawSleepSample],
         excludingBundleId: String? = Bundle.main.bundleIdentifier,
-        timeZone: TimeZone = .current,
+        timeZone: TimeZone = StatsTimeZone.resolvedTimeZone(),
         nowMs: Int64 = DateKey.nowUnixMs()
     ) -> [SleepLog] {
         let filtered = samples.filter { sample in

@@ -49,6 +49,23 @@ public struct SettingsView: View {
                     }
                 }
 
+                Section {
+                    Picker("统计时区", selection: Binding(
+                        get: { store.statsTimeZoneOption },
+                        set: { next in
+                            Task { await store.updateStatsTimeZone(next) }
+                        }
+                    )) {
+                        ForEach(StatsTimeZoneOption.allCases) { option in
+                            Text(option.zhDisplayName).tag(option)
+                        }
+                    }
+                } header: {
+                    Text("统计时区")
+                } footer: {
+                    Text("手机设在海外时区时，可固定按北京时间统计每日步数与记录。切换后立即刷新今日数据，无需重启。")
+                }
+
                 Section("每日固定目标") {
                     Stepper("热量目标：\(kcalTarget) kcal", value: $kcalTarget, in: 1200...5000, step: 50)
                     Stepper("饮水目标：\(waterTarget) ml", value: $waterTarget, in: 800...5000, step: 100)
@@ -392,7 +409,7 @@ public struct SettingsView: View {
             let data = try Data(contentsOf: tmpURL)
             exportDocument = BinaryBackupDocument(data: data)
             exportContentType = .data
-            exportDefaultFilename = "pulselog-\(DateKey.from(Date())).sqlite"
+            exportDefaultFilename = "pulselog-\(store.todayDateKey).sqlite"
             isExportingFile = true
         } catch {
             statusBanner = "SQLite 备份失败：\(error)"
@@ -404,7 +421,7 @@ public struct SettingsView: View {
             let data = try store.exportJSONArchive()
             exportDocument = BinaryBackupDocument(data: data)
             exportContentType = .json
-            exportDefaultFilename = "pulselog-\(DateKey.from(Date())).json"
+            exportDefaultFilename = "pulselog-\(store.todayDateKey).json"
             isExportingFile = true
         } catch {
             statusBanner = "JSON 导出失败：\(error)"

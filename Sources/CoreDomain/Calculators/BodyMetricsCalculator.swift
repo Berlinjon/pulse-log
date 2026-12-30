@@ -60,7 +60,7 @@ public enum BodyMetricsCalculator {
         birthYear: Int,
         birthMonth: Int?,
         asOf date: Date = Date(),
-        timeZone: TimeZone = .current
+        timeZone: TimeZone = StatsTimeZone.resolvedTimeZone()
     ) -> Int {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone

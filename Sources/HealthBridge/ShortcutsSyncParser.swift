@@ -84,7 +84,7 @@ public enum ShortcutsSyncParser {
     public static func parse(
         url: URL,
         now: Date = Date(),
-        timeZone: TimeZone = .current
+        timeZone: TimeZone = StatsTimeZone.resolvedTimeZone()
     ) throws -> ShortcutsSyncBatch {
         guard let scheme = url.scheme?.lowercased(), scheme == "pulselog" else {
             throw ShortcutsSyncError.unsupportedURL
@@ -222,7 +222,7 @@ public enum ShortcutsSyncParser {
     public static func parseText(
         _ input: String,
         now: Date = Date(),
-        timeZone: TimeZone = .current
+        timeZone: TimeZone = StatsTimeZone.resolvedTimeZone()
     ) throws -> ShortcutsSyncBatch {
         let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { throw ShortcutsSyncError.emptyPayload }
@@ -235,7 +235,7 @@ public enum ShortcutsSyncParser {
     public static func parseJSONStringOrBase64(
         _ raw: String,
         now: Date = Date(),
-        timeZone: TimeZone = .current
+        timeZone: TimeZone = StatsTimeZone.resolvedTimeZone()
     ) throws -> ShortcutsSyncBatch {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         let data: Data

@@ -73,7 +73,8 @@ public final class CoreMotionAdapter: HealthDataSourceProtocol, HealthDataSource
 
         // Trigger the iOS Motion & Fitness permission prompt via a lightweight query.
         let now = Date()
-        let start = Calendar.current.startOfDay(for: now)
+        let timeZone = StatsTimeZone.resolvedTimeZone()
+        let start = StatsTimeZone.startOfDay(for: now, timeZone: timeZone)
         if pedometerAvailable {
             let probe = await queryPedometer(from: start, to: now)
             if probe != nil {
@@ -100,13 +101,13 @@ public final class CoreMotionAdapter: HealthDataSourceProtocol, HealthDataSource
     public func fetchTodayPedometerSummary() async -> DailyPedometerSummary? {
         guard CMPedometer.isStepCountingAvailable() else { return nil }
         let now = Date()
-        let startOfDay = Calendar.current.startOfDay(for: now)
-        guard let snap = await queryPedometer(from: startOfDay, to: now) else {
+        let window = StatsTimeZone.todayQueryWindow(now: now)
+        guard let snap = await queryPedometer(from: window.start, to: window.end) else {
             return nil
         }
 
         return DailyPedometerSummary(
-            dateKey: DateKey.from(now),
+            dateKey: window.dateKey,
             steps: snap.steps,
             distanceM: snap.distanceM,
             floorsAscended: snap.floorsAscended,
@@ -118,9 +119,10 @@ public final class CoreMotionAdapter: HealthDataSourceProtocol, HealthDataSource
         guard CMMotionActivityManager.isActivityAvailable() else { return }
 
         let now = Date()
+        let timeZone = StatsTimeZone.resolvedTimeZone()
         // CoreMotion stores up to 7 days of historical motion activities on-device.
         let cappedDays = max(1, min(7, days))
-        let startDate = Calendar.current.date(byAdding: .day, value: -cappedDays, to: now)
+        let startDate = StatsTimeZone.date(byAdding: .day, value: -cappedDays, to: now, timeZone: timeZone)
             ?? now.addingTimeInterval(-Double(cappedDays) * 86400)
 
         let rawEvents = await queryMotionEvents(from: startDate, to: now)
@@ -141,7 +143,7 @@ public final class CoreMotionAdapter: HealthDataSourceProtocol, HealthDataSource
             let activity = MotionActivityAggregator.makeExternalActivity(
                 from: segment,
                 distanceM: distanceM,
-                timeZone: .current,
+                timeZone: timeZone,
                 nowMs: nowMs
             )
             try repo.upsertExternalActivity(activity)

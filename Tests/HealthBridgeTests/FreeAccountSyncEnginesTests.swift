@@ -102,4 +102,46 @@ struct FreeAccountSyncEnginesTests {
         #expect(batch.externalActivities[1].activityType == "慢跑")
         #expect(batch.externalActivities[1].distanceM == 5200)
     }
+
+    @Test("Motion segments archive onto Asia/Shanghai dateKey when New York is still the previous calendar day")
+    func testMotionActivityDateKeyUsesInjectedStatisticsTimeZone() {
+        let newYork = TimeZone(identifier: "America/New_York")!
+        let shanghai = StatsTimeZone.chinaStandard
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(secondsFromGMT: 0)!
+        let start = utc.date(from: DateComponents(year: 2026, month: 12, day: 21, hour: 16, minute: 30))!
+        let segment = MotionActivitySegment(
+            kind: .running,
+            startDate: start,
+            endDate: start.addingTimeInterval(20 * 60)
+        )
+
+        let nyActivity = MotionActivityAggregator.makeExternalActivity(from: segment, timeZone: newYork, nowMs: 1)
+        let shActivity = MotionActivityAggregator.makeExternalActivity(from: segment, timeZone: shanghai, nowMs: 1)
+        #expect(nyActivity.dateKey == "2026-12-21")
+        #expect(shActivity.dateKey == "2026-12-22")
+    }
+
+    @Test("Shortcuts import without explicit date uses the injected statistics timezone")
+    func testShortcutsDefaultDateKeyUsesStatisticsTimeZone() throws {
+        let newYork = TimeZone(identifier: "America/New_York")!
+        let shanghai = StatsTimeZone.chinaStandard
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(secondsFromGMT: 0)!
+        let now = utc.date(from: DateComponents(year: 2026, month: 12, day: 21, hour: 16, minute: 30))!
+
+        let url = try #require(URL(string: "pulselog://sync?sleep_min=420&weight_kg=70.1"))
+        let nyBatch = try ShortcutsSyncParser.parse(url: url, now: now, timeZone: newYork)
+        let shBatch = try ShortcutsSyncParser.parse(url: url, now: now, timeZone: shanghai)
+        #expect(nyBatch.sleepLogs.first?.dateKey == "2026-12-21")
+        #expect(nyBatch.bodyMetrics.first?.dateKey == "2026-12-21")
+        #expect(shBatch.sleepLogs.first?.dateKey == "2026-12-22")
+        #expect(shBatch.bodyMetrics.first?.dateKey == "2026-12-22")
+
+        let json = #"{"sleepMinutes":400,"weightKg":69.4}"#
+        let nyJSON = try ShortcutsSyncParser.parseText(json, now: now, timeZone: newYork)
+        let shJSON = try ShortcutsSyncParser.parseText(json, now: now, timeZone: shanghai)
+        #expect(nyJSON.sleepLogs.first?.dateKey == "2026-12-21")
+        #expect(shJSON.bodyMetrics.first?.dateKey == "2026-12-22")
+    }
 }

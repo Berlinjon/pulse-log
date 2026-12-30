@@ -79,7 +79,8 @@ public final class HealthKitAdapter: HealthDataSourceProtocol, HealthDataSourceD
         guard HKHealthStore.isHealthDataAvailable() else { return }
 
         let endDate = Date()
-        let startDate = Calendar.current.date(byAdding: .day, value: -max(1, days), to: endDate) ?? endDate.addingTimeInterval(-30 * 86400)
+        let timeZone = StatsTimeZone.resolvedTimeZone()
+        let startDate = StatsTimeZone.date(byAdding: .day, value: -max(1, days), to: endDate, timeZone: timeZone) ?? endDate.addingTimeInterval(-30 * 86400)
         let nowMs = DateKey.nowUnixMs()
 
         try await syncQuantitySamples(
@@ -89,7 +90,8 @@ public final class HealthKitAdapter: HealthDataSourceProtocol, HealthDataSourceD
             unitLabel: "kg",
             startDate: startDate,
             endDate: endDate,
-            nowMs: nowMs
+            nowMs: nowMs,
+            timeZone: timeZone
         )
         try await syncQuantitySamples(
             identifier: .bodyFatPercentage,
@@ -99,10 +101,11 @@ public final class HealthKitAdapter: HealthDataSourceProtocol, HealthDataSourceD
             multiplier: 100.0,
             startDate: startDate,
             endDate: endDate,
-            nowMs: nowMs
+            nowMs: nowMs,
+            timeZone: timeZone
         )
-        try await syncSleepSamples(startDate: startDate, endDate: endDate, nowMs: nowMs)
-        try await syncExternalWorkouts(startDate: startDate, endDate: endDate, nowMs: nowMs)
+        try await syncSleepSamples(startDate: startDate, endDate: endDate, nowMs: nowMs, timeZone: timeZone)
+        try await syncExternalWorkouts(startDate: startDate, endDate: endDate, nowMs: nowMs, timeZone: timeZone)
     }
 
     public func writeWorkoutSession(_ session: WorkoutSession) async throws -> String? {
@@ -203,7 +206,8 @@ public final class HealthKitAdapter: HealthDataSourceProtocol, HealthDataSourceD
         multiplier: Double = 1.0,
         startDate: Date,
         endDate: Date,
-        nowMs: Int64
+        nowMs: Int64,
+        timeZone: TimeZone
     ) async throws {
         guard let quantityType = HKQuantityType.quantityType(forIdentifier: identifier) else { return }
         let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate, options: .strictStartDate)
@@ -216,7 +220,7 @@ public final class HealthKitAdapter: HealthDataSourceProtocol, HealthDataSourceD
             let tsMs = Int64((sample.startDate.timeIntervalSince1970 * 1000.0).rounded())
             let metric = BodyMetric(
                 id: UUID().uuidString,
-                dateKey: DateKey.from(sample.startDate),
+                dateKey: DateKey.from(sample.startDate, timeZone: timeZone),
                 metricType: metricType,
                 value: val,
                 unit: unitLabel,
@@ -231,12 +235,12 @@ public final class HealthKitAdapter: HealthDataSourceProtocol, HealthDataSourceD
         }
     }
 
-    private func syncSleepSamples(startDate: Date, endDate: Date, nowMs: Int64) async throws {
+    private func syncSleepSamples(startDate: Date, endDate: Date, nowMs: Int64, timeZone: TimeZone) async throws {
         guard let sleepType = HKCategoryType.categoryType(forIdentifier: .sleepAnalysis) else { return }
         // Anchor to startOfDay(for: startDate) minus 18h so the boundary night's full 18:00..18:00 window is captured
-        let startDayMidnight = Calendar.current.startOfDay(for: startDate)
+        let startDayMidnight = StatsTimeZone.startOfDay(for: startDate, timeZone: timeZone)
         let queryStart = startDayMidnight.addingTimeInterval(-18 * 3600)
-        let minDateKey = DateKey.from(startDate)
+        let minDateKey = DateKey.from(startDate, timeZone: timeZone)
 
         let predicate = HKQuery.predicateForSamples(withStart: queryStart, end: endDate, options: .strictStartDate)
         let samples: [HKCategorySample] = (try? await fetchSamples(type: sleepType, predicate: predicate)) ?? []
@@ -259,7 +263,7 @@ public final class HealthKitAdapter: HealthDataSourceProtocol, HealthDataSourceD
         let aggregated = SleepAggregationEngine.aggregate(
             samples: rawSamples,
             excludingBundleId: ownBundleId,
-            timeZone: .current,
+            timeZone: timeZone,
             nowMs: nowMs
         )
         let repo = healthRepo
@@ -268,7 +272,7 @@ public final class HealthKitAdapter: HealthDataSourceProtocol, HealthDataSourceD
         }
     }
 
-    private func syncExternalWorkouts(startDate: Date, endDate: Date, nowMs: Int64) async throws {
+    private func syncExternalWorkouts(startDate: Date, endDate: Date, nowMs: Int64, timeZone: TimeZone) async throws {
         let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate, options: .strictStartDate)
         let workouts: [HKWorkout] = (try? await fetchSamples(type: HKObjectType.workoutType(), predicate: predicate)) ?? []
         let repo = healthRepo
@@ -282,7 +286,7 @@ public final class HealthKitAdapter: HealthDataSourceProtocol, HealthDataSourceD
 
             let activity = ExternalActivity(
                 id: UUID().uuidString,
-                dateKey: DateKey.from(workout.startDate),
+                dateKey: DateKey.from(workout.startDate, timeZone: timeZone),
                 activityType: Self.workoutActivityName(workout.workoutActivityType),
                 durationSec: Int(workout.duration.rounded()),
                 activeKcal: kcal.map { Int($0.rounded()) },
@@ -359,14 +363,14 @@ public final class HealthKitAdapter: HealthDataSourceProtocol, HealthDataSourceD
     public func fetchTodayPedometerSummary() async -> DailyPedometerSummary? {
         guard HKHealthStore.isHealthDataAvailable() else { return nil }
         let now = Date()
-        let startOfDay = Calendar.current.startOfDay(for: now)
-        let predicate = HKQuery.predicateForSamples(withStart: startOfDay, end: now, options: .strictStartDate)
+        let window = StatsTimeZone.todayQueryWindow(now: now)
+        let predicate = HKQuery.predicateForSamples(withStart: window.start, end: window.end, options: .strictStartDate)
 
         let steps = await fetchCumulativeSum(identifier: .stepCount, unit: .count(), predicate: predicate)
         let distM = await fetchCumulativeSum(identifier: .distanceWalkingRunning, unit: .meter(), predicate: predicate)
         guard let steps else { return nil }
         return DailyPedometerSummary(
-            dateKey: DateKey.from(now),
+            dateKey: window.dateKey,
             steps: max(0, Int(steps.rounded())),
             distanceM: max(0, distM ?? 0)
         )

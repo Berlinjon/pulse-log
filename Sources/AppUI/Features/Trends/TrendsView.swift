@@ -15,9 +15,7 @@ public struct TrendsView: View {
     }
 
     private var gregorianCalendar: Calendar {
-        var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = .current
-        return cal
+        store.statsCalendar
     }
 
     private var chartDateDomain: ClosedRange<Date> {
@@ -405,7 +403,10 @@ public struct TrendsView: View {
         let volumeByDay: [(dateKey: String, date: Date, volumeKg: Double)] = {
             var sums: [String: Double] = [:]
             for sess in store.recentSessions {
-                let key = DateKey.from(Date(timeIntervalSince1970: Double(sess.startedAt) / 1000.0))
+                let key = DateKey.from(
+                    Date(timeIntervalSince1970: Double(sess.startedAt) / 1000.0),
+                    timeZone: store.statsTimeZone
+                )
                 sums[key, default: 0] += sess.totalVolumeKg
             }
             return sums.keys.sorted().compactMap { key in

@@ -63,7 +63,7 @@ public struct NutritionView: View {
             .buttonStyle(.plain)
 
             Spacer()
-            Text(store.selectedDateKey == DateKey.from(Date()) ? "今天 · \(store.selectedDateKey)" : store.selectedDateKey)
+            Text(store.selectedDateKey == store.todayDateKey ? "今天 · \(store.selectedDateKey)" : store.selectedDateKey)
                 .font(.headline.monospacedDigit())
             Spacer()
 

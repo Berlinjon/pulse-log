@@ -55,6 +55,7 @@ public final class AppStore {
 
     // Published App State
     public private(set) var userProfile: UserProfile
+    public private(set) var statsTimeZoneOption: StatsTimeZoneOption
     public private(set) var exerciseCount: Int = 0
     public private(set) var foodCount: Int = 0
     public private(set) var catalogRevision: Int = 0
@@ -72,6 +73,18 @@ public final class AppStore {
     public private(set) var latestWeightKg: Double?
     public private(set) var previousWeightKg: Double?
     public private(set) var latestSleepLog: SleepLog?
+
+    public var statsTimeZone: TimeZone {
+        StatsTimeZone.resolvedTimeZone(option: statsTimeZoneOption)
+    }
+
+    public var statsCalendar: Calendar {
+        StatsTimeZone.calendar(timeZone: statsTimeZone)
+    }
+
+    public var todayDateKey: String {
+        DateKey.from(Date(), timeZone: statsTimeZone)
+    }
 
     public var latestBMI: BMIResult? {
         guard let weight = latestWeightKg, let height = userProfile.heightCm else { return nil }
@@ -153,6 +166,12 @@ public final class AppStore {
 
         let profile = try pRepo.fetchOrCreateDefault()
         self.userProfile = profile
+        let loadedStatsTimeZoneOption = StatsTimeZoneStore.standard.load()
+        self.statsTimeZoneOption = loadedStatsTimeZoneOption
+        self.selectedDateKey = DateKey.from(
+            Date(),
+            timeZone: StatsTimeZone.resolvedTimeZone(option: loadedStatsTimeZoneOption)
+        )
         self.todaySummary = NutritionCalculator.dailySummary(entries: [], waterLogs: [], profile: profile)
         self.aiCoachConfig = AICoachConfigStore.load()
         self.aiCoachHasAPIKey = !AICoachKeychainStore.loadAPIKey().trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -164,6 +183,21 @@ public final class AppStore {
     public func updateAICoachConfig(_ config: AICoachConfiguration) {
         aiCoachConfig = config
         AICoachConfigStore.save(config)
+    }
+
+    /// Persists the statistics timezone and immediately refreshes daily views without restarting.
+    public func updateStatsTimeZone(_ option: StatsTimeZoneOption) async {
+        guard option != statsTimeZoneOption else { return }
+        StatsTimeZoneStore.standard.save(option)
+        statsTimeZoneOption = option
+        selectedDateKey = todayDateKey
+        try? reloadAll()
+
+        if healthAuthorizationState == .authorized || isHealthAuthorized {
+            try? await healthDataSource.syncRecentBodyMetricsAndSleep(days: 7)
+        }
+        await refreshPedometerIfAvailable()
+        try? reloadAll()
     }
 
     public func updateAICoachAPIKey(_ key: String) {
@@ -194,7 +228,7 @@ public final class AppStore {
             try restoreActiveSessionIfNeeded()
         }
 
-        let todayKey = DateKey.from(Date())
+        let todayKey = todayDateKey
         let todayMeals = try nutritionRepo.fetchMealEntries(dateKey: todayKey)
         let todayWaterLogs = try waterRepo.fetchWaterLogs(dateKey: todayKey)
         todayWaterMl = todayWaterLogs.reduce(0) { $0 + $1.amountMl }
@@ -214,10 +248,11 @@ public final class AppStore {
 
     public func reloadTrends() throws {
         let now = Date()
-        let todayKey = DateKey.from(now)
-        let cal = Calendar(identifier: .gregorian)
+        let timeZone = statsTimeZone
+        let todayKey = DateKey.from(now, timeZone: timeZone)
+        let cal = StatsTimeZone.calendar(timeZone: timeZone)
         let startDate = cal.date(byAdding: .day, value: -max(6, trendsRangeDays - 1), to: now) ?? now
-        let startKey = DateKey.from(startDate)
+        let startKey = DateKey.from(startDate, timeZone: timeZone)
 
         // Chart data scoped to trendsRangeDays
         weightTrendPoints = try healthRepo.fetchWeightTrend(fromDateKey: startKey, toDateKey: todayKey)
@@ -226,7 +261,7 @@ public final class AppStore {
 
         // Dashboard latest vitals decoupled from trendsRangeDays (365-day lookback)
         let vitalsStartDate = cal.date(byAdding: .day, value: -365, to: now) ?? now
-        let vitalsStartKey = DateKey.from(vitalsStartDate)
+        let vitalsStartKey = DateKey.from(vitalsStartDate, timeZone: timeZone)
         let allRecentWeights = try healthRepo.fetchWeightTrend(fromDateKey: vitalsStartKey, toDateKey: todayKey)
         latestWeightKg = allRecentWeights.last?.weightKg
         previousWeightKg = allRecentWeights.count >= 2 ? allRecentWeights[allRecentWeights.count - 2].weightKg : nil
@@ -239,7 +274,7 @@ public final class AppStore {
         )
         var activeDays = Set<String>()
         for sess in streakSessions {
-            activeDays.insert(DateKey.from(Date(timeIntervalSince1970: Double(sess.startedAt) / 1000.0)))
+            activeDays.insert(DateKey.from(Date(timeIntervalSince1970: Double(sess.startedAt) / 1000.0), timeZone: timeZone))
         }
         for pt in allRecentWeights {
             activeDays.insert(pt.dateKey)
@@ -247,7 +282,7 @@ public final class AppStore {
         var streak = 0
         for offset in 0..<60 {
             guard let dayDate = cal.date(byAdding: .day, value: -offset, to: now) else { break }
-            let key = DateKey.from(dayDate)
+            let key = DateKey.from(dayDate, timeZone: timeZone)
             let hasActivity = activeDays.contains(key)
                 || ((try? waterRepo.fetchWaterLogs(dateKey: key).isEmpty == false) ?? false)
                 || ((try? nutritionRepo.fetchMealEntries(dateKey: key).isEmpty == false) ?? false)
@@ -303,7 +338,7 @@ public final class AppStore {
 
     public func addQuickWater(_ amountMl: Int, dateKey: String? = nil) throws {
         guard amountMl > 0 else { return }
-        let targetDate = dateKey ?? DateKey.from(Date())
+        let targetDate = dateKey ?? todayDateKey
         let log = try waterRepo.addWater(dateKey: targetDate, amountMl: amountMl, loggedAt: DateKey.nowUnixMs())
         Haptics.light()
         try reloadAll()
@@ -317,7 +352,7 @@ public final class AppStore {
     }
 
     public func undoLatestWater(dateKey: String? = nil) throws {
-        let targetDate = dateKey ?? DateKey.from(Date())
+        let targetDate = dateKey ?? todayDateKey
         let undone = try waterRepo.undoLatestWater(dateKey: targetDate, at: DateKey.nowUnixMs())
         Haptics.light()
         try reloadAll()
@@ -399,12 +434,13 @@ public final class AppStore {
 
     // MARK: - Manual Weight & Sleep Actions
 
-    public func logManualWeight(_ weightKg: Double, dateKey: String = DateKey.from(Date())) throws {
+    public func logManualWeight(_ weightKg: Double, dateKey: String? = nil) throws {
         guard weightKg > 0 else { return }
         let nowMs = DateKey.nowUnixMs()
+        let resolvedDateKey = dateKey ?? todayDateKey
         let metric = try healthRepo.logManualBodyMetric(BodyMetric(
             id: UUID().uuidString,
-            dateKey: dateKey,
+            dateKey: resolvedDateKey,
             metricType: .weightKg,
             value: weightKg,
             unit: "kg",
@@ -423,13 +459,14 @@ public final class AppStore {
         }
     }
 
-    public func logManualSleep(totalMinutes: Int, dateKey: String = DateKey.from(Date())) throws {
+    public func logManualSleep(totalMinutes: Int, dateKey: String? = nil) throws {
         guard totalMinutes > 0 else { return }
         let nowMs = DateKey.nowUnixMs()
         let startMs = nowMs - Int64(totalMinutes) * 60_000
+        let resolvedDateKey = dateKey ?? todayDateKey
         try healthRepo.upsertSleepLog(SleepLog(
             id: UUID().uuidString,
-            dateKey: dateKey,
+            dateKey: resolvedDateKey,
             startAt: startMs,
             endAt: nowMs,
             totalMinutes: totalMinutes,
@@ -757,14 +794,14 @@ public final class AppStore {
         let plannedSets = items.reduce(0) { $0 + max(1, $1.defaultSets) }
         guard plannedSets > 0 else { return nil }
 
-        let todayKey = DateKey.from(now)
+        let todayKey = DateKey.from(now, timeZone: statsTimeZone)
         let nowMs = Int64((now.timeIntervalSince1970 * 1000.0).rounded())
         let twelveHoursMs: Int64 = 12 * 3600 * 1000
 
         guard let latest = recentCompletedSessions.first(where: { session in
             guard session.templateId == template.id else { return false }
             let startDate = Date(timeIntervalSince1970: Double(session.startedAt) / 1000.0)
-            let isToday = DateKey.from(startDate) == todayKey
+            let isToday = DateKey.from(startDate, timeZone: statsTimeZone) == todayKey
             let referenceMs = session.endedAt ?? session.startedAt
             let isWithin12h = (nowMs - referenceMs) >= 0 && (nowMs - referenceMs) <= twelveHoursMs
             return isToday || isWithin12h
@@ -1111,7 +1148,7 @@ public final class AppStore {
     @discardableResult
     public func handleIncomingURL(_ url: URL) -> ShortcutsSyncResult? {
         do {
-            let batch = try ShortcutsSyncParser.parse(url: url)
+            let batch = try ShortcutsSyncParser.parse(url: url, timeZone: statsTimeZone)
             let result = try ShortcutsSyncParser.apply(batch, to: healthRepo)
             try reloadAll()
             lastShortcutsImportBanner = result.zhSummary
@@ -1126,7 +1163,7 @@ public final class AppStore {
 
     @discardableResult
     public func importShortcutsText(_ text: String) throws -> ShortcutsSyncResult {
-        let batch = try ShortcutsSyncParser.parseText(text)
+        let batch = try ShortcutsSyncParser.parseText(text, timeZone: statsTimeZone)
         let result = try ShortcutsSyncParser.apply(batch, to: healthRepo)
         try reloadAll()
         lastShortcutsImportBanner = result.zhSummary
