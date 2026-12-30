@@ -245,7 +245,7 @@ public struct ActiveWorkoutView: View {
                     set: set,
                     trackingType: group.exercise.trackingType,
                     previousRef: prev,
-                    timerPhase: store.setActionTimer.phaseForSet(set.id),
+                    setActionTimer: store.setActionTimer,
                     onUpdate: { updated in
                         try? store.updateActiveSet(updated, triggerRestTimerIfCompleted: false)
                     },
@@ -341,8 +341,8 @@ private struct InlineSetRow: View {
     let set: WorkoutSet
     let trackingType: ExerciseTrackingType
     let previousRef: WorkoutSet?
+    let setActionTimer: SetActionTimerController
     let onUpdate: (WorkoutSet) -> Void
-    let timerPhase: SetActionTimerController.Phase?
     let onCircleTap: (WorkoutSet) -> Void
 
     @State private var primaryText: String
@@ -352,14 +352,14 @@ private struct InlineSetRow: View {
         set: WorkoutSet,
         trackingType: ExerciseTrackingType,
         previousRef: WorkoutSet?,
-        timerPhase: SetActionTimerController.Phase?,
+        setActionTimer: SetActionTimerController,
         onUpdate: @escaping (WorkoutSet) -> Void,
         onCircleTap: @escaping (WorkoutSet) -> Void
     ) {
         self.set = set
         self.trackingType = trackingType
         self.previousRef = previousRef
-        self.timerPhase = timerPhase
+        self.setActionTimer = setActionTimer
         self.onUpdate = onUpdate
         self.onCircleTap = onCircleTap
 
@@ -377,6 +377,9 @@ private struct InlineSetRow: View {
     }
 
     var body: some View {
+        let timerPhase = setActionTimer.phaseForSet(set.id)
+        let borderColor = rowBorderColor(for: timerPhase)
+
         HStack(spacing: 6) {
             Button {
                 var next = set
@@ -422,26 +425,27 @@ private struct InlineSetRow: View {
             Button {
                 onCircleTap(builtSet(primary: primaryText, secondary: secondaryText, completed: set.isCompleted))
             } label: {
-                Image(systemName: circleIconName)
+                Image(systemName: circleIconName(for: timerPhase))
                     .font(.title3)
-                    .foregroundStyle(circleIconColor)
-                    .frame(width: 40)
+                    .foregroundStyle(circleIconColor(for: timerPhase))
+                    .frame(width: 40, height: 32)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
         }
         .padding(.horizontal, 6)
         .padding(.vertical, 5)
-        .background(rowBackgroundColor)
+        .background(rowBackgroundColor(for: timerPhase))
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .stroke(rowBorderColor, lineWidth: rowBorderColor == .clear ? 0 : 1)
+                .stroke(borderColor, lineWidth: borderColor == .clear ? 0 : 1)
         )
         .animation(.easeInOut(duration: 0.2), value: timerPhase)
         .animation(.easeInOut(duration: 0.2), value: set.isCompleted)
     }
 
-    private var circleIconName: String {
+    private func circleIconName(for timerPhase: SetActionTimerController.Phase?) -> String {
         if set.isCompleted { return "checkmark.circle.fill" }
         switch timerPhase {
         case .running: return "timer.circle.fill"
@@ -450,7 +454,7 @@ private struct InlineSetRow: View {
         }
     }
 
-    private var circleIconColor: Color {
+    private func circleIconColor(for timerPhase: SetActionTimerController.Phase?) -> Color {
         if set.isCompleted { return AppTheme.nutritionGreen }
         switch timerPhase {
         case .running: return AppTheme.coralAccent
@@ -459,7 +463,7 @@ private struct InlineSetRow: View {
         }
     }
 
-    private var rowBackgroundColor: Color {
+    private func rowBackgroundColor(for timerPhase: SetActionTimerController.Phase?) -> Color {
         switch timerPhase {
         case .running: return AppTheme.coralAccent.opacity(0.11)
         case .paused: return AppTheme.nutritionAmber.opacity(0.12)
@@ -468,7 +472,7 @@ private struct InlineSetRow: View {
         }
     }
 
-    private var rowBorderColor: Color {
+    private func rowBorderColor(for timerPhase: SetActionTimerController.Phase?) -> Color {
         switch timerPhase {
         case .running: return AppTheme.coralAccent.opacity(0.35)
         case .paused: return AppTheme.nutritionAmber.opacity(0.35)
