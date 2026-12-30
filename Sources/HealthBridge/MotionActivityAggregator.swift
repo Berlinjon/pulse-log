@@ -125,7 +125,7 @@ public enum MotionActivityAggregator {
     public static func makeExternalActivity(
         from segment: MotionActivitySegment,
         distanceM: Double? = nil,
-        timeZone: TimeZone = .current,
+        timeZone: TimeZone = StatsTimeZone.resolvedTimeZone(),
         nowMs: Int64 = DateKey.nowUnixMs()
     ) -> ExternalActivity {
         let startSec = Int64(segment.startDate.timeIntervalSince1970.rounded())

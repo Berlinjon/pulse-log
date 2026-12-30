@@ -916,4 +916,35 @@ struct AppStoreTests {
         #expect(stopFlag.didChange == true)
         #expect(store.setActionTimer.phaseForSet(firstSet.id) == nil)
     }
+
+    @Test("Switching statistics timezone persists, updates today dateKey, and refreshes daily water without restart")
+    func testStatsTimeZoneSwitchPersistsAndRefreshesDailyState() async throws {
+        let original = StatsTimeZoneStore.standard.load()
+        defer { StatsTimeZoneStore.standard.save(original) }
+
+        StatsTimeZoneStore.standard.save(.followSystem)
+        let db = try AppDatabase.makeInMemory()
+        let store = try AppStore(database: db, healthDataSource: NoOpHealthDataSource())
+        try store.bootstrapCatalogIfNeeded()
+
+        #expect(store.statsTimeZoneOption == .followSystem)
+        try store.addQuickWater(250)
+        #expect(store.todayWaterMl == 250)
+
+        await store.updateStatsTimeZone(.chinaStandard)
+        #expect(store.statsTimeZoneOption == .chinaStandard)
+        #expect(StatsTimeZoneStore.standard.load() == .chinaStandard)
+        #expect(store.statsTimeZone.identifier == "Asia/Shanghai")
+        #expect(store.todayDateKey == DateKey.from(Date(), timeZone: StatsTimeZone.chinaStandard))
+        #expect(store.selectedDateKey == store.todayDateKey)
+
+        try store.addQuickWater(300)
+        let shanghaiLogs = try store.waterRepo.fetchWaterLogs(dateKey: store.todayDateKey)
+        #expect(shanghaiLogs.contains { $0.amountMl == 300 })
+        #expect(store.todayWaterMl == shanghaiLogs.reduce(0) { $0 + $1.amountMl })
+
+        await store.updateStatsTimeZone(.followSystem)
+        #expect(store.statsTimeZoneOption == .followSystem)
+        #expect(store.todayDateKey == DateKey.from(Date(), timeZone: .current))
+    }
 }

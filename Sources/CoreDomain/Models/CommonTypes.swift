@@ -107,9 +107,8 @@ public enum MuscleGroup: String, CaseIterable, Codable, Sendable, Equatable, Has
 }
 
 public enum DateKey {
-    public static func from(_ date: Date, timeZone: TimeZone = .current) -> String {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = timeZone
+    public static func from(_ date: Date, timeZone: TimeZone = StatsTimeZone.resolvedTimeZone()) -> String {
+        let calendar = StatsTimeZone.calendar(timeZone: timeZone)
         let comps = calendar.dateComponents([.year, .month, .day], from: date)
         let year = comps.year ?? 1970
         let month = comps.month ?? 1
