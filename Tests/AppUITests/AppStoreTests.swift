@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import SwiftUI
 import Testing
 @testable import CoreDomain
@@ -851,5 +852,68 @@ struct AppStoreTests {
         try store.discardActiveWorkout()
         #expect(store.setActionTimer.phase == .idle)
         #expect(store.setActionTimer.activeSetId == nil)
+    }
+
+    @Test("Observing SetActionTimerController.phaseForSet notifies on start, pause, resume, and reset")
+    func testSetActionTimerPhaseObservation() throws {
+        final class ChangeFlag: @unchecked Sendable {
+            var didChange = false
+        }
+
+        let db = try AppDatabase.makeInMemory()
+        let store = try AppStore(database: db, healthDataSource: NoOpHealthDataSource())
+        try store.bootstrapCatalogIfNeeded()
+
+        let firstTemplate = try #require(store.templates.first)
+        try store.startWorkout(from: firstTemplate.0, items: firstTemplate.1)
+        let firstGroup = try #require(store.activeExerciseGroups.first)
+        let firstSet = try #require(firstGroup.sets.first)
+
+        // 1. Idle -> running triggers observation invalidation for the set
+        let startFlag = ChangeFlag()
+        let initialPhase = withObservationTracking {
+            store.setActionTimer.phaseForSet(firstSet.id)
+        } onChange: {
+            startFlag.didChange = true
+        }
+        #expect(initialPhase == nil)
+        store.setActionTimer.start(exercise: firstGroup.exercise, set: firstSet)
+        #expect(startFlag.didChange == true)
+        #expect(store.setActionTimer.phaseForSet(firstSet.id) == .running)
+
+        // 2. Running -> paused triggers observation invalidation
+        let pauseFlag = ChangeFlag()
+        let runningPhase = withObservationTracking {
+            store.setActionTimer.phaseForSet(firstSet.id)
+        } onChange: {
+            pauseFlag.didChange = true
+        }
+        #expect(runningPhase == .running)
+        store.setActionTimer.pause()
+        #expect(pauseFlag.didChange == true)
+        #expect(store.setActionTimer.phaseForSet(firstSet.id) == .paused)
+
+        // 3. Paused -> running triggers observation invalidation
+        let resumeFlag = ChangeFlag()
+        let pausedPhase = withObservationTracking {
+            store.setActionTimer.phaseForSet(firstSet.id)
+        } onChange: {
+            resumeFlag.didChange = true
+        }
+        #expect(pausedPhase == .paused)
+        store.setActionTimer.resume()
+        #expect(resumeFlag.didChange == true)
+        #expect(store.setActionTimer.phaseForSet(firstSet.id) == .running)
+
+        // 4. Running -> idle triggers observation invalidation
+        let stopFlag = ChangeFlag()
+        _ = withObservationTracking {
+            store.setActionTimer.phaseForSet(firstSet.id)
+        } onChange: {
+            stopFlag.didChange = true
+        }
+        store.setActionTimer.stopAndReset()
+        #expect(stopFlag.didChange == true)
+        #expect(store.setActionTimer.phaseForSet(firstSet.id) == nil)
     }
 }
