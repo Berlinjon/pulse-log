@@ -166,8 +166,12 @@ public final class AppStore {
 
         let profile = try pRepo.fetchOrCreateDefault()
         self.userProfile = profile
-        self.statsTimeZoneOption = StatsTimeZoneStore.standard.load()
-        self.selectedDateKey = DateKey.from(Date(), timeZone: StatsTimeZone.resolvedTimeZone(option: self.statsTimeZoneOption))
+        let loadedStatsTimeZoneOption = StatsTimeZoneStore.standard.load()
+        self.statsTimeZoneOption = loadedStatsTimeZoneOption
+        self.selectedDateKey = DateKey.from(
+            Date(),
+            timeZone: StatsTimeZone.resolvedTimeZone(option: loadedStatsTimeZoneOption)
+        )
         self.todaySummary = NutritionCalculator.dailySummary(entries: [], waterLogs: [], profile: profile)
         self.aiCoachConfig = AICoachConfigStore.load()
         self.aiCoachHasAPIKey = !AICoachKeychainStore.loadAPIKey().trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
