@@ -34,6 +34,14 @@ public struct TemplatePartialProgress: Equatable, Sendable {
     public var remainingSets: Int { max(0, plannedSets - completedSets) }
 }
 
+public struct TodayWorkoutCompletionSummary: Equatable, Sendable {
+    public let latestSession: WorkoutSession
+    public let sessionCount: Int
+    public let totalDurationMinutes: Int
+    public let totalCompletedSets: Int
+    public let totalVolumeKg: Double
+}
+
 @MainActor
 @Observable
 public final class AppStore {
@@ -978,6 +986,70 @@ public final class AppStore {
     public func deleteWorkoutSession(id: String) throws {
         try workoutRepo.discardSession(id: id, at: DateKey.nowUnixMs())
         try reloadAll()
+    }
+
+    /// Returns whether the given workout session started on the current day in `statsTimeZone`.
+    public func isSessionToday(_ session: WorkoutSession, now: Date = Date()) -> Bool {
+        let todayKey = DateKey.from(now, timeZone: statsTimeZone)
+        let startDate = Date(timeIntervalSince1970: Double(session.startedAt) / 1000.0)
+        return DateKey.from(startDate, timeZone: statsTimeZone) == todayKey
+    }
+
+    /// Returns today's completed workout summary (sessions with at least 1 completed set), or nil if none.
+    public func todayCompletedWorkoutSummary(now: Date = Date()) -> TodayWorkoutCompletionSummary? {
+        var qualifyingSessions: [(session: WorkoutSession, completedSets: Int)] = []
+
+        for session in recentCompletedSessions where isSessionToday(session, now: now) {
+            guard let savedSets = try? workoutRepo.fetchSessionSets(sessionId: session.id) else {
+                continue
+            }
+            let completedCount = savedSets.filter(\.isCompleted).count
+            guard completedCount > 0 else { continue }
+            qualifyingSessions.append((session, completedCount))
+        }
+
+        guard let first = qualifyingSessions.first else { return nil }
+
+        let totalDurationMinutes = qualifyingSessions.reduce(0) { acc, entry in
+            if let ended = entry.session.endedAt {
+                return acc + max(1, Int((ended - entry.session.startedAt) / 60_000))
+            }
+            return acc + 1
+        }
+        let totalCompletedSets = qualifyingSessions.reduce(0) { $0 + $1.completedSets }
+        let totalVolumeKg = qualifyingSessions.reduce(0.0) { $0 + $1.session.totalVolumeKg }
+
+        return TodayWorkoutCompletionSummary(
+            latestSession: first.session,
+            sessionCount: qualifyingSessions.count,
+            totalDurationMinutes: totalDurationMinutes,
+            totalCompletedSets: totalCompletedSets,
+            totalVolumeKg: totalVolumeKg
+        )
+    }
+
+    /// Returns today's completed session for a template if it is fully done today (not partial and >= 1 completed set).
+    public func todayCompletedSession(
+        for template: WorkoutTemplate,
+        items: [WorkoutTemplateItem],
+        now: Date = Date()
+    ) -> WorkoutSession? {
+        if recentPartialProgress(for: template, items: items, now: now) != nil {
+            return nil
+        }
+
+        guard let latest = recentCompletedSessions.first(where: { session in
+            session.templateId == template.id && isSessionToday(session, now: now)
+        }) else {
+            return nil
+        }
+
+        guard let savedSets = try? workoutRepo.fetchSessionSets(sessionId: latest.id),
+              savedSets.contains(where: \.isCompleted) else {
+            return nil
+        }
+
+        return latest
     }
 
     private func restoreActiveSessionIfNeeded() throws {

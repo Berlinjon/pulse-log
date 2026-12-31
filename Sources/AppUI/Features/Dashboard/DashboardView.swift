@@ -15,6 +15,7 @@ public struct DashboardView: View {
     @State private var showOnboarding = false
     @State private var showWeightSheet = false
     @State private var showSleepSheet = false
+    @State private var selectedCompletedSession: WorkoutSession?
 
     public init(
         store: AppStore,
@@ -87,6 +88,9 @@ public struct DashboardView: View {
         }
         .sheet(isPresented: $showSleepSheet) {
             QuickSleepSheet(store: store)
+        }
+        .sheet(item: $selectedCompletedSession) { session in
+            WorkoutHistoryDetailSheet(store: store, session: session)
         }
     }
 
@@ -304,11 +308,29 @@ public struct DashboardView: View {
     }
 
     private var workoutCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Label("今日训练", systemImage: "dumbbell.fill")
-                    .font(.headline)
-                    .foregroundStyle(AppTheme.coralAccent)
+        let latestPartial = store.activeSession == nil ? store.latestPartialProgress() : nil
+        let todayCompleted = (store.activeSession == nil && latestPartial == nil)
+            ? store.todayCompletedWorkoutSummary()
+            : nil
+
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) {
+                if let todayCompleted {
+                    Label("今日训练", systemImage: "checkmark.circle.fill")
+                        .font(.headline)
+                        .foregroundStyle(AppTheme.nutritionGreen)
+                    Text(todayCompleted.sessionCount > 1 ? "今日已完成 \(todayCompleted.sessionCount) 次" : "今日已完成")
+                        .font(.caption2.weight(.semibold))
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2)
+                        .background(AppTheme.nutritionGreen.opacity(0.16))
+                        .foregroundStyle(AppTheme.nutritionGreen)
+                        .clipShape(Capsule())
+                } else {
+                    Label("今日训练", systemImage: "dumbbell.fill")
+                        .font(.headline)
+                        .foregroundStyle(AppTheme.coralAccent)
+                }
                 Spacer()
                 Button("全部计划", action: onSwitchToWorkout)
                     .font(.caption)
@@ -336,7 +358,7 @@ public struct DashboardView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
                 .buttonStyle(.plain)
-            } else if let latestPartial = store.latestPartialProgress() {
+            } else if let latestPartial {
                 Button {
                     try? store.resumeActiveOrLatestPartialWorkout()
                 } label: {
@@ -355,6 +377,40 @@ public struct DashboardView: View {
                     .padding(12)
                     .background(AppTheme.coralAccent)
                     .foregroundStyle(.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            } else if let todayCompleted {
+                Button {
+                    selectedCompletedSession = todayCompleted.latestSession
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "checkmark.seal.fill")
+                            .font(.title2)
+                            .foregroundStyle(AppTheme.nutritionGreen)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(todayCompleted.latestSession.title)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.primary)
+                            Text(Self.todayCompletionSubtitle(todayCompleted))
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Text("查看记录")
+                            .font(.caption.weight(.semibold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(AppTheme.nutritionGreen.opacity(0.16))
+                            .foregroundStyle(AppTheme.nutritionGreen)
+                            .clipShape(Capsule())
+                    }
+                    .padding(12)
+                    .background(AppTheme.nutritionGreen.opacity(0.10))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .stroke(AppTheme.nutritionGreen.opacity(0.26), lineWidth: 1)
+                    )
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
                 .buttonStyle(.plain)
@@ -382,6 +438,14 @@ public struct DashboardView: View {
             }
         }
         .pulseCard()
+    }
+
+    private static func todayCompletionSubtitle(_ summary: TodayWorkoutCompletionSummary) -> String {
+        var parts = ["约 \(summary.totalDurationMinutes) 分钟", "\(summary.totalCompletedSets) 组"]
+        if summary.totalVolumeKg > 0 {
+            parts.append("\(Int(summary.totalVolumeKg.rounded())) kg")
+        }
+        return parts.joined(separator: " · ")
     }
 
     private var vitalsRow: some View {

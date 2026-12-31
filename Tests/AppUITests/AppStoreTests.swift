@@ -947,4 +947,101 @@ struct AppStoreTests {
         #expect(store.statsTimeZoneOption == .followSystem)
         #expect(store.todayDateKey == DateKey.from(Date(), timeZone: .current))
     }
+
+    @Test("Today workout completion summary and per-template completion indicator distinguish empty, partial, completed, multi-session, and yesterday workouts")
+    func testTodayWorkoutCompletionIndicators() throws {
+        let db = try AppDatabase.makeInMemory()
+        let store = try AppStore(database: db, healthDataSource: NoOpHealthDataSource())
+        try store.bootstrapCatalogIfNeeded()
+
+        let tpl = try #require(store.templates.first)
+        let plannedSets = tpl.1.reduce(0) { $0 + max(1, $1.defaultSets) }
+        #expect(plannedSets > 1)
+
+        // 1. Before any workout today
+        #expect(store.todayCompletedWorkoutSummary() == nil)
+        #expect(store.todayCompletedSession(for: tpl.0, items: tpl.1) == nil)
+
+        // 2. Empty 0-set workout does not mark today completed
+        try store.startWorkout(from: tpl.0, items: tpl.1)
+        try store.finishActiveWorkout()
+        #expect(store.todayCompletedWorkoutSummary() == nil)
+        #expect(store.todayCompletedSession(for: tpl.0, items: tpl.1) == nil)
+
+        // 3. Partial template workout stays partial (not fully completed for the template)
+        try store.startWorkout(from: tpl.0, items: tpl.1)
+        let partialSessionId = try #require(store.activeSession?.id)
+        var firstSet = try #require(store.activeExerciseGroups.first?.sets.first)
+        firstSet.weightKg = 50
+        firstSet.reps = 10
+        firstSet.isCompleted = true
+        try store.updateActiveSet(firstSet, triggerRestTimerIfCompleted: false)
+        try store.finishActiveWorkout()
+
+        #expect(store.recentPartialProgress(for: tpl.0, items: tpl.1)?.session.id == partialSessionId)
+        #expect(store.todayCompletedSession(for: tpl.0, items: tpl.1) == nil)
+
+        // 4. Resume and finish all remaining sets -> template is now marked completed today
+        try store.resumeActiveOrLatestPartialWorkout()
+        for group in store.activeExerciseGroups {
+            for var set in group.sets where !set.isCompleted {
+                set.weightKg = 50
+                set.reps = 10
+                set.isCompleted = true
+                try store.updateActiveSet(set, triggerRestTimerIfCompleted: false)
+            }
+        }
+        try store.finishActiveWorkout()
+
+        let completedTplSession = try #require(store.todayCompletedSession(for: tpl.0, items: tpl.1))
+        #expect(completedTplSession.id == partialSessionId)
+        #expect(store.isSessionToday(completedTplSession) == true)
+
+        let summary1 = try #require(store.todayCompletedWorkoutSummary())
+        #expect(summary1.latestSession.id == partialSessionId)
+        #expect(summary1.sessionCount == 1)
+        #expect(summary1.totalCompletedSets == plannedSets)
+        #expect(summary1.totalVolumeKg == Double(plannedSets * 500))
+
+        // 5. Second workout today (blank workout) increments sessionCount and aggregates sets/volume
+        try store.startBlankWorkout(title: "晚间加练")
+        let exercise = try #require(try store.exerciseRepo.fetchById(tpl.1[0].exerciseId))
+        try store.appendExerciseToActiveWorkout(exercise)
+        var extraSet = try #require(store.activeExerciseGroups.first?.sets.first)
+        extraSet.weightKg = 40
+        extraSet.reps = 10
+        extraSet.isCompleted = true
+        try store.updateActiveSet(extraSet, triggerRestTimerIfCompleted: false)
+        let secondSessionId = try #require(store.activeSession?.id)
+        try store.finishActiveWorkout()
+
+        let summary2 = try #require(store.todayCompletedWorkoutSummary())
+        #expect(summary2.latestSession.id == secondSessionId)
+        #expect(summary2.sessionCount == 2)
+        #expect(summary2.totalCompletedSets == plannedSets + 1)
+        #expect(summary2.totalVolumeKg == Double(plannedSets * 500 + 400))
+
+        // 6. Sessions shifted to yesterday are excluded from today's indicators
+        let thirtyHoursMs: Int64 = 30 * 3600 * 1000
+        try store.database.write { conn in
+            try conn.execute(
+                """
+                UPDATE workout_sessions
+                SET started_at = started_at - ?, ended_at = ended_at - ?, updated_at = updated_at - ?;
+                """,
+                arguments: [
+                    .int64(thirtyHoursMs),
+                    .int64(thirtyHoursMs),
+                    .int64(thirtyHoursMs),
+                ]
+            )
+        }
+        try store.reloadAll()
+
+        #expect(store.todayCompletedWorkoutSummary() == nil)
+        #expect(store.todayCompletedSession(for: tpl.0, items: tpl.1) == nil)
+        if let oldSession = store.recentCompletedSessions.first {
+            #expect(store.isSessionToday(oldSession) == false)
+        }
+    }
 }

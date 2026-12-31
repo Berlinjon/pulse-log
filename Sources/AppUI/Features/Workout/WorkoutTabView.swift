@@ -17,6 +17,7 @@ public struct WorkoutTabView: View {
     @State private var pendingNewWorkoutAction: (() -> Void)?
     @State private var showReplaceActiveAlert = false
     @State private var pendingPartialResume: (template: WorkoutTemplate, items: [WorkoutTemplateItem], progress: TemplatePartialProgress)?
+    @State private var pendingCompletedRestart: (template: WorkoutTemplate, items: [WorkoutTemplateItem], session: WorkoutSession)?
 
     public init(store: AppStore, onOpenAICoachPlan: (() -> Void)? = nil) {
         self.store = store
@@ -101,6 +102,32 @@ public struct WorkoutTabView: View {
         } message: {
             Text("接着上次继续会保留已勾选的组，并自动补回剩下的未完成动作与组数。")
         }
+        .confirmationDialog(
+            pendingCompletedRestart.map { "「\($0.template.name)」今日已完成" } ?? "今日已完成该计划",
+            isPresented: Binding(
+                get: { pendingCompletedRestart != nil },
+                set: { if !$0 { pendingCompletedRestart = nil } }
+            ),
+            titleVisibility: .visible
+        ) {
+            if let ctx = pendingCompletedRestart {
+                Button("查看本次记录") {
+                    pendingCompletedRestart = nil
+                    selectedHistorySession = ctx.session
+                }
+                Button("再练一次") {
+                    pendingCompletedRestart = nil
+                    requestStartWorkout {
+                        try? store.startWorkout(from: ctx.template, items: ctx.items)
+                    }
+                }
+                Button("取消", role: .cancel) {
+                    pendingCompletedRestart = nil
+                }
+            }
+        } message: {
+            Text("你今天已经完成过这份计划，避免误触重复开练。要查看本次记录，还是再练一次？")
+        }
     }
 
     private func requestStartWorkout(_ startAction: @escaping () -> Void) {
@@ -155,6 +182,41 @@ public struct WorkoutTabView: View {
                         .background(AppTheme.coralAccent)
                         .foregroundStyle(.white)
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                } else if let todayCompleted = store.todayCompletedWorkoutSummary() {
+                    Button {
+                        selectedHistorySession = todayCompleted.latestSession
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "checkmark.seal.fill")
+                                .font(.title2)
+                                .foregroundStyle(AppTheme.nutritionGreen)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(todayCompleted.sessionCount > 1
+                                     ? "今日已完成 \(todayCompleted.sessionCount) 次训练"
+                                     : "今日训练已完成：\(todayCompleted.latestSession.title)")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(.primary)
+                                Text(Self.todayCompletionSubtitle(todayCompleted))
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Text("查看")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(AppTheme.nutritionGreen)
+                            Image(systemName: "chevron.right")
+                                .font(.caption2)
+                                .foregroundStyle(AppTheme.nutritionGreen)
+                        }
+                        .padding(14)
+                        .background(AppTheme.nutritionGreen.opacity(0.10))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .stroke(AppTheme.nutritionGreen.opacity(0.28), lineWidth: 1)
+                        )
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
                     .buttonStyle(.plain)
                 }
@@ -219,6 +281,9 @@ public struct WorkoutTabView: View {
 
                 ForEach(store.templates, id: \.0.id) { template, items in
                     let partial = store.recentPartialProgress(for: template, items: items)
+                    let completedToday = partial == nil
+                        ? store.todayCompletedSession(for: template, items: items)
+                        : nil
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
@@ -242,6 +307,18 @@ public struct WorkoutTabView: View {
                                             .background(AppTheme.nutritionAmber.opacity(0.18))
                                             .foregroundStyle(AppTheme.nutritionAmber)
                                             .clipShape(Capsule())
+                                    } else if completedToday != nil {
+                                        HStack(spacing: 3) {
+                                            Image(systemName: "checkmark")
+                                                .font(.system(size: 9, weight: .bold))
+                                            Text("今日已完成")
+                                        }
+                                        .font(.caption2.weight(.semibold))
+                                        .padding(.horizontal, 7)
+                                        .padding(.vertical, 2)
+                                        .background(AppTheme.nutritionGreen.opacity(0.16))
+                                        .foregroundStyle(AppTheme.nutritionGreen)
+                                        .clipShape(Capsule())
                                     }
                                 }
                                 if let notes = template.notes, !notes.isEmpty {
@@ -251,9 +328,11 @@ public struct WorkoutTabView: View {
                                 }
                             }
                             Spacer()
-                            Button(partial != nil ? "继续" : "开练") {
+                            Button(partial != nil ? "继续" : (completedToday != nil ? "再练" : "开练")) {
                                 if let partial {
                                     pendingPartialResume = (template, items, partial)
+                                } else if let completedToday {
+                                    pendingCompletedRestart = (template, items, completedToday)
                                 } else {
                                     requestStartWorkout {
                                         try? store.startWorkout(from: template, items: items)
@@ -263,8 +342,14 @@ public struct WorkoutTabView: View {
                             .font(.subheadline.weight(.semibold))
                             .padding(.horizontal, 14)
                             .padding(.vertical, 7)
-                            .background(partial != nil ? AppTheme.nutritionAmber : AppTheme.coralAccent)
-                            .foregroundStyle(.white)
+                            .background(
+                                partial != nil
+                                    ? AppTheme.nutritionAmber
+                                    : (completedToday != nil
+                                       ? AppTheme.nutritionGreen.opacity(0.15)
+                                       : AppTheme.coralAccent)
+                            )
+                            .foregroundStyle(completedToday != nil ? AppTheme.nutritionGreen : .white)
                             .clipShape(Capsule())
                             .buttonStyle(.plain)
                         }
@@ -294,9 +379,20 @@ public struct WorkoutTabView: View {
                             } label: {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 3) {
-                                        Text(session.title)
-                                            .font(.subheadline.weight(.semibold))
-                                            .foregroundStyle(.primary)
+                                        HStack(spacing: 6) {
+                                            Text(session.title)
+                                                .font(.subheadline.weight(.semibold))
+                                                .foregroundStyle(.primary)
+                                            if store.isSessionToday(session) {
+                                                Text("今日")
+                                                    .font(.caption2.weight(.semibold))
+                                                    .padding(.horizontal, 6)
+                                                    .padding(.vertical, 1)
+                                                    .background(AppTheme.nutritionGreen.opacity(0.16))
+                                                    .foregroundStyle(AppTheme.nutritionGreen)
+                                                    .clipShape(Capsule())
+                                            }
+                                        }
                                         Text(Self.sessionSubtitle(session))
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
@@ -325,6 +421,14 @@ public struct WorkoutTabView: View {
         }
     }
 
+    private static func todayCompletionSubtitle(_ summary: TodayWorkoutCompletionSummary) -> String {
+        var parts = ["约 \(summary.totalDurationMinutes) 分钟", "\(summary.totalCompletedSets) 组"]
+        if summary.totalVolumeKg > 0 {
+            parts.append("\(Int(summary.totalVolumeKg.rounded())) kg")
+        }
+        return parts.joined(separator: " · ")
+    }
+
     private static func sessionSubtitle(_ session: WorkoutSession) -> String {
         let start = Date(timeIntervalSince1970: Double(session.startedAt) / 1000.0)
         let dateStr = DateKey.from(start, timeZone: StatsTimeZone.resolvedTimeZone())
@@ -336,7 +440,7 @@ public struct WorkoutTabView: View {
     }
 }
 
-private struct WorkoutHistoryDetailSheet: View {
+struct WorkoutHistoryDetailSheet: View {
     @Bindable var store: AppStore
     let session: WorkoutSession
     @Environment(\.dismiss) private var dismiss
